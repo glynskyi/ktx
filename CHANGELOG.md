@@ -1,3 +1,69 @@
+## 2.0.0
+
+A rewrite for Dart 3.14 that follows the Kotlin 2.5 standard library. The
+package grows from 16 functions to about 130.
+
+### Breaking changes
+
+| 1.x | 2.0.0 |
+|---|---|
+| `sortBy(f)` and `sortByDescending(f)` returned a sorted copy | Use `sortedBy(f)` and `sortedByDescending(f)`. `sortBy` and `sortByDescending` now sort a `List` in place and return nothing, as in Kotlin |
+| `sumBy(f)` | `sumOf(f)`, which returns an `int`, a `double` or a `num` depending on the selector |
+| `zip(other, f)` | `zipWith(other, f)`. `zip(other)` now returns a list of pairs |
+| `Pair(a, b)` | `(a, b)`. `Pair<A, B>` is now a typedef of the record type `(A, B)`; type annotations, `.first`, `.second`, equality and `toString()` are unchanged |
+| Extensions `ktx`, `mapKtx`, `ObjectExtension` | Renamed to `Ktx...` names. This matters only in `show`, `hide` or an explicit application such as `ktx(list)` |
+| `mapNotNull<R>` | `R` is now bounded by `Object`, so an explicit nullable type argument no longer compiles |
+| Dart `>=2.12.0` | Dart `^3.14.0` |
+
+All of these are compile-time errors in old code. None changes behavior
+silently.
+
+### Deprecated
+
+* `sortTo`. Use `sortedWith`.
+
+### Fixed
+
+* Sorting is now stable. The 1.x documentation said so, but `List.sort` does
+  not keep equal elements in their original order.
+
+### Added
+
+* Transforming: `mapIndexedNotNull`, `flatMapIndexed`, `flatten`, `filterNot`,
+  `filterIndexed`, `zip` (pairs), `zipWith`, `zipWithNext`, `unzip`, `chunked`,
+  `windowed`, `partition`, `distinctBy`, `runningFold`, `scan`,
+  `runningReduce`, `foldIndexed`, `reduceIndexed`, `reduceOrNull`, `onEach`,
+  `onEachIndexed`, `forEachIndexed`, `shuffled`, `random`, `randomOrNull`,
+  `ifEmpty`, `orEmpty`, `isNullOrEmpty`.
+* Aggregating and searching: `count`, `none`, `sumOf`, `sum`, `average`, `max`,
+  `min`, `maxBy`, `minBy`, `maxOf`, `minOf`, `maxWith`, `minWith` (each with an
+  `OrNull` variant), `find`, `findLast`, `firstNotNullOf`,
+  `firstNotNullOfOrNull`, `indexOfFirst`, `indexOfLast`.
+* From Kotlin 2.4: `isSorted`, `isSortedDescending`, `isSortedBy`,
+  `isSortedByDescending`, `isSortedWith`, and the still experimental
+  `allDistinct`, `allDistinctBy`, `allEqual`, `allEqualBy`,
+  `getOrElseIfMissing`.
+* Sorting: `sorted`, `sortedDescending`, `sortedBy`, `sortedByDescending`,
+  `sortedWith`, and in place `sortBy`, `sortByDescending`, `sortDescending`.
+* Maps and grouping: `associate`, `associateWith`, `toMap`, `groupingBy` with
+  `eachCount`, `fold`, `reduce` and `aggregate`, `mapKeys`, `mapValues`,
+  `mapNotNull`, `flatMap`, `filter`, `filterNot`, `filterKeys`, `filterValues`,
+  `getValue`, `toList`.
+* Lists: `lastIndex`, `slice`, `takeLast`, `dropLast`, `takeLastWhile`,
+  `dropLastWhile`, `binarySearch`, `binarySearchBy`.
+* Builders: `buildList`, `buildSet`, `buildMap`.
+* Comparators, in the new `package:ktx/comparisons.dart`: `compareBy`,
+  `compareByDescending`, `compareValues`, `naturalOrder`, `reverseOrder`,
+  `nullsFirst`, `nullsLast`, `thenBy`, `thenByDescending`, `reversed`.
+* Scope functions: `also`, `takeIf`, `takeUnless`, and `repeat`.
+* Tuples: `Triple`, `third`, `toList`, `to`.
+
+### Other
+
+* Extensions are split into small named groups, so a name shared with
+  `package:collection` can be resolved with one `hide`. See the README.
+* Replaced `pedantic` with `lints`, and Travis CI with GitHub Actions.
+
 ## 1.1.6
 
 * Added `sumBy` function

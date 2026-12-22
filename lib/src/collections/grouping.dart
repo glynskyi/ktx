@@ -1,0 +1,86 @@
+/// A source of elements together with a function that gives the key of each
+/// element, as in Kotlin's `Grouping`.
+///
+/// Created by `groupingBy`. Unlike `groupBy` it does not build the groups in
+/// memory: each operation folds the elements of a group as it goes.
+///
+/// ```dart
+/// final counts = ['apple', 'avocado', 'banana']
+///     .groupingBy((e) => e[0])
+///     .eachCount(); // {a: 2, b: 1}
+/// ```
+final class Grouping<T, K>(
+  final Iterable<T> _source,
+
+  /// Returns the key of an element.
+  final K Function(T element) keyOf,
+) {
+  /// Creates a grouping of the elements of a source collection by the key
+  /// that [keyOf] returns for each of them.
+  ///
+  /// Usually obtained from `groupingBy` instead.
+  this;
+
+  /// Groups the elements by key and applies [operation] to the elements of
+  /// each group in turn, passing the current accumulator of the group.
+  ///
+  /// For the first element of a group, `accumulator` is `null` and `first` is
+  /// `true`.
+  ///
+  /// ```dart
+  /// [1, 2, 3, 4].groupingBy((e) => e.isEven).aggregate<String>(
+  ///   (key, text, e, first) => first ? '$e' : '$text+$e',
+  /// ); // {false: 1+3, true: 2+4}
+  /// ```
+  Map<K, R> aggregate<R>(
+    R Function(K key, R? accumulator, T element, bool first) operation,
+  ) {
+    final result = <K, R>{};
+    for (final element in _source) {
+      final key = keyOf(element);
+      final accumulator = result[key];
+      final first = accumulator == null && !result.containsKey(key);
+      result[key] = operation(key, accumulator, element, first);
+    }
+    return result;
+  }
+
+  /// Groups the elements by key and folds each group, starting with
+  /// [initialValue].
+  ///
+  /// ```dart
+  /// ['fig', 'apple', 'avocado']
+  ///     .groupingBy((e) => e[0])
+  ///     .fold(0, (total, e) => total + e.length); // {f: 3, a: 12}
+  /// ```
+  Map<K, R> fold<R>(
+    R initialValue,
+    R Function(R accumulator, T element) operation,
+  ) => aggregate(
+    (_, accumulator, element, first) =>
+        operation(first ? initialValue : accumulator as R, element),
+  );
+
+  /// Groups the elements by key and reduces each group, starting with its
+  /// first element.
+  ///
+  /// ```dart
+  /// ['fig', 'apple', 'avocado']
+  ///     .groupingBy((e) => e[0])
+  ///     .reduce((_, longest, e) => e.length > longest.length ? e : longest);
+  /// // {f: fig, a: avocado}
+  /// ```
+  Map<K, T> reduce(T Function(K key, T accumulator, T element) operation) =>
+      aggregate(
+        (key, accumulator, element, first) =>
+            first ? element : operation(key, accumulator as T, element),
+      );
+
+  /// Groups the elements by key and counts the elements of each group.
+  ///
+  /// ```dart
+  /// ['apple', 'avocado', 'banana'].groupingBy((e) => e[0]).eachCount();
+  /// // {a: 2, b: 1}
+  /// ```
+  Map<K, int> eachCount() => fold(0, (count, _) => count + 1);
+}

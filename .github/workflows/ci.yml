@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ['3.14', stable]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: ${{ matrix.sdk }}
+
+      - name: Install dependencies
+        run: dart pub get
+
+      # Formatter output can differ between SDK versions, so check one only.
+      - name: Check formatting
+        if: matrix.sdk == '3.14'
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        run: dart analyze --fatal-infos
+
+      - name: Test
+        run: dart test --coverage-path=coverage/lcov.info
+
+      - name: Check that the package can be published
+        run: dart pub publish --dry-run
+
+      - name: Upload coverage to Coveralls
+        if: matrix.sdk == 'stable'
+        uses: coverallsapp/github-action@v2
+        with:
+          file: coverage/lcov.info

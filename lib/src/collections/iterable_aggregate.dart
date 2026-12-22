@@ -1,0 +1,390 @@
+import 'internal.dart';
+
+/// Kotlin-style counting of the elements of an [Iterable].
+extension KtxIterableCount<T> on Iterable<T> {
+  /// Returns the number of elements that satisfy [predicate], or the number of
+  /// all elements when no predicate is given.
+  ///
+  /// ```dart
+  /// [1, 2, 3, 4].count((e) => e.isEven); // 2
+  /// ```
+  int count([bool Function(T element)? predicate]) {
+    if (predicate == null) return length;
+    var count = 0;
+    for (final element in this) {
+      if (predicate(element)) count++;
+    }
+    return count;
+  }
+
+  /// Whether no element satisfies [predicate], or whether this collection is
+  /// empty when no predicate is given.
+  ///
+  /// ```dart
+  /// [1, 3, 5].none((e) => e.isEven); // true
+  /// ```
+  bool none([bool Function(T element)? predicate]) =>
+      predicate == null ? isEmpty : !any(predicate);
+}
+
+/// Kotlin-style aggregate and search functions of an [Iterable].
+extension KtxIterableAggregate<T> on Iterable<T> {
+  /// Returns the sum of the values produced by [selector] for each element.
+  ///
+  /// The result is an `int` when [selector] returns ints and a `double` when
+  /// it returns doubles; an empty collection gives zero of that type.
+  ///
+  /// ```dart
+  /// ['apple', 'fig'].sumOf((e) => e.length); // 8
+  /// [1, 2].sumOf((e) => e / 2); // 1.5
+  /// ```
+  R sumOf<R extends num>(R Function(T element) selector) {
+    num sum = R == double ? 0.0 : 0;
+    for (final element in this) {
+      sum += selector(element);
+    }
+    return sum as R;
+  }
+
+  /// Returns the first element that satisfies [predicate], or `null` when
+  /// there is none.
+  ///
+  /// ```dart
+  /// [1, 2, 3, 4].find((e) => e.isEven); // 2
+  /// ```
+  T? find(bool Function(T element) predicate) {
+    for (final element in this) {
+      if (predicate(element)) return element;
+    }
+    return null;
+  }
+
+  /// Returns the last element that satisfies [predicate], or `null` when there
+  /// is none.
+  ///
+  /// ```dart
+  /// [1, 2, 3, 4].findLast((e) => e.isEven); // 4
+  /// ```
+  T? findLast(bool Function(T element) predicate) {
+    final self = this;
+    if (self is List<T>) {
+      for (var index = self.length - 1; index >= 0; index--) {
+        final element = self[index];
+        if (predicate(element)) return element;
+      }
+      return null;
+    }
+    T? last;
+    for (final element in self) {
+      if (predicate(element)) last = element;
+    }
+    return last;
+  }
+
+  /// Returns the first non-null value produced by [transform].
+  ///
+  /// Throws a [StateError] when [transform] returns `null` for every element.
+  ///
+  /// ```dart
+  /// ['x', '7', '9'].firstNotNullOf(int.tryParse); // 7
+  /// ```
+  R firstNotNullOf<R extends Object>(R? Function(T element) transform) =>
+      firstNotNullOfOrNull(transform) ??
+      (throw StateError('No element was transformed to a non-null value'));
+
+  /// Returns the first non-null value produced by [transform], or `null` when
+  /// it returns `null` for every element.
+  ///
+  /// ```dart
+  /// ['x', 'y'].firstNotNullOfOrNull(int.tryParse); // null
+  /// ```
+  R? firstNotNullOfOrNull<R extends Object>(R? Function(T element) transform) {
+    for (final element in this) {
+      if (transform(element) case final result?) return result;
+    }
+    return null;
+  }
+
+  /// Returns the index of the first element that satisfies [predicate], or
+  /// `-1` when there is none.
+  ///
+  /// ```dart
+  /// [1, 2, 3, 4].indexOfFirst((e) => e.isEven); // 1
+  /// ```
+  int indexOfFirst(bool Function(T element) predicate) {
+    for (final (index, element) in indexed) {
+      if (predicate(element)) return index;
+    }
+    return -1;
+  }
+
+  /// Returns the index of the last element that satisfies [predicate], or `-1`
+  /// when there is none.
+  ///
+  /// ```dart
+  /// [1, 2, 3, 4].indexOfLast((e) => e.isEven); // 3
+  /// ```
+  int indexOfLast(bool Function(T element) predicate) {
+    var last = -1;
+    for (final (index, element) in indexed) {
+      if (predicate(element)) last = index;
+    }
+    return last;
+  }
+
+  /// Returns the first element with the largest value of [selector].
+  ///
+  /// Throws a [StateError] when this collection is empty.
+  ///
+  /// ```dart
+  /// ['fig', 'apple', 'pear'].maxBy((e) => e.length); // apple
+  /// ```
+  T maxBy<R extends Comparable<Object>>(R Function(T element) selector) {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) throw noElement();
+    return bestOf(iterator, selector, isGreater).$1;
+  }
+
+  /// Returns the first element with the largest value of [selector], or `null`
+  /// when this collection is empty.
+  ///
+  /// ```dart
+  /// <String>[].maxByOrNull((e) => e.length); // null
+  /// ```
+  T? maxByOrNull<R extends Comparable<Object>>(R Function(T element) selector) {
+    final iterator = this.iterator;
+    return iterator.moveNext()
+        ? bestOf(iterator, selector, isGreater).$1
+        : null;
+  }
+
+  /// Returns the first element with the smallest value of [selector].
+  ///
+  /// Throws a [StateError] when this collection is empty.
+  ///
+  /// ```dart
+  /// ['apple', 'fig', 'pear'].minBy((e) => e.length); // fig
+  /// ```
+  T minBy<R extends Comparable<Object>>(R Function(T element) selector) {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) throw noElement();
+    return bestOf(iterator, selector, isLess).$1;
+  }
+
+  /// Returns the first element with the smallest value of [selector], or
+  /// `null` when this collection is empty.
+  ///
+  /// ```dart
+  /// <String>[].minByOrNull((e) => e.length); // null
+  /// ```
+  T? minByOrNull<R extends Comparable<Object>>(R Function(T element) selector) {
+    final iterator = this.iterator;
+    return iterator.moveNext() ? bestOf(iterator, selector, isLess).$1 : null;
+  }
+
+  /// Returns the largest value produced by [selector].
+  ///
+  /// Throws a [StateError] when this collection is empty.
+  ///
+  /// ```dart
+  /// ['fig', 'apple'].maxOf((e) => e.length); // 5
+  /// ```
+  R maxOf<R extends Comparable<Object>>(R Function(T element) selector) {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) throw noElement();
+    return bestOf(iterator, selector, isGreater).$2;
+  }
+
+  /// Returns the largest value produced by [selector], or `null` when this
+  /// collection is empty.
+  ///
+  /// ```dart
+  /// <String>[].maxOfOrNull((e) => e.length); // null
+  /// ```
+  R? maxOfOrNull<R extends Comparable<Object>>(R Function(T element) selector) {
+    final iterator = this.iterator;
+    return iterator.moveNext()
+        ? bestOf(iterator, selector, isGreater).$2
+        : null;
+  }
+
+  /// Returns the smallest value produced by [selector].
+  ///
+  /// Throws a [StateError] when this collection is empty.
+  ///
+  /// ```dart
+  /// ['fig', 'apple'].minOf((e) => e.length); // 3
+  /// ```
+  R minOf<R extends Comparable<Object>>(R Function(T element) selector) {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) throw noElement();
+    return bestOf(iterator, selector, isLess).$2;
+  }
+
+  /// Returns the smallest value produced by [selector], or `null` when this
+  /// collection is empty.
+  ///
+  /// ```dart
+  /// <String>[].minOfOrNull((e) => e.length); // null
+  /// ```
+  R? minOfOrNull<R extends Comparable<Object>>(R Function(T element) selector) {
+    final iterator = this.iterator;
+    return iterator.moveNext() ? bestOf(iterator, selector, isLess).$2 : null;
+  }
+
+  /// Returns the first element that [comparator] orders last.
+  ///
+  /// Throws a [StateError] when this collection is empty.
+  ///
+  /// ```dart
+  /// ['fig', 'apple'].maxWith(compareBy((e) => e.length)); // apple
+  /// ```
+  T maxWith(Comparator<T> comparator) {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) throw noElement();
+    return _largest(iterator, comparator);
+  }
+
+  /// Returns the first element that [comparator] orders last, or `null` when
+  /// this collection is empty.
+  ///
+  /// ```dart
+  /// <String>[].maxWithOrNull(compareBy((e) => e.length)); // null
+  /// ```
+  T? maxWithOrNull(Comparator<T> comparator) {
+    final iterator = this.iterator;
+    return iterator.moveNext() ? _largest<T>(iterator, comparator) : null;
+  }
+
+  /// Returns the first element that [comparator] orders first.
+  ///
+  /// Throws a [StateError] when this collection is empty.
+  ///
+  /// ```dart
+  /// ['apple', 'fig'].minWith(compareBy((e) => e.length)); // fig
+  /// ```
+  T minWith(Comparator<T> comparator) {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) throw noElement();
+    return _smallest(iterator, comparator);
+  }
+
+  /// Returns the first element that [comparator] orders first, or `null` when
+  /// this collection is empty.
+  ///
+  /// ```dart
+  /// <String>[].minWithOrNull(compareBy((e) => e.length)); // null
+  /// ```
+  T? minWithOrNull(Comparator<T> comparator) {
+    final iterator = this.iterator;
+    return iterator.moveNext() ? _smallest<T>(iterator, comparator) : null;
+  }
+
+  /// Whether no two elements are equal.
+  ///
+  /// Elements are compared with `==`; an empty collection has only distinct
+  /// elements. Experimental in Kotlin 2.5, so it may still change upstream.
+  ///
+  /// ```dart
+  /// [1, 2, 3].allDistinct(); // true
+  /// [1, 2, 1].allDistinct(); // false
+  /// ```
+  bool allDistinct() {
+    final seen = <T>{};
+    for (final element in this) {
+      if (!seen.add(element)) return false;
+    }
+    return true;
+  }
+
+  /// Whether [selector] produces a different value for every element.
+  ///
+  /// Values are compared with `==`. Experimental in Kotlin 2.5, so it may
+  /// still change upstream.
+  ///
+  /// ```dart
+  /// ['fig', 'pear', 'kiwi'].allDistinctBy((e) => e.length); // false
+  /// ```
+  bool allDistinctBy<K>(K Function(T element) selector) =>
+      map(selector).allDistinct();
+
+  /// Whether all elements are equal to each other.
+  ///
+  /// The first element is compared with every other one using `==`; an empty
+  /// collection has only equal elements. Experimental in Kotlin 2.5, so it may
+  /// still change upstream.
+  ///
+  /// ```dart
+  /// [7, 7, 7].allEqual(); // true
+  /// ```
+  bool allEqual() {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) return true;
+    final first = iterator.current;
+    while (iterator.moveNext()) {
+      if (first != iterator.current) return false;
+    }
+    return true;
+  }
+
+  /// Whether [selector] produces the same value for every element.
+  ///
+  /// Values are compared with `==`. Experimental in Kotlin 2.5, so it may
+  /// still change upstream.
+  ///
+  /// ```dart
+  /// ['pear', 'kiwi'].allEqualBy((e) => e.length); // true
+  /// ```
+  bool allEqualBy<K>(K Function(T element) selector) =>
+      map(selector).allEqual();
+}
+
+/// Aggregate properties of a collection of numbers.
+///
+/// These are getters, as in `package:collection`, so that the two packages
+/// agree when both are imported.
+extension KtxNumIterable<T extends num> on Iterable<T> {
+  /// The sum of all elements.
+  ///
+  /// The result has the element type, so a list of ints sums to an `int`. An
+  /// empty collection gives zero.
+  ///
+  /// ```dart
+  /// [1, 2, 3].sum; // 6
+  /// [0.5, 1.5].sum; // 2.0
+  /// ```
+  T get sum {
+    num sum = T == double ? 0.0 : 0;
+    for (final element in this) {
+      sum += element;
+    }
+    return sum as T;
+  }
+
+  /// The average of all elements, or `NaN` when this collection is empty.
+  ///
+  /// ```dart
+  /// [1, 2, 4].average; // 2.3333333333333335
+  /// ```
+  double get average {
+    var sum = 0.0;
+    var count = 0;
+    for (final element in this) {
+      sum += element;
+      count++;
+    }
+    return count == 0 ? double.nan : sum / count;
+  }
+}
+
+T _largest<T>(Iterator<T> iterator, Comparator<T> comparator) => bestOf<T, T>(
+  iterator,
+  itself,
+  (T candidate, T best) => comparator(best, candidate) < 0,
+).$1;
+
+T _smallest<T>(Iterator<T> iterator, Comparator<T> comparator) => bestOf<T, T>(
+  iterator,
+  itself,
+  (T candidate, T best) => comparator(best, candidate) > 0,
+).$1;
