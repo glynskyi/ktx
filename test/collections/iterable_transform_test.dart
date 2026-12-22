@@ -335,6 +335,50 @@ void main() {
     });
   });
 
+  group('indexed fold and reduce variants', () {
+    test('reduceIndexedOrNull returns null on an empty collection', () {
+      expect(<int>[].reduceIndexedOrNull((i, acc, e) => acc + e), isNull);
+      expect([1, 2, 3].reduceIndexedOrNull((i, acc, e) => acc + i * e), 9);
+    });
+
+    test('runningFoldIndexed starts with the initial value', () {
+      expect(['a', 'b'].runningFoldIndexed('', (i, acc, e) => '$acc$i$e'), [
+        '',
+        '0a',
+        '0a1b',
+      ]);
+      expect(<int>[].runningFoldIndexed(7, (i, acc, e) => acc + e), [7]);
+    });
+
+    test('scanIndexed is the same as runningFoldIndexed', () {
+      expect([5, 5, 5].scanIndexed(0, (i, acc, e) => acc + i * e), [
+        0,
+        0,
+        5,
+        15,
+      ]);
+    });
+
+    test('runningReduceIndexed starts with the first element, index 1', () {
+      final indices = <int>[];
+      final result = [1, 2, 3].runningReduceIndexed((i, acc, e) {
+        indices.add(i);
+        return acc + i * e;
+      });
+      expect(result, [1, 3, 9]);
+      expect(indices, [1, 2]);
+      expect(<int>[].runningReduceIndexed((i, acc, e) => acc + e), isEmpty);
+    });
+  });
+
+  test('toMap builds a map from entries and the last entry wins', () {
+    final prices = {'tea': 3, 'soup': 7, 'cake': 4};
+    final cheap = prices.entries.where((e) => e.value < 5).toMap();
+    expect(cheap, {'tea': 3, 'cake': 4});
+    expect(const [MapEntry('a', 1), MapEntry('a', 2)].toMap(), {'a': 2});
+    expect(const <MapEntry<String, int>>[].toMap(), isEmpty);
+  });
+
   group('random access', () {
     test('shuffled returns a permutation and leaves the source alone', () {
       final source = [1, 2, 3, 4, 5];

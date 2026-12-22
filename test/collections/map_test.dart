@@ -91,7 +91,7 @@ void main() {
     });
 
     test('do not change the source', () {
-      scores.filter((_, _) => false);
+      expect(scores.filter((_, _) => false), isEmpty);
       expect(scores, hasLength(3));
     });
   });

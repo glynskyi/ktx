@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:ktx/ktx.dart';
 import 'package:test/test.dart';
@@ -208,9 +209,80 @@ void main() {
     });
   });
 
+  group('the sort algorithm', () {
+    /// Sorts by key and then by position, which is what a stable sort gives.
+    List<(int, int)> reference(List<(int, int)> items) =>
+        [...items]..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
+
+    List<(int, int)> randomItems(int length, Random random) => [
+      for (var i = 0; i < length; i++) (random.nextInt(length ~/ 3 + 1), i),
+    ];
+
+    test('is right for every short length and around the run boundaries', () {
+      final random = Random(1);
+      for (final length in [
+        for (var i = 0; i <= 70; i++) i,
+        for (final edge in [128, 256, 512]) ...[edge - 1, edge, edge + 1],
+      ]) {
+        final items = randomItems(length, random);
+        final expected = reference(items);
+        expect(items.sortedBy((e) => e.$1), expected, reason: '$length items');
+        expect(items.sortedWith((a, b) => a.$1 - b.$1), expected);
+        expect([...items]..sortBy((e) => e.$1), expected);
+        expect(
+          items.sortedByDescending((e) => -e.$1),
+          expected,
+          reason: '$length items, descending',
+        );
+      }
+    });
+
+    test('is right for input that is already sorted, reversed or equal', () {
+      final ascending = [for (var i = 0; i < 100; i++) i];
+      expect(ascending.sorted(), ascending);
+      expect(ascending.reversed.sorted(), ascending);
+      expect(ascending.sortedDescending(), ascending.reversed);
+      final equal = [for (var i = 0; i < 100; i++) (0, i)];
+      expect(equal.sortedBy((e) => e.$1), equal);
+    });
+
+    test('calls the selector once for each element, in order', () {
+      for (final length in [2, 16, 17, 100]) {
+        final items = [for (var i = length; i > 0; i--) i];
+        final seen = <int>[];
+        items.sortedBy((e) => (e..let(seen.add)) % 7).let((_) {});
+        expect(seen, items);
+        seen.clear();
+        [...items].sortByDescending((e) => (e..let(seen.add)) % 7);
+        expect(seen, items);
+      }
+    });
+
+    test('leaves the list as it was when the comparison throws', () {
+      final list = [for (var i = 40; i > 0; i--) i];
+      final copy = [...list];
+      expect(
+        () => list.sortBy<num>((e) => e == 5 ? throw StateError('5') : e),
+        throwsStateError,
+      );
+      expect(list, copy);
+    });
+
+    test('sorts typed and fixed-length lists in place', () {
+      final bytes = Uint8List.fromList([for (var i = 50; i > 0; i--) i]);
+      bytes.sortBy((e) => e);
+      expect(bytes, [for (var i = 1; i <= 50; i++) i]);
+      final List<num> fixed = List<int>.generate(20, (i) => 20 - i)
+        ..sortBy((e) => e);
+      expect(fixed.first, 1);
+      final fixedLength = List.generate(20, (i) => i, growable: false)
+        ..sortDescending();
+      expect(fixedLength.first, 19);
+    });
+  });
+
   test('deprecated sortTo appends, sorts and returns the destination', () {
     final destination = <int>[5];
-    // ignore: deprecated_member_use_from_same_package
     final result = [3, 1].sortTo(destination, (a, b) => a.compareTo(b));
     expect(result, same(destination));
     expect(destination, [1, 3, 5]);

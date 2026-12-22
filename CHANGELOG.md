@@ -1,3 +1,48 @@
+## 2.1.0
+
+### Faster sorting
+
+* Sorting 1,000 elements is at least 15 times faster in a native build, and 1.3
+  to 3 times faster in a web build. 2.0 kept equal elements in order by sorting
+  a list of records; now a merge sort does it. This applies to `sorted`,
+  `sortedBy`, `sortedWith`, `sortBy` and their `Descending` variants.
+* `sortedBy`, `sortBy` and their `Descending` variants call the selector once
+  for each element instead of twice for each comparison.
+
+### Works with more projects
+
+* The minimum version of Dart is 3.8 instead of 3.14.
+* `package:ktx/with_collection.dart` has all of KTX except the names that
+  `package:collection` also has. Import it next to that package, and there is
+  nothing to hide.
+* `dart fix --apply` updates calls from KTX 1.x: `sumBy`, `sortBy` and
+  `sortByDescending`. See the README for what it cannot change.
+
+### Added
+
+* Collections: `containsAll`, `reduceIndexedOrNull`, `runningFoldIndexed`,
+  `runningReduceIndexed`, `scanIndexed`, `maxOfWith` and `minOfWith` (each with
+  an `OrNull` variant), and `toMap` on map entries.
+* Lists: `removeAll`, `retainAll`, `removeFirstOrNull`, `removeLastOrNull`.
+* Comparators: `compareValuesBy`, `compareByWith`, `thenComparator`,
+  `thenDescending`. `compareBy` takes up to five selectors. `nullsFirst` and
+  `nullsLast` work without a comparator, so
+  `sortedWith(compareByWith(nullsLast(), selector))` sorts by a property with
+  `null` last.
+
+### Changed
+
+* The analyzer reports `unused_result` when the result of a function that
+  returns a changed copy, such as `sortedBy` or `filterNot`, is ignored. That is
+  a new warning for code like `list.sortedBy(...);`, which never had an effect.
+
+### Documentation
+
+* A page with every function, an example for each and 21 animations.
+* Recipes for 29 common questions, and a guide for moving from `dartx`.
+* The README lists the Dart equivalent of 15 more Kotlin functions.
+* A test runs every example and compares the results with the documentation.
+
 ## 2.0.1
 
 * Added a logo and a picture of the operators. The library code is unchanged.

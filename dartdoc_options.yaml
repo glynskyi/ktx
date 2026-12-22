@@ -1,0 +1,12 @@
+dartdoc:
+  # The topics in the API documentation. `lib/ktx.dart` belongs to each of them,
+  # because dartdoc leaves out a topic that nothing belongs to.
+  categories:
+    Operators:
+      markdown: doc/operators.md
+    Recipes:
+      markdown: doc/recipes.md
+    from_dartx:
+      displayName: Moving from dartx
+      markdown: doc/from_dartx.md
+  categoryOrder: [Operators, Recipes, from_dartx]

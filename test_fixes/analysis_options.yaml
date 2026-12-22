@@ -1,0 +1,2 @@
+# Empty on purpose: the options of the package exclude this folder, and
+# `dart fix` needs to analyze it.

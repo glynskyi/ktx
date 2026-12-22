@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 306" width="640" height="306" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">
+<style>.a{animation:6.20s linear infinite}
+@keyframes k0{0.00%,8.06%{opacity:0}10.00%,21.77%{opacity:1}23.71%,100.00%{opacity:0}}
+@keyframes k1{0.00%,21.77%{opacity:0}23.71%,35.48%{opacity:1}37.42%,100.00%{opacity:0}}
+@keyframes k2{0.00%,35.48%{opacity:0}37.42%,49.19%{opacity:1}51.13%,100.00%{opacity:0}}
+@keyframes k3{0.00%,22.22%{opacity:0}26.25%,94.35%{opacity:1}100.00%{opacity:0}}
+@keyframes k4{0.00%,35.93%{opacity:0}39.96%,94.35%{opacity:1}100.00%{opacity:0}}
+@keyframes k5{0.00%,49.64%{opacity:0}53.67%,94.35%{opacity:1}100.00%{opacity:0}}
+@keyframes k6{0.00%,12.90%{opacity:0;transform:translate(25px,-186px)}13.06%{opacity:1;transform:translate(25px,-186px);animation-timing-function:cubic-bezier(.45,0,.85,.55)}21.35%{opacity:1;transform:translate(12.5px,-93px);animation-timing-function:cubic-bezier(.15,.45,.4,1)}29.84%,94.35%{opacity:1;transform:none}100.00%{opacity:0}}
+@keyframes k7{0.00%,12.90%{opacity:0;transform:translate(25px,-186px)}13.06%{opacity:1;transform:translate(25px,-186px);animation-timing-function:cubic-bezier(.45,0,.85,.55)}21.35%{opacity:1;transform:translate(12.5px,-93px);animation-timing-function:cubic-bezier(.15,.45,.4,1)}29.84%,94.35%{opacity:1;transform:none}100.00%{opacity:0}}
+@keyframes k8{0.00%,26.61%{opacity:0;transform:translate(0px,-186px)}26.77%{opacity:1;transform:translate(0px,-186px);animation-timing-function:cubic-bezier(.45,0,.85,.55)}35.06%{opacity:1;transform:translate(0px,-93px);animation-timing-function:cubic-bezier(.15,.45,.4,1)}43.55%,94.35%{opacity:1;transform:none}100.00%{opacity:0}}
+@keyframes k9{0.00%,26.61%{opacity:0;transform:translate(0px,-186px)}26.77%{opacity:1;transform:translate(0px,-186px);animation-timing-function:cubic-bezier(.45,0,.85,.55)}35.06%{opacity:1;transform:translate(0px,-93px);animation-timing-function:cubic-bezier(.15,.45,.4,1)}43.55%,94.35%{opacity:1;transform:none}100.00%{opacity:0}}
+@keyframes k10{0.00%,40.32%{opacity:0;transform:translate(-25px,-186px)}40.48%{opacity:1;transform:translate(-25px,-186px);animation-timing-function:cubic-bezier(.45,0,.85,.55)}48.77%{opacity:1;transform:translate(-12.5px,-93px);animation-timing-function:cubic-bezier(.15,.45,.4,1)}57.26%,94.35%{opacity:1;transform:none}100.00%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.a{animation:none}}</style>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop offset="0.0" stop-color="#5B21C9"/><stop offset="0.5" stop-color="#32128A"/><stop offset="1.0" stop-color="#170A4D"/></linearGradient><linearGradient id="red" x2="1" y2="1"><stop offset="0.0" stop-color="#FF7BA8"/><stop offset="1.0" stop-color="#FF2D6B"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop offset="0.0" stop-color="#FFE066"/><stop offset="1.0" stop-color="#FF9A1F"/></linearGradient><linearGradient id="teal" x2="1" y2="1"><stop offset="0.0" stop-color="#5CFFAE"/><stop offset="1.0" stop-color="#0FCFCB"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop offset="0.0" stop-color="#7AD0FF"/><stop offset="1.0" stop-color="#2F86FF"/></linearGradient><linearGradient id="violet" x2="1" y2="1"><stop offset="0.0" stop-color="#EA92FF"/><stop offset="1.0" stop-color="#9A6BFF"/></linearGradient></defs>
+<rect width="640" height="306" rx="24" fill="url(#bg)"/>
+<rect x="178" y="28" width="284" height="64" rx="17.9" fill="#fff" fill-opacity=".14"/><rect x="186" y="36" width="48" height="48" rx="11.5" fill="url(#red)"/><text x="210" y="67.7" font-size="22.1" fill="#1D0C5E">1</text><rect x="241" y="36" width="48" height="48" rx="11.5" fill="url(#gold)"/><text x="265" y="67.7" font-size="22.1" fill="#1D0C5E">2</text><rect x="296" y="36" width="48" height="48" rx="11.5" fill="url(#teal)"/><text x="320" y="67.7" font-size="22.1" fill="#1D0C5E">3</text><rect x="351" y="36" width="48" height="48" rx="11.5" fill="url(#blue)"/><text x="375" y="67.7" font-size="22.1" fill="#1D0C5E">4</text><rect x="406" y="36" width="48" height="48" rx="11.5" fill="url(#violet)"/><text x="430" y="67.7" font-size="22.1" fill="#1D0C5E">5</text>
+<g class="a" style="animation-name:k0" opacity="0"><rect x="182" y="32" width="111" height="56" rx="14.4" fill="none" stroke="#fff" stroke-width="3.5"/></g>
+<g class="a" style="animation-name:k1" opacity="0"><rect x="292" y="32" width="111" height="56" rx="14.4" fill="none" stroke="#fff" stroke-width="3.5"/></g>
+<g class="a" style="animation-name:k2" opacity="0"><rect x="402" y="32" width="56" height="56" rx="14.4" fill="none" stroke="#fff" stroke-width="3.5"/></g>
+<g class="a" style="animation-name:k3"><rect x="153" y="214" width="119" height="64" rx="17.9" fill="#fff" fill-opacity=".14"/></g>
+<g class="a" style="animation-name:k4"><rect x="288" y="214" width="119" height="64" rx="17.9" fill="#fff" fill-opacity=".14"/></g>
+<g class="a" style="animation-name:k5"><rect x="423" y="214" width="64" height="64" rx="17.9" fill="#fff" fill-opacity=".14"/></g>
+<g class="a" style="animation-name:k6"><rect x="161" y="222" width="48" height="48" rx="11.5" fill="url(#red)"/><text x="185" y="253.7" font-size="22.1" fill="#1D0C5E">1</text></g>
+<g class="a" style="animation-name:k7"><rect x="216" y="222" width="48" height="48" rx="11.5" fill="url(#gold)"/><text x="240" y="253.7" font-size="22.1" fill="#1D0C5E">2</text></g>
+<g class="a" style="animation-name:k8"><rect x="296" y="222" width="48" height="48" rx="11.5" fill="url(#teal)"/><text x="320" y="253.7" font-size="22.1" fill="#1D0C5E">3</text></g>
+<g class="a" style="animation-name:k9"><rect x="351" y="222" width="48" height="48" rx="11.5" fill="url(#blue)"/><text x="375" y="253.7" font-size="22.1" fill="#1D0C5E">4</text></g>
+<g class="a" style="animation-name:k10"><rect x="431" y="222" width="48" height="48" rx="11.5" fill="url(#violet)"/><text x="455" y="253.7" font-size="22.1" fill="#1D0C5E">5</text></g>
+<rect x="28" y="126" width="584" height="54" rx="16" fill="#F6F1FF"/>
+<text x="320" y="160.8" font-size="23" fill="#2A1070">.chunked(2)</text>
+</svg>

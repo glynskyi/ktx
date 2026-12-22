@@ -38,6 +38,8 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ['apple', 'fig'].sumOf((e) => e.length); // 8
   /// [1, 2].sumOf((e) => e / 2); // 1.5
   /// ```
+  ///
+  /// ![Animated example of sumOf](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/sumOf.svg)
   R sumOf<R extends num>(R Function(T element) selector) {
     num sum = R == double ? 0.0 : 0;
     for (final element in this) {
@@ -132,6 +134,18 @@ extension KtxIterableAggregate<T> on Iterable<T> {
     return last;
   }
 
+  /// Whether this collection contains every one of [elements].
+  ///
+  /// ```dart
+  /// [1, 2, 3].containsAll([3, 1]); // true
+  /// [1, 2, 3].containsAll([3, 4]); // false
+  /// ```
+  bool containsAll(Iterable<T> elements) {
+    final self = this;
+    final lookup = self is Set<T> ? self : self.toSet();
+    return elements.every(lookup.contains);
+  }
+
   /// Returns the first element with the largest value of [selector].
   ///
   /// Throws a [StateError] when this collection is empty.
@@ -139,6 +153,8 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```dart
   /// ['fig', 'apple', 'pear'].maxBy((e) => e.length); // apple
   /// ```
+  ///
+  /// ![Animated example of maxBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/maxBy.svg)
   T maxBy<R extends Comparable<Object>>(R Function(T element) selector) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
@@ -232,6 +248,64 @@ extension KtxIterableAggregate<T> on Iterable<T> {
     return iterator.moveNext() ? bestOf(iterator, selector, isLess).$2 : null;
   }
 
+  /// Returns the value of [selector] that [comparator] orders last.
+  ///
+  /// Throws a [StateError] when this collection is empty.
+  ///
+  /// ```dart
+  /// ['fig', 'apple'].maxOfWith(reverseOrder(), (e) => e.length); // 3
+  /// ```
+  R maxOfWith<R>(Comparator<R> comparator, R Function(T element) selector) {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) throw noElement();
+    return _largest(iterator, selector, comparator).$2;
+  }
+
+  /// Returns the value of [selector] that [comparator] orders last, or `null`
+  /// when this collection is empty.
+  ///
+  /// ```dart
+  /// <String>[].maxOfWithOrNull(reverseOrder(), (e) => e.length); // null
+  /// ```
+  R? maxOfWithOrNull<R>(
+    Comparator<R> comparator,
+    R Function(T element) selector,
+  ) {
+    final iterator = this.iterator;
+    return iterator.moveNext()
+        ? _largest(iterator, selector, comparator).$2
+        : null;
+  }
+
+  /// Returns the value of [selector] that [comparator] orders first.
+  ///
+  /// Throws a [StateError] when this collection is empty.
+  ///
+  /// ```dart
+  /// ['fig', 'apple'].minOfWith(reverseOrder(), (e) => e.length); // 5
+  /// ```
+  R minOfWith<R>(Comparator<R> comparator, R Function(T element) selector) {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) throw noElement();
+    return _smallest(iterator, selector, comparator).$2;
+  }
+
+  /// Returns the value of [selector] that [comparator] orders first, or `null`
+  /// when this collection is empty.
+  ///
+  /// ```dart
+  /// <String>[].minOfWithOrNull(reverseOrder(), (e) => e.length); // null
+  /// ```
+  R? minOfWithOrNull<R>(
+    Comparator<R> comparator,
+    R Function(T element) selector,
+  ) {
+    final iterator = this.iterator;
+    return iterator.moveNext()
+        ? _smallest(iterator, selector, comparator).$2
+        : null;
+  }
+
   /// Returns the first element that [comparator] orders last.
   ///
   /// Throws a [StateError] when this collection is empty.
@@ -242,7 +316,7 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   T maxWith(Comparator<T> comparator) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
-    return _largest(iterator, comparator);
+    return _largest<T, T>(iterator, itself, comparator).$1;
   }
 
   /// Returns the first element that [comparator] orders last, or `null` when
@@ -253,7 +327,9 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```
   T? maxWithOrNull(Comparator<T> comparator) {
     final iterator = this.iterator;
-    return iterator.moveNext() ? _largest<T>(iterator, comparator) : null;
+    return iterator.moveNext()
+        ? _largest<T, T>(iterator, itself, comparator).$1
+        : null;
   }
 
   /// Returns the first element that [comparator] orders first.
@@ -266,7 +342,7 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   T minWith(Comparator<T> comparator) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
-    return _smallest(iterator, comparator);
+    return _smallest<T, T>(iterator, itself, comparator).$1;
   }
 
   /// Returns the first element that [comparator] orders first, or `null` when
@@ -277,7 +353,9 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```
   T? minWithOrNull(Comparator<T> comparator) {
     final iterator = this.iterator;
-    return iterator.moveNext() ? _smallest<T>(iterator, comparator) : null;
+    return iterator.moveNext()
+        ? _smallest<T, T>(iterator, itself, comparator).$1
+        : null;
   }
 
   /// Whether no two elements are equal.
@@ -377,14 +455,22 @@ extension KtxNumIterable<T extends num> on Iterable<T> {
   }
 }
 
-T _largest<T>(Iterator<T> iterator, Comparator<T> comparator) => bestOf<T, T>(
+(T, R) _largest<T, R>(
+  Iterator<T> iterator,
+  R Function(T element) selector,
+  Comparator<R> comparator,
+) => bestOf(
   iterator,
-  itself,
-  (T candidate, T best) => comparator(best, candidate) < 0,
-).$1;
+  selector,
+  (candidate, best) => comparator(best, candidate) < 0,
+);
 
-T _smallest<T>(Iterator<T> iterator, Comparator<T> comparator) => bestOf<T, T>(
+(T, R) _smallest<T, R>(
+  Iterator<T> iterator,
+  R Function(T element) selector,
+  Comparator<R> comparator,
+) => bestOf(
   iterator,
-  itself,
-  (T candidate, T best) => comparator(best, candidate) > 0,
-).$1;
+  selector,
+  (candidate, best) => comparator(best, candidate) > 0,
+);

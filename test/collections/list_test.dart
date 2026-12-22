@@ -88,6 +88,49 @@ void main() {
     });
   });
 
+  group('removeAll and retainAll', () {
+    test('removeAll removes every equal element', () {
+      final list = [1, 2, 3, 2];
+      expect(list.removeAll([2, 5]), isTrue);
+      expect(list, [1, 3]);
+      expect(list.removeAll([2]), isFalse);
+      expect(list.removeAll([]), isFalse);
+      expect(list, [1, 3]);
+    });
+
+    test('retainAll keeps every equal element', () {
+      final list = [1, 2, 3, 2];
+      expect(list.retainAll({2, 5}), isTrue);
+      expect(list, [2, 2]);
+      expect(list.retainAll([2]), isFalse);
+      expect(list.retainAll([]), isTrue);
+      expect(list, isEmpty);
+    });
+
+    test('accept the list itself and a view of it', () {
+      final list = [1, 2, 3, 4];
+      expect(list.removeAll(list.where((e) => e.isEven)), isTrue);
+      expect(list, [1, 3]);
+      expect(list.retainAll(list), isFalse);
+      expect(list.removeAll(list), isTrue);
+      expect(list, isEmpty);
+    });
+  });
+
+  group('removeFirstOrNull and removeLastOrNull', () {
+    test('remove and return an element from either end', () {
+      final list = ['a', 'b', 'c'];
+      expect(list.removeFirstOrNull(), 'a');
+      expect(list.removeLastOrNull(), 'c');
+      expect(list, ['b']);
+    });
+
+    test('return null for an empty list', () {
+      expect(<int>[].removeFirstOrNull(), isNull);
+      expect(<int>[].removeLastOrNull(), isNull);
+    });
+  });
+
   group('onEach and ifEmpty', () {
     test('onEach returns the same list', () {
       final seen = <int>[];

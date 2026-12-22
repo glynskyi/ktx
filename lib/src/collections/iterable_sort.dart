@@ -1,4 +1,5 @@
 import '../comparisons.dart';
+import '../meta.dart';
 import 'internal.dart';
 
 /// Kotlin-style sorting that returns a new list.
@@ -11,6 +12,7 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ```dart
   /// ['pear', 'fig'].sortedWith(compareBy((e) => e.length)); // [fig, pear]
   /// ```
+  @useResult
   List<T> sortedWith(Comparator<T> comparator) {
     final result = toList();
     stableSort(result, comparator);
@@ -20,26 +22,43 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// Returns a new list with the elements ordered by the value of [selector],
   /// smallest first.
   ///
-  /// A `null` value sorts before any other.
+  /// A `null` value sorts before any other. [selector] is called once for each
+  /// element.
+  ///
+  /// A `bool` or an enum value cannot be compared in Dart: use `? 1 : 0` or its
+  /// `index` as the key.
   ///
   /// ```dart
   /// ['Xi', 'Alpha', 'Beta'].sortedBy((e) => e.length); // [Xi, Beta, Alpha]
   /// ```
+  ///
+  /// ![Animated example of sortedBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/sortedBy.svg)
+  @useResult
   List<T> sortedBy<R extends Comparable<Object>>(
     R? Function(T element) selector,
-  ) => sortedWith((a, b) => compareValues(selector(a), selector(b)));
+  ) {
+    final result = toList();
+    stableSortBy(result, selector);
+    return result;
+  }
 
   /// Returns a new list with the elements ordered by the value of [selector],
   /// largest first.
   ///
-  /// A `null` value sorts after any other.
+  /// A `null` value sorts after any other. [selector] is called once for each
+  /// element.
   ///
   /// ```dart
   /// ['Xi', 'Alpha', 'Beta'].sortedByDescending((e) => e.length); // [Alpha, Beta, Xi]
   /// ```
+  @useResult
   List<T> sortedByDescending<R extends Comparable<Object>>(
     R? Function(T element) selector,
-  ) => sortedWith((a, b) => compareValues(selector(b), selector(a)));
+  ) {
+    final result = toList();
+    stableSortBy(result, selector, descending: true);
+    return result;
+  }
 
   /// Appends the elements to [destination], sorts it with [comparator] and
   /// returns it.
@@ -103,6 +122,7 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```dart
   /// [3, 1, 2].sorted(); // [1, 2, 3]
   /// ```
+  @useResult
   List<T> sorted([Comparator<T>? comparator]) =>
       sortedWith(comparator ?? naturalOrder());
 
@@ -111,6 +131,7 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```dart
   /// [3, 1, 2].sortedDescending(); // [3, 2, 1]
   /// ```
+  @useResult
   List<T> sortedDescending() => sortedWith(reverseOrder());
 
   /// Whether the elements are in ascending natural order.

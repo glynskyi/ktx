@@ -210,6 +210,62 @@ void main() {
     });
   });
 
+  group('maxOfWith and minOfWith', () {
+    const words = ['fig', 'apple', 'pear'];
+
+    test('return the extreme selector value of the comparator', () {
+      expect(words.maxOfWith(naturalOrder(), (e) => e.length), 5);
+      expect(words.maxOfWith(reverseOrder(), (e) => e.length), 3);
+      expect(words.minOfWith(naturalOrder(), (e) => e.length), 3);
+      expect(words.minOfWith(reverseOrder(), (e) => e.length), 5);
+    });
+
+    test('accept values without a natural order', () {
+      final byLength = compareBy<List<int>>((list) => list.length);
+      expect(words.maxOfWith(byLength, (e) => e.codeUnits), 'apple'.codeUnits);
+    });
+
+    test('throw on an empty collection', () {
+      expect(
+        () => <String>[].maxOfWith(naturalOrder(), (e) => e.length),
+        throwsStateError,
+      );
+      expect(
+        () => <String>[].minOfWith(naturalOrder(), (e) => e.length),
+        throwsStateError,
+      );
+    });
+
+    test('OrNull variants return null on an empty collection', () {
+      expect(
+        <String>[].maxOfWithOrNull(naturalOrder(), (e) => e.length),
+        isNull,
+      );
+      expect(
+        <String>[].minOfWithOrNull(naturalOrder(), (e) => e.length),
+        isNull,
+      );
+      expect(words.maxOfWithOrNull(naturalOrder(), (e) => e.length), 5);
+      expect(words.minOfWithOrNull(naturalOrder(), (e) => e.length), 3);
+    });
+  });
+
+  group('containsAll', () {
+    test('is true when every element is present', () {
+      expect([1, 2, 3].containsAll([3, 1, 1]), isTrue);
+      expect([1, 2, 3].containsAll([3, 4]), isFalse);
+      expect([1, 2, 3].containsAll([]), isTrue);
+      expect(<int>[].containsAll([1]), isFalse);
+      expect(<int>[].containsAll([]), isTrue);
+    });
+
+    test('works on a lazy iterable and on a set typed as an iterable', () {
+      expect([1, 2, 3].map((e) => e * 2).containsAll([6, 2]), isTrue);
+      const Iterable<String> letters = {'a', 'b'};
+      expect(letters.containsAll(['b', 'a']), isTrue);
+    });
+  });
+
   group('maxWith and minWith', () {
     final byLength = compareBy<String>((e) => e.length);
 

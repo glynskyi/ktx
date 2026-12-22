@@ -1,5 +1,3 @@
-// ignore_for_file: avoid_print
-
 import 'package:ktx/ktx.dart';
 
 typedef Fruit = ({String name, String color, int grams});
@@ -32,8 +30,9 @@ void main() {
   print(fruits.find((fruit) => fruit.grams < 50)?.name); // Cherry
 
   // Sorting is stable and never touches the source.
-  final byColorThenWeight = compareBy<Fruit>((fruit) => fruit.color)
-      .thenByDescending((fruit) => fruit.grams);
+  final byColorThenWeight = compareBy<Fruit>(
+    (fruit) => fruit.color,
+  ).thenByDescending((fruit) => fruit.grams);
   print(fruits.sortedWith(byColorThenWeight).map((fruit) => fruit.name));
   // (Pear, Kiwi, Apple, Cherry, Banana)
   print(fruits.sortedBy((fruit) => fruit.grams).first.name); // Cherry

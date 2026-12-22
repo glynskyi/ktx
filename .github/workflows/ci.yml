@@ -22,7 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ['3.14', stable]
+        # The first one is the oldest version that pubspec.yaml allows.
+        sdk: ['3.8', '3.14', stable]
     steps:
       - uses: actions/checkout@v7
 
@@ -38,11 +39,16 @@ jobs:
         if: matrix.sdk == '3.14'
         run: dart format --output=none --set-exit-if-changed .
 
+      # Dart 3.8 also reports infos that newer versions do not.
       - name: Analyze
-        run: dart analyze --fatal-infos
+        run: dart analyze ${{ matrix.sdk != '3.8' && '--fatal-infos' || '' }}
 
       - name: Test
         run: dart test --coverage-path=coverage/lcov.info
+
+      - name: Check that dart fix updates code for KTX 1.x
+        working-directory: test_fixes
+        run: dart fix --compare-to-golden
 
       - name: Check that the package can be published
         run: dart pub publish --dry-run
