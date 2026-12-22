@@ -243,3 +243,8 @@ silently.
 | Dart 2.12 | Dart 3.14 |
 
 Sorting is now stable, as the 1.x documentation already said it was.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains what belongs in the package and how
+to run the checks.

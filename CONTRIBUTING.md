@@ -1,0 +1,52 @@
+# Contributing to KTX
+
+## What belongs here
+
+A function belongs in KTX when it exists in Kotlin's standard library and Dart
+has no built-in for it. Kotlin names that only rename a Dart member, such as
+`filter`, `all` or `drop`, are out of scope; they are listed in the README
+table "Kotlin functions that Dart already has".
+
+When adding a function:
+
+- Keep Kotlin's name and semantics. Functions are eager and return a new
+  collection. A variant with an `OrNull` suffix returns `null` on an empty
+  collection; the variant without it throws a `StateError`.
+- Dart has no overloads. Use an optional argument when the return type stays
+  the same; otherwise choose one form and note the difference in the README
+  section "Differences from Kotlin".
+- Return pairs as records, never as a class.
+- Sorting must stay stable. Use `stableSort` from
+  `lib/src/collections/internal.dart`.
+- If `package:collection` has a member with the same name, put the function in
+  a small extension with the other names of its group, and add it to the README
+  table "Using KTX with package:collection".
+
+## Checks
+
+```sh
+dart format .
+dart analyze --fatal-infos
+dart test
+dart test -p chrome # optional: the same tests compiled to JavaScript
+```
+
+Every public member needs a doc comment with a short example, and tests for
+empty input, typical input and error cases. CI runs the same checks on Dart
+3.14 and on the current stable release.
+
+## Releasing
+
+1. Set `version` in `pubspec.yaml` and add a section to `CHANGELOG.md`.
+2. Merge to `master` and wait for CI.
+3. Tag that commit with the version and push the tag:
+
+   ```sh
+   git tag -a 2.1.0 -m 2.1.0
+   git push origin 2.1.0
+   ```
+
+   The "Publish to pub.dev" workflow runs the tests and uploads the package.
+   See the comment at the top of `.github/workflows/publish.yml` for the
+   one-time setup on pub.dev.
+4. Create a GitHub release for the tag with the changelog section as its notes.

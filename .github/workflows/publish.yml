@@ -1,0 +1,41 @@
+name: Publish to pub.dev
+
+# Publishes the package when a version tag such as 2.1.0 is pushed.
+#
+# This needs automated publishing to be enabled once on pub.dev: open
+# https://pub.dev/packages/ktx/admin, find "Automated publishing", enable
+# publishing from GitHub Actions for the repository glynskyi/ktx and set the
+# tag pattern to {{version}}. Until then the publish job fails and nothing is
+# uploaded; `dart pub publish` from a local checkout keeps working.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Analyze
+        run: dart analyze --fatal-infos
+
+      - name: Test
+        run: dart test
+
+  publish:
+    needs: test
+    permissions:
+      id-token: write # Required for authentication using OIDC
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      use-flutter: false
