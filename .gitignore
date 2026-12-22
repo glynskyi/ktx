@@ -16,5 +16,8 @@
 .idea/
 
 # Dart related
-*.dart_tool
+.dart_tool/
+.packages
 pubspec.lock
+coverage/
+doc/api/
