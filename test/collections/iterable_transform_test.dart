@@ -1,0 +1,420 @@
+import 'dart:math';
+
+import 'package:ktx/ktx.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('mapIndexed', () {
+    test('passes the index and the element', () {
+      final fruits = ['Apple', 'Pear', 'Orange'];
+      expect(fruits.mapIndexed((index, fruit) => '${index + 1}: $fruit'), [
+        '1: Apple',
+        '2: Pear',
+        '3: Orange',
+      ]);
+    });
+
+    test('returns an empty list for an empty collection', () {
+      expect(<int>[].mapIndexed((index, e) => index + e), isEmpty);
+    });
+
+    test('mapIndexedTo appends to the destination', () {
+      final destination = ['x'];
+      final result = ['a', 'b'].mapIndexedTo(destination, (i, e) => '$i$e');
+      expect(result, same(destination));
+      expect(destination, ['x', '0a', '1b']);
+    });
+  });
+
+  group('mapNotNull', () {
+    test('drops null results', () {
+      expect(['1', 'x', '3'].mapNotNull(int.tryParse), [1, 3]);
+    });
+
+    test('has a non-nullable element type', () {
+      expect(['1'].mapNotNull(int.tryParse), isA<List<int>>());
+    });
+
+    test('mapNotNullTo appends to the destination', () {
+      final destination = <int>[0];
+      final result = ['1', 'x'].mapNotNullTo(destination, int.tryParse);
+      expect(result, same(destination));
+      expect(destination, [0, 1]);
+    });
+
+    test('mapIndexedNotNull drops null results', () {
+      expect(
+        ['a', 'b', 'c'].mapIndexedNotNull((i, e) => i.isEven ? '$i$e' : null),
+        ['0a', '2c'],
+      );
+    });
+  });
+
+  test('flatMapIndexed joins the produced collections', () {
+    expect(['a', 'b', 'c'].flatMapIndexed((i, e) => List.filled(i, e)), [
+      'b',
+      'c',
+      'c',
+    ]);
+  });
+
+  test('flatten joins nested collections', () {
+    expect(
+      [
+        [1, 2],
+        <int>[],
+        [3],
+      ].flatten(),
+      [1, 2, 3],
+    );
+    expect(<List<int>>[].flatten(), isEmpty);
+  });
+
+  test('filterNot keeps the elements that fail the predicate', () {
+    expect([1, 2, 3, 4].filterNot((e) => e.isEven), [1, 3]);
+  });
+
+  test('filterIndexed passes the index', () {
+    expect(['a', 'b', 'c'].filterIndexed((index, _) => index != 1), ['a', 'c']);
+  });
+
+  group('zip', () {
+    test('pairs elements with the same index', () {
+      expect(['Ann', 'Bob'].zip([31, 27]), [('Ann', 31), ('Bob', 27)]);
+    });
+
+    test('stops at the shorter collection', () {
+      expect([1, 2, 3].zip(['a']), [(1, 'a')]);
+      expect([1].zip(['a', 'b', 'c']), [(1, 'a')]);
+      expect(<int>[].zip(['a']), isEmpty);
+    });
+
+    test('can be destructured in a loop', () {
+      final lines = [
+        for (final (name, age) in ['Ann', 'Bob'].zip([31, 27])) '$name:$age',
+      ];
+      expect(lines, ['Ann:31', 'Bob:27']);
+    });
+
+    test('zipWith applies the transform', () {
+      final kinds = ['Apple', 'Pear', 'Apricot'];
+      final colors = ['Red', 'Green', 'Orange'];
+      expect(kinds.zipWith(colors, (kind, color) => '$color $kind'), [
+        'Red Apple',
+        'Green Pear',
+        'Orange Apricot',
+      ]);
+      expect([1, 2, 3].zipWith([10, 20], (a, b) => a + b), [11, 22]);
+    });
+  });
+
+  group('zipWithNext', () {
+    test('pairs adjacent elements', () {
+      expect([1, 2, 3].zipWithNext(), [(1, 2), (2, 3)]);
+    });
+
+    test('is empty for fewer than two elements', () {
+      expect(<int>[].zipWithNext(), isEmpty);
+      expect([1].zipWithNext(), isEmpty);
+    });
+  });
+
+  group('unzip and toMap', () {
+    test('unzip splits pairs into two lists', () {
+      final (names, ages) = [('Ann', 31), ('Bob', 27)].unzip();
+      expect(names, ['Ann', 'Bob']);
+      expect(ages, [31, 27]);
+    });
+
+    test('unzip reverses zip', () {
+      final (letters, numbers) = ['a', 'b'].zip([1, 2]).unzip();
+      expect(letters, ['a', 'b']);
+      expect(numbers, [1, 2]);
+    });
+
+    test('toMap builds a map and the last pair wins', () {
+      expect([('a', 1), ('b', 2), ('a', 3)].toMap(), {'a': 3, 'b': 2});
+    });
+  });
+
+  group('chunked', () {
+    test('splits into lists of the given size', () {
+      expect([1, 2, 3, 4, 5].chunked(2), [
+        [1, 2],
+        [3, 4],
+        [5],
+      ]);
+      expect([1, 2, 3, 4].chunked(2), [
+        [1, 2],
+        [3, 4],
+      ]);
+    });
+
+    test('handles a size larger than the collection and empty input', () {
+      expect([1, 2].chunked(5), [
+        [1, 2],
+      ]);
+      expect(<int>[].chunked(3), isEmpty);
+    });
+
+    test('works on a lazy iterable', () {
+      expect(Iterable.generate(5, (i) => i).chunked(4), [
+        [0, 1, 2, 3],
+        [4],
+      ]);
+    });
+
+    test('rejects a non-positive size', () {
+      expect(() => [1].chunked(0), throwsArgumentError);
+      expect(() => [1].chunked(-1), throwsArgumentError);
+    });
+
+    test('returns copies, not views', () {
+      final source = [1, 2, 3];
+      final chunks = source.chunked(2);
+      chunks.first[0] = 99;
+      expect(source, [1, 2, 3]);
+    });
+  });
+
+  group('windowed', () {
+    test('slides one element at a time by default', () {
+      expect([1, 2, 3, 4].windowed(2), [
+        [1, 2],
+        [2, 3],
+        [3, 4],
+      ]);
+    });
+
+    test('drops partial windows by default', () {
+      expect([1, 2, 3, 4, 5].windowed(3, step: 2), [
+        [1, 2, 3],
+        [3, 4, 5],
+      ]);
+      expect([1, 2].windowed(3), isEmpty);
+    });
+
+    test('keeps partial windows on request', () {
+      expect([1, 2, 3, 4, 5].windowed(3, partialWindows: true), [
+        [1, 2, 3],
+        [2, 3, 4],
+        [3, 4, 5],
+        [4, 5],
+        [5],
+      ]);
+      expect([1, 2, 3, 4].windowed(3, step: 2, partialWindows: true), [
+        [1, 2, 3],
+        [3, 4],
+      ]);
+    });
+
+    test('supports a step larger than the size', () {
+      expect([1, 2, 3, 4, 5, 6, 7].windowed(2, step: 3), [
+        [1, 2],
+        [4, 5],
+      ]);
+    });
+
+    test('rejects a non-positive size or step', () {
+      expect(() => [1].windowed(0), throwsArgumentError);
+      expect(() => [1].windowed(1, step: 0), throwsArgumentError);
+    });
+  });
+
+  group('partition', () {
+    test('splits by the predicate and keeps the order', () {
+      final (even, odd) = [1, 2, 3, 4, 5].partition((e) => e.isEven);
+      expect(even, [2, 4]);
+      expect(odd, [1, 3, 5]);
+    });
+
+    test('exposes the halves as first and second', () {
+      final halves = <int>[].partition((e) => e.isEven);
+      expect(halves.first, isEmpty);
+      expect(halves.second, isEmpty);
+    });
+  });
+
+  test('distinctBy keeps the first element of each key', () {
+    expect(
+      ['apple', 'avocado', 'banana', 'blueberry'].distinctBy((e) => e[0]),
+      ['apple', 'banana'],
+    );
+    expect(<String>[].distinctBy((e) => e.length), isEmpty);
+  });
+
+  group('onEach', () {
+    test('calls the action and returns the same list', () {
+      final seen = <int>[];
+      final list = [1, 2, 3];
+      final List<int> result = list.onEach(seen.add);
+      expect(result, same(list));
+      expect(seen, [1, 2, 3]);
+    });
+
+    test('keeps the static type of a set', () {
+      final seen = <String>[];
+      final set = {'a', 'b'};
+      final Set<String> result = set.onEach(seen.add);
+      expect(result, same(set));
+      expect(seen, ['a', 'b']);
+      final Set<String> indexed = set.onEachIndexed((i, e) => seen.add('$i$e'));
+      expect(indexed, same(set));
+      expect(seen, ['a', 'b', '0a', '1b']);
+    });
+
+    test('returns a lazy iterable as an iterable', () {
+      final seen = <int>[];
+      final iterable = [1, 2].map((e) => e * 2);
+      final Iterable<int> result = iterable.onEach(seen.add);
+      expect(result, same(iterable));
+      expect(seen, [2, 4]);
+      iterable.onEachIndexed((index, e) => seen.add(index));
+      expect(seen, [2, 4, 0, 1]);
+    });
+
+    test('onEachIndexed passes the index', () {
+      final seen = <String>[];
+      final list = ['a', 'b'];
+      final List<String> result = list.onEachIndexed(
+        (index, e) => seen.add('$index$e'),
+      );
+      expect(result, same(list));
+      expect(seen, ['0a', '1b']);
+    });
+  });
+
+  test('forEachIndexed passes the index', () {
+    final seen = <String>[];
+    ['a', 'b'].forEachIndexed((index, e) => seen.add('$index$e'));
+    expect(seen, ['0a', '1b']);
+  });
+
+  group('fold and reduce variants', () {
+    test('foldIndexed passes the index', () {
+      expect([10, 20, 30].foldIndexed(0, (i, sum, e) => sum + i * e), 80);
+      expect(<int>[].foldIndexed('x', (i, text, e) => '$text$e'), 'x');
+    });
+
+    test('reduceIndexed starts with index 1', () {
+      final indices = <int>[];
+      final result = [1, 2, 3].reduceIndexed((index, sum, e) {
+        indices.add(index);
+        return sum + index * e;
+      });
+      expect(indices, [1, 2]);
+      expect(result, 9);
+    });
+
+    test('reduceIndexed returns a single element untouched', () {
+      expect([7].reduceIndexed((_, _, _) => fail('not called')), 7);
+    });
+
+    test('reduceIndexed throws on an empty collection', () {
+      expect(() => <int>[].reduceIndexed((_, a, b) => a + b), throwsStateError);
+    });
+
+    test('reduceOrNull returns null on an empty collection', () {
+      expect(<int>[].reduceOrNull((a, b) => a + b), isNull);
+      expect([1, 2, 3].reduceOrNull((a, b) => a + b), 6);
+    });
+
+    test('runningFold starts with the initial value', () {
+      expect([1, 2, 3].runningFold(0, (sum, e) => sum + e), [0, 1, 3, 6]);
+      expect(<int>[].runningFold(5, (sum, e) => sum + e), [5]);
+    });
+
+    test('scan is the same as runningFold', () {
+      expect(['a', 'b'].scan('>', (text, e) => '$text$e'), ['>', '>a', '>ab']);
+    });
+
+    test('runningReduce starts with the first element', () {
+      expect([1, 2, 3].runningReduce((sum, e) => sum + e), [1, 3, 6]);
+      expect(<int>[].runningReduce((sum, e) => sum + e), isEmpty);
+      expect([4].runningReduce((sum, e) => sum + e), [4]);
+    });
+  });
+
+  group('random access', () {
+    test('shuffled returns a permutation and leaves the source alone', () {
+      final source = [1, 2, 3, 4, 5];
+      final result = source.shuffled(Random(7));
+      expect(source, [1, 2, 3, 4, 5]);
+      expect(result, unorderedEquals(source));
+      expect(result, isNot(same(source)));
+    });
+
+    test('shuffled is reproducible with a seeded generator', () {
+      final source = List.generate(20, (i) => i);
+      expect(source.shuffled(Random(1)), source.shuffled(Random(1)));
+    });
+
+    test('random returns an element of the collection', () {
+      final source = {'a', 'b', 'c'};
+      for (var i = 0; i < 20; i++) {
+        expect(source, contains(source.random()));
+      }
+      expect(['only'].random(Random(3)), 'only');
+    });
+
+    test('random throws on an empty collection', () {
+      expect(() => <int>[].random(), throwsStateError);
+    });
+
+    test('randomOrNull returns null on an empty collection', () {
+      expect(<int>[].randomOrNull(), isNull);
+      expect([5].randomOrNull(Random(3)), 5);
+    });
+  });
+
+  group('empty and null handling', () {
+    test('ifEmpty returns the default only when empty', () {
+      final List<String> fallback = <String>[].ifEmpty(() => ['none']);
+      expect(fallback, ['none']);
+      final list = ['a'];
+      expect(list.ifEmpty(() => fail('not called')), same(list));
+    });
+
+    test('ifEmpty keeps the type of a set and of an iterable', () {
+      final Set<int> fallbackSet = <int>{}.ifEmpty(() => {0});
+      expect(fallbackSet, {0});
+      final set = {1};
+      expect(set.ifEmpty(() => fail('not called')), same(set));
+      final Iterable<int> lazy = <int>[].where((e) => e > 0).ifEmpty(() => [0]);
+      expect(lazy, [0]);
+      final some = [1].map((e) => e);
+      expect(some.ifEmpty(() => fail('not called')), same(some));
+    });
+
+    test('orEmpty replaces null with an empty collection', () {
+      List<int>? list;
+      Set<int>? set;
+      Iterable<int>? iterable;
+      final List<int> safeList = list.orEmpty();
+      final Set<int> safeSet = set.orEmpty();
+      final Iterable<int> safeIterable = iterable.orEmpty();
+      expect(safeList, isEmpty);
+      expect(safeSet, isEmpty);
+      expect(safeIterable, isEmpty);
+    });
+
+    test('orEmpty returns a non-null receiver unchanged', () {
+      final list = _nullable([1]);
+      final set = _nullable({1});
+      final iterable = _nullable([1].map((e) => e));
+      expect(list.orEmpty(), same(list));
+      expect(set.orEmpty(), same(set));
+      expect(iterable.orEmpty(), same(iterable));
+    });
+
+    test('isNullOrEmpty is true for null and for empty', () {
+      List<int>? missing;
+      expect(missing.isNullOrEmpty(), isTrue);
+      expect(<int>[].isNullOrEmpty(), isTrue);
+      expect([1].isNullOrEmpty(), isFalse);
+    });
+  });
+}
+
+/// Hides from flow analysis that [value] is not null.
+T? _nullable<T>(T value) => value;

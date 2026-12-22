@@ -1,0 +1,87 @@
+import 'grouping.dart';
+
+/// Kotlin-style functions that build maps from an [Iterable].
+///
+/// Every returned map keeps the iteration order of the original collection.
+extension KtxIterableAssociate<T> on Iterable<T> {
+  /// Returns a map with the key-value pairs produced by [transform] for each
+  /// element.
+  ///
+  /// When several elements produce the same key, the last one wins.
+  ///
+  /// ```dart
+  /// ['fig', 'pear'].associate((e) => (e[0], e.length)); // {f: 3, p: 4}
+  /// ```
+  Map<K, V> associate<K, V>((K, V) Function(T element) transform) => {
+    for (final (key, value) in map(transform)) key: value,
+  };
+
+  /// Returns a map with the elements indexed by the key that [keySelector]
+  /// returns for each of them.
+  ///
+  /// When several elements have the same key, the last one wins.
+  ///
+  /// ```dart
+  /// ['fig', 'pear'].associateBy((e) => e.length); // {3: fig, 4: pear}
+  /// ```
+  Map<K, T> associateBy<K>(K Function(T element) keySelector) =>
+      associateByTo({}, keySelector);
+
+  /// Adds the elements to [destination], indexed by the key that [keySelector]
+  /// returns for each of them, and returns it.
+  ///
+  /// When several elements have the same key, the last one wins.
+  Map<K, T> associateByTo<K>(
+    Map<K, T> destination,
+    K Function(T element) keySelector,
+  ) {
+    for (final element in this) {
+      destination[keySelector(element)] = element;
+    }
+    return destination;
+  }
+
+  /// Returns a map with the elements as keys and the results of
+  /// [valueSelector] as their values.
+  ///
+  /// When several elements are equal, the last one wins.
+  ///
+  /// ```dart
+  /// ['fig', 'pear'].associateWith((e) => e.length); // {fig: 3, pear: 4}
+  /// ```
+  Map<T, V> associateWith<V>(V Function(T element) valueSelector) => {
+    for (final element in this) element: valueSelector(element),
+  };
+
+  /// Groups the elements by the key that [keySelector] returns for each of
+  /// them.
+  ///
+  /// ```dart
+  /// ['fig', 'pear', 'kiwi'].groupBy((e) => e.length);
+  /// // {3: [fig], 4: [pear, kiwi]}
+  /// ```
+  Map<K, List<T>> groupBy<K>(K Function(T element) keySelector) =>
+      groupByTo({}, keySelector);
+
+  /// Groups the elements by the key that [keySelector] returns for each of
+  /// them, adds the groups to [destination] and returns it.
+  Map<K, List<T>> groupByTo<K>(
+    Map<K, List<T>> destination,
+    K Function(T element) keySelector,
+  ) {
+    for (final element in this) {
+      (destination[keySelector(element)] ??= []).add(element);
+    }
+    return destination;
+  }
+
+  /// Creates a [Grouping] of the elements by the key that [keySelector]
+  /// returns for each of them, to be folded later without building the groups.
+  ///
+  /// ```dart
+  /// ['apple', 'avocado', 'banana'].groupingBy((e) => e[0]).eachCount();
+  /// // {a: 2, b: 1}
+  /// ```
+  Grouping<T, K> groupingBy<K>(K Function(T element) keySelector) =>
+      Grouping(this, keySelector);
+}
