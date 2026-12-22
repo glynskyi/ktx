@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/glynskyi/ktx/master/doc/images/logo.png" width="128" height="128" alt="KTX logo">
+
 # KTX
 
 [![pub](https://img.shields.io/pub/v/ktx)](https://pub.dev/packages/ktx)
@@ -42,6 +44,8 @@ void main() {
 ```
 
 [`example/example.dart`](example/example.dart) has a longer tour.
+
+![A row of six tiles, and the same tiles after chunked, partition and groupBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/images/operators.webp)
 
 ## Install
 

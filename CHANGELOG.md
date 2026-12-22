@@ -1,3 +1,7 @@
+## 2.0.1
+
+* Added a logo and a picture of the operators. The library code is unchanged.
+
 ## 2.0.0
 
 A rewrite for Dart 3.14 that follows the Kotlin 2.5 standard library. The
