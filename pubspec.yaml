@@ -3,7 +3,7 @@ description: >-
   Kotlin-style collection operators for Dart: chunked, windowed, partition,
   associateWith, groupingBy, sumOf, maxBy, zipWithNext, isSorted and more,
   built on records and patterns.
-version: 2.0.0
+version: 2.0.1
 repository: https://github.com/glynskyi/ktx
 issue_tracker: https://github.com/glynskyi/ktx/issues
 
@@ -13,6 +13,14 @@ topics:
   - extensions
   - functional
   - utilities
+
+screenshots:
+  - description: The KTX logo, a K made of a stack of list items and two strands.
+    path: doc/images/logo.png
+  - description: >-
+      A row of six colored tiles, and the same tiles after chunked, partition
+      and groupBy.
+    path: doc/images/operators.webp
 
 environment:
   sdk: ^3.14.0
