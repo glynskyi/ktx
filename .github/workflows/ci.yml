@@ -4,6 +4,17 @@ on:
   push:
     branches: [master]
   pull_request:
+  schedule:
+    # Mondays at 06:00 UTC, to catch breakage from a new Dart release.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
