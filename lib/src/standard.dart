@@ -3,7 +3,8 @@ extension KtxScope<T> on T {
   /// Calls [block] with this value as its argument and returns its result.
   ///
   /// ```dart
-  /// final length = name?.let((it) => it.length);
+  /// int.tryParse('42')?.let((it) => 'The answer is $it'); // The answer is 42
+  /// int.tryParse('?')?.let((it) => 'The answer is $it'); // null
   /// ```
   @pragma('vm:prefer-inline')
   R let<R>(R Function(T it) block) => block(this);
@@ -11,7 +12,7 @@ extension KtxScope<T> on T {
   /// Calls [block] with this value as its argument and returns this value.
   ///
   /// ```dart
-  /// final user = loadUser().also((it) => log('loaded ${it.name}'));
+  /// final total = [1, 2, 3].sum.also((it) => print('total: $it')); // 6
   /// ```
   @pragma('vm:prefer-inline')
   T also(void Function(T it) block) {
@@ -44,6 +45,7 @@ extension KtxScope<T> on T {
 ///
 /// ```dart
 /// repeat(3, (index) => print('attempt $index'));
+/// // attempt 0, attempt 1, attempt 2
 /// ```
 void repeat(int times, void Function(int index) action) {
   for (var index = 0; index < times; index++) {

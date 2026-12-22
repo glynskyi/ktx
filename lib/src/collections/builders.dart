@@ -15,7 +15,7 @@
 List<E> buildList<E>(void Function(List<E> list) builderAction) {
   final list = <E>[];
   builderAction(list);
-  return List.unmodifiableOf(list);
+  return List.unmodifiable(list);
 }
 
 /// Builds an unmodifiable set by filling a mutable one inside
@@ -50,5 +50,5 @@ Set<E> buildSet<E>(void Function(Set<E> set) builderAction) {
 Map<K, V> buildMap<K, V>(void Function(Map<K, V> map) builderAction) {
   final map = <K, V>{};
   builderAction(map);
-  return Map.unmodifiableOf(map);
+  return Map.unmodifiable(map);
 }

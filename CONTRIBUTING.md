@@ -18,9 +18,13 @@ When adding a function:
 - Return pairs as records, never as a class.
 - Sorting must stay stable. Use `stableSort` from
   `lib/src/collections/internal.dart`.
+- If the function returns a changed copy, mark it with `@useResult` from
+  `lib/src/meta.dart`.
 - If `package:collection` has a member with the same name, put the function in
-  a small extension with the other names of its group, and add it to the README
-  table "Using KTX with package:collection".
+  one of the extensions that `lib/with_collection.dart` hides, and add the name
+  to that file, to the README section "Using KTX with package:collection" and to
+  `tool/src/examples.dart`. Other functions of a hidden extension need a
+  forwarder in `lib/src/collections/with_collection.dart`.
 
 ## Checks
 
@@ -32,8 +36,29 @@ dart test -p chrome # optional: the same tests compiled to JavaScript
 ```
 
 Every public member needs a doc comment with a short example, and tests for
-empty input, typical input and error cases. CI runs the same checks on Dart
-3.14 and on the current stable release.
+empty input, typical input and error cases. CI runs the same checks on Dart 3.8,
+which is the oldest supported version, on 3.14 and on the current stable release.
+Only 3.14 checks the formatting.
+
+`test_fixes` has code for KTX 1.x and the result that `dart fix` must give for
+it. After changing `lib/fix_data.yaml`, run
+`dart fix --compare-to-golden` in that folder.
+
+## Documentation
+
+`test/documentation_test.dart` runs every example in the library, the README,
+`doc` and `example`. The comment after a statement is what `print` shows for its
+result. `tool/src/examples.dart` explains the format.
+
+Two parts of `doc` are generated:
+
+- `doc/operators.md` comes from the doc comments. A new function needs a place in
+  `sections` in `tool/src/reference.dart`.
+- `doc/animations` comes from `tool/src/animations.dart`, which calls the real
+  functions. Show an animation as the last line of the doc comment.
+
+Run `dart run tool/generate.dart` after a change; a test fails when they are out
+of date. `dart doc` builds the API documentation, with `doc/*.md` as its topics.
 
 ## Releasing
 
@@ -42,8 +67,8 @@ empty input, typical input and error cases. CI runs the same checks on Dart
 3. Tag that commit with the version and push the tag:
 
    ```sh
-   git tag -a 2.1.0 -m 2.1.0
-   git push origin 2.1.0
+   git tag -a 2.2.0 -m 2.2.0
+   git push origin 2.2.0
    ```
 
    The "Publish to pub.dev" workflow runs the tests and uploads the package.

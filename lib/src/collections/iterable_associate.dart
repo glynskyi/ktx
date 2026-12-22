@@ -24,6 +24,8 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// ```dart
   /// ['fig', 'pear'].associateBy((e) => e.length); // {3: fig, 4: pear}
   /// ```
+  ///
+  /// ![Animated example of associateBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/associateBy.svg)
   Map<K, T> associateBy<K>(K Function(T element) keySelector) =>
       associateByTo({}, keySelector);
 
@@ -31,6 +33,10 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// returns for each of them, and returns it.
   ///
   /// When several elements have the same key, the last one wins.
+  ///
+  /// ```dart
+  /// ['fig'].associateByTo({4: 'pear'}, (e) => e.length); // {4: pear, 3: fig}
+  /// ```
   Map<K, T> associateByTo<K>(
     Map<K, T> destination,
     K Function(T element) keySelector,
@@ -60,11 +66,19 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// ['fig', 'pear', 'kiwi'].groupBy((e) => e.length);
   /// // {3: [fig], 4: [pear, kiwi]}
   /// ```
+  ///
+  /// ![Animated example of groupBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/groupBy.svg)
   Map<K, List<T>> groupBy<K>(K Function(T element) keySelector) =>
       groupByTo({}, keySelector);
 
   /// Groups the elements by the key that [keySelector] returns for each of
   /// them, adds the groups to [destination] and returns it.
+  ///
+  /// ```dart
+  /// final byLength = {3: ['fig']};
+  /// ['pear', 'nut'].groupByTo(byLength, (e) => e.length);
+  /// // {3: [fig, nut], 4: [pear]}
+  /// ```
   Map<K, List<T>> groupByTo<K>(
     Map<K, List<T>> destination,
     K Function(T element) keySelector,

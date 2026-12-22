@@ -4,26 +4,89 @@
 /// `compareValues`.
 ///
 /// ```dart
-/// compareValues(1, 2); // negative
+/// compareValues(1, 2); // -1
 /// compareValues<num>(null, 2); // -1
 /// ```
-int compareValues<T extends Comparable<Object>>(T? a, T? b) => switch ((a, b)) {
-  (null, null) => 0,
-  (null, _) => -1,
-  (_, null) => 1,
-  (final a?, final b?) => a.compareTo(b),
-};
+int compareValues<T extends Comparable<Object>>(T? a, T? b) {
+  if (a == null) return b == null ? 0 : -1;
+  if (b == null) return 1;
+  return a.compareTo(b);
+}
 
-/// Creates a comparator that orders values by the result of [selector].
+/// Compares two values by the result of [selector] and, while the results are
+/// equal, by [second], [third], [fourth] and [fifth].
 ///
-/// A `null` result sorts before any other value.
+/// This is the short way to write `compareTo` for a class with several fields.
+/// A `null` result is less than any other.
+///
+/// ```dart
+/// final a = (major: 1, minor: 4), b = (major: 1, minor: 2);
+/// compareValuesBy(a, b, (v) => v.major, (v) => v.minor); // 1
+/// ```
+int compareValuesBy<T>(
+  T a,
+  T b,
+  Comparable<Object>? Function(T value) selector, [
+  Comparable<Object>? Function(T value)? second,
+  Comparable<Object>? Function(T value)? third,
+  Comparable<Object>? Function(T value)? fourth,
+  Comparable<Object>? Function(T value)? fifth,
+]) {
+  var result = compareValues(selector(a), selector(b));
+  if (result == 0 && second != null) {
+    result = compareValues(second(a), second(b));
+  }
+  if (result == 0 && third != null) {
+    result = compareValues(third(a), third(b));
+  }
+  if (result == 0 && fourth != null) {
+    result = compareValues(fourth(a), fourth(b));
+  }
+  if (result == 0 && fifth != null) {
+    result = compareValues(fifth(a), fifth(b));
+  }
+  return result;
+}
+
+/// Creates a comparator that orders values by the result of [selector] and,
+/// while the results are equal, by [second], [third], [fourth] and [fifth].
+///
+/// A `null` result sorts before any other value. Use [compareByWith] and
+/// [nullsLast] to sort it after them.
 ///
 /// ```dart
 /// final byLength = compareBy<String>((word) => word.length);
 /// ['pear', 'fig'].sortedWith(byLength); // [fig, pear]
+///
+/// final byLengthThenName = compareBy<String>((w) => w.length, (w) => w);
+/// ['pear', 'kiwi', 'fig'].sortedWith(byLengthThenName); // [fig, kiwi, pear]
 /// ```
-Comparator<T> compareBy<T>(Comparable<Object>? Function(T value) selector) =>
-    (a, b) => compareValues(selector(a), selector(b));
+Comparator<T> compareBy<T>(
+  Comparable<Object>? Function(T value) selector, [
+  Comparable<Object>? Function(T value)? second,
+  Comparable<Object>? Function(T value)? third,
+  Comparable<Object>? Function(T value)? fourth,
+  Comparable<Object>? Function(T value)? fifth,
+]) =>
+    (a, b) => compareValuesBy(a, b, selector, second, third, fourth, fifth);
+
+/// Creates a comparator that orders values by the result of [selector], and
+/// compares the results with [comparator].
+///
+/// This is Kotlin's `compareBy(comparator, selector)`. It helps when the
+/// natural order of the results is not the one you need, or when they have
+/// none.
+///
+/// ```dart
+/// final menu = [('tea', 3), ('soup', null), ('cake', 2)];
+/// menu.sortedWith(compareByWith(nullsLast(), (item) => item.$2));
+/// // [(cake, 2), (tea, 3), (soup, null)]
+/// ```
+Comparator<T> compareByWith<T, K>(
+  Comparator<K> comparator,
+  K Function(T value) selector,
+) =>
+    (a, b) => comparator(selector(a), selector(b));
 
 /// Creates a comparator that orders values by the result of [selector],
 /// largest first.
@@ -56,30 +119,42 @@ Comparator<T> reverseOrder<T extends Comparable<Object>>() =>
 /// Extends [comparator] to nullable values, ordering `null` before any other
 /// value.
 ///
+/// Without a [comparator] the other values keep their natural order, so they
+/// must be [Comparable].
+///
 /// ```dart
-/// <int?>[3, null, 1].sortedWith(nullsFirst(naturalOrder())); // [null, 1, 3]
+/// <int?>[3, null, 1].sortedWith(nullsFirst()); // [null, 1, 3]
+/// <int?>[3, null, 1].sortedWith(nullsFirst(reverseOrder())); // [null, 3, 1]
 /// ```
-Comparator<T?> nullsFirst<T extends Object>(Comparator<T> comparator) =>
-    (a, b) => switch ((a, b)) {
-      (null, null) => 0,
-      (null, _) => -1,
-      (_, null) => 1,
-      (final a?, final b?) => comparator(a, b),
-    };
+Comparator<T?> nullsFirst<T extends Object>([Comparator<T>? comparator]) {
+  final compare = comparator ?? _compareNaturally;
+  return (a, b) {
+    if (a == null) return b == null ? 0 : -1;
+    if (b == null) return 1;
+    return compare(a, b);
+  };
+}
 
 /// Extends [comparator] to nullable values, ordering `null` after any other
 /// value.
 ///
+/// Without a [comparator] the other values keep their natural order, so they
+/// must be [Comparable].
+///
 /// ```dart
-/// <int?>[3, null, 1].sortedWith(nullsLast(naturalOrder())); // [1, 3, null]
+/// <int?>[3, null, 1].sortedWith(nullsLast()); // [1, 3, null]
+/// <int?>[3, null, 1].sortedWith(nullsLast(reverseOrder())); // [3, 1, null]
 /// ```
-Comparator<T?> nullsLast<T extends Object>(Comparator<T> comparator) =>
-    (a, b) => switch ((a, b)) {
-      (null, null) => 0,
-      (null, _) => 1,
-      (_, null) => -1,
-      (final a?, final b?) => comparator(a, b),
-    };
+Comparator<T?> nullsLast<T extends Object>([Comparator<T>? comparator]) {
+  final compare = comparator ?? _compareNaturally;
+  return (a, b) {
+    if (a == null) return b == null ? 0 : 1;
+    if (b == null) return -1;
+    return compare(a, b);
+  };
+}
+
+int _compareNaturally<T>(T a, T b) => (a as Comparable<Object?>).compareTo(b);
 
 /// Kotlin-style combinators for [Comparator] functions.
 extension KtxComparator<T> on Comparator<T> {
@@ -113,10 +188,42 @@ extension KtxComparator<T> on Comparator<T> {
         final result => result,
       };
 
+  /// Returns a comparator that uses this comparator first and, when it reports
+  /// two values as equal, [comparator].
+  ///
+  /// This is also Kotlin's `then`, which `package:collection` has for the same
+  /// purpose.
+  ///
+  /// ```dart
+  /// final order = compareBy<String>((w) => w.length)
+  ///     .thenComparator((a, b) => a.compareTo(b));
+  /// ['pear', 'kiwi', 'fig'].sortedWith(order); // [fig, kiwi, pear]
+  /// ```
+  Comparator<T> thenComparator(Comparator<T> comparator) =>
+      (a, b) => switch (this(a, b)) {
+        0 => comparator(a, b),
+        final result => result,
+      };
+
+  /// Returns a comparator that uses this comparator first and, when it reports
+  /// two values as equal, the reverse order of [comparator].
+  ///
+  /// ```dart
+  /// final order = compareBy<String>((w) => w.length)
+  ///     .thenDescending(naturalOrder());
+  /// ['kiwi', 'pear', 'fig'].sortedWith(order); // [fig, pear, kiwi]
+  /// ```
+  Comparator<T> thenDescending(Comparator<T> comparator) =>
+      (a, b) => switch (this(a, b)) {
+        0 => comparator(b, a),
+        final result => result,
+      };
+
   /// Returns a comparator that imposes the reverse order of this comparator.
   ///
   /// ```dart
   /// final longestFirst = compareBy<String>((w) => w.length).reversed();
+  /// ['fig', 'pear'].sortedWith(longestFirst); // [pear, fig]
   /// ```
   Comparator<T> reversed() =>
       (a, b) => this(b, a);

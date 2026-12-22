@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 332" width="640" height="332" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">
+<style>.a{animation:7.50s linear infinite}
+@keyframes k0{0.00%,46.67%{opacity:0}48.27%,54.67%{opacity:1}56.27%,100.00%{opacity:0}}
+@keyframes k1{0.00%,38.67%{opacity:0}40.27%,46.67%{opacity:1}48.27%,100.00%{opacity:0}}
+@keyframes k2{0.00%,22.67%{opacity:0}24.27%,30.67%{opacity:1}32.27%,100.00%{opacity:0}}
+@keyframes k3{0.00%,6.67%{opacity:0}8.27%,14.67%{opacity:1}16.27%,100.00%{opacity:0}}
+@keyframes k4{0.00%,14.67%{opacity:0}16.27%,22.67%{opacity:1}24.27%,100.00%{opacity:0}}
+@keyframes k5{0.00%,30.67%{opacity:0}32.27%,38.67%{opacity:1}40.27%,100.00%{opacity:0}}
+@keyframes k6{0.00%,58.37%{opacity:0}61.70%,95.33%{opacity:1}100.00%{opacity:0}}
+@keyframes k7{0.00%,50.37%{opacity:0}53.70%,95.33%{opacity:1}100.00%{opacity:0}}
+@keyframes k8{0.00%,34.37%{opacity:0}37.70%,95.33%{opacity:1}100.00%{opacity:0}}
+@keyframes k9{0.00%,50.67%{opacity:0;transform:translate(217.5px,-186px)}50.80%{opacity:1;transform:translate(217.5px,-186px);animation-timing-function:cubic-bezier(.45,0,.85,.55)}57.65%{opacity:1;transform:translate(108.8px,-93px);animation-timing-function:cubic-bezier(.15,.45,.4,1)}64.67%,95.33%{opacity:1;transform:none}100.00%{opacity:0}}
+@keyframes k10{0.00%,42.67%{opacity:0;transform:translate(82.5px,-186px)}42.80%{opacity:1;transform:translate(82.5px,-186px);animation-timing-function:cubic-bezier(.45,0,.85,.55)}49.65%{opacity:1;transform:translate(41.3px,-93px);animation-timing-function:cubic-bezier(.15,.45,.4,1)}56.67%,95.33%{opacity:1;transform:none}100.00%{opacity:0}}
+@keyframes k11{0.00%,26.67%{opacity:0;transform:translate(-107.5px,-186px)}26.80%{opacity:1;transform:translate(-107.5px,-186px);animation-timing-function:cubic-bezier(.45,0,.85,.55)}33.65%{opacity:1;transform:translate(-53.8px,-93px);animation-timing-function:cubic-bezier(.15,.45,.4,1)}40.67%,95.33%{opacity:1;transform:none}100.00%{opacity:0}}
+@keyframes k12{0.00%,10.67%{opacity:0}10.80%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.85,.55)}17.39%{opacity:1;transform:translate(0px,93px)}17.52%,100.00%{opacity:0}}
+@keyframes k13{0.00%,18.67%{opacity:0}18.80%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.85,.55)}25.39%{opacity:1;transform:translate(0px,93px)}25.52%,100.00%{opacity:0}}
+@keyframes k14{0.00%,34.67%{opacity:0}34.80%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.85,.55)}41.39%{opacity:1;transform:translate(0px,93px)}41.52%,100.00%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.a{animation:none}}</style>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop offset="0.0" stop-color="#5B21C9"/><stop offset="0.5" stop-color="#32128A"/><stop offset="1.0" stop-color="#170A4D"/></linearGradient><linearGradient id="red" x2="1" y2="1"><stop offset="0.0" stop-color="#FF7BA8"/><stop offset="1.0" stop-color="#FF2D6B"/></linearGradient><linearGradient id="teal" x2="1" y2="1"><stop offset="0.0" stop-color="#5CFFAE"/><stop offset="1.0" stop-color="#0FCFCB"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop offset="0.0" stop-color="#FFE066"/><stop offset="1.0" stop-color="#FF9A1F"/></linearGradient></defs>
+<rect width="640" height="332" rx="24" fill="url(#bg)"/>
+<rect x="150.5" y="28" width="339" height="64" rx="17.9" fill="#fff" fill-opacity=".14"/><rect x="158.5" y="36" width="48" height="48" rx="11.5" fill="url(#red)"/><text x="182.5" y="67.7" font-size="22.1" fill="#1D0C5E">1</text><rect x="213.5" y="36" width="48" height="48" rx="11.5" fill="url(#teal)"/><text x="237.5" y="67.7" font-size="22.1" fill="#1D0C5E">2</text><rect x="268.5" y="36" width="48" height="48" rx="11.5" fill="url(#gold)"/><text x="292.5" y="67.7" font-size="22.1" fill="#1D0C5E">3</text><rect x="323.5" y="36" width="48" height="48" rx="11.5" fill="url(#red)"/><text x="347.5" y="67.7" font-size="22.1" fill="#1D0C5E">4</text><rect x="378.5" y="36" width="48" height="48" rx="11.5" fill="url(#teal)"/><text x="402.5" y="67.7" font-size="22.1" fill="#1D0C5E">5</text><rect x="433.5" y="36" width="48" height="48" rx="11.5" fill="url(#red)"/><text x="457.5" y="67.7" font-size="22.1" fill="#1D0C5E">6</text>
+<g class="a" style="animation-name:k0" opacity="0"><rect x="429.5" y="32" width="56" height="56" rx="14.4" fill="none" stroke="#fff" stroke-width="3.5"/></g>
+<g class="a" style="animation-name:k1" opacity="0"><rect x="374.5" y="32" width="56" height="56" rx="14.4" fill="none" stroke="#fff" stroke-width="3.5"/></g>
+<g class="a" style="animation-name:k2" opacity="0"><rect x="264.5" y="32" width="56" height="56" rx="14.4" fill="none" stroke="#fff" stroke-width="3.5"/></g>
+<g class="a" style="animation-name:k3" opacity="0"><rect x="154.5" y="32" width="56" height="56" rx="14.4" fill="none" stroke="#fff" stroke-width="3.5"/></g>
+<g class="a" style="animation-name:k4" opacity="0"><rect x="209.5" y="32" width="56" height="56" rx="14.4" fill="none" stroke="#fff" stroke-width="3.5"/></g>
+<g class="a" style="animation-name:k5" opacity="0"><rect x="319.5" y="32" width="56" height="56" rx="14.4" fill="none" stroke="#fff" stroke-width="3.5"/></g>
+<g class="a" style="animation-name:k6"><rect x="208" y="214" width="64" height="64" rx="17.9" fill="#fff" fill-opacity=".14"/><text x="240" y="299" font-size="16" fill="#fff">red</text></g>
+<g class="a" style="animation-name:k7"><rect x="288" y="214" width="64" height="64" rx="17.9" fill="#fff" fill-opacity=".14"/><text x="320" y="299" font-size="16" fill="#fff">teal</text></g>
+<g class="a" style="animation-name:k8"><rect x="368" y="214" width="64" height="64" rx="17.9" fill="#fff" fill-opacity=".14"/><text x="400" y="299" font-size="16" fill="#fff">gold</text></g>
+<g class="a" style="animation-name:k9"><rect x="216" y="222" width="48" height="48" rx="11.5" fill="url(#red)"/><text x="240" y="253.7" font-size="22.1" fill="#1D0C5E">6</text></g>
+<g class="a" style="animation-name:k10"><rect x="296" y="222" width="48" height="48" rx="11.5" fill="url(#teal)"/><text x="320" y="253.7" font-size="22.1" fill="#1D0C5E">5</text></g>
+<g class="a" style="animation-name:k11"><rect x="376" y="222" width="48" height="48" rx="11.5" fill="url(#gold)"/><text x="400" y="253.7" font-size="22.1" fill="#1D0C5E">3</text></g>
+<g class="a" style="animation-name:k12" opacity="0"><rect x="158.5" y="36" width="48" height="48" rx="11.5" fill="url(#red)"/><text x="182.5" y="67.7" font-size="22.1" fill="#1D0C5E">1</text></g>
+<g class="a" style="animation-name:k13" opacity="0"><rect x="213.5" y="36" width="48" height="48" rx="11.5" fill="url(#teal)"/><text x="237.5" y="67.7" font-size="22.1" fill="#1D0C5E">2</text></g>
+<g class="a" style="animation-name:k14" opacity="0"><rect x="323.5" y="36" width="48" height="48" rx="11.5" fill="url(#red)"/><text x="347.5" y="67.7" font-size="22.1" fill="#1D0C5E">4</text></g>
+<rect x="28" y="126" width="584" height="54" rx="16" fill="#F6F1FF"/>
+<text x="320" y="160.8" font-size="23" fill="#2A1070">.associateBy((tile) =&gt; tile.color)</text>
+</svg>

@@ -6,7 +6,7 @@
 /// ```dart
 /// final Pair<String, int> age = ('age', 42);
 /// final (name, value) = age;
-/// age.first; // 'age'
+/// age.first; // age
 /// ```
 typedef Pair<A, B> = (A, B);
 
@@ -23,21 +23,41 @@ typedef Triple<A, B, C> = (A, B, C);
 /// Kotlin-style accessors for two-element records.
 extension KtxPair<A, B> on (A, B) {
   /// The first value, the same as `$1`.
+  ///
+  /// ```dart
+  /// ('age', 42).first; // age
+  /// ```
   A get first => $1;
 
   /// The second value, the same as `$2`.
+  ///
+  /// ```dart
+  /// ('age', 42).second; // 42
+  /// ```
   B get second => $2;
 }
 
 /// Kotlin-style accessors for three-element records.
 extension KtxTriple<A, B, C> on (A, B, C) {
   /// The first value, the same as `$1`.
+  ///
+  /// ```dart
+  /// ('age', 42, true).first; // age
+  /// ```
   A get first => $1;
 
   /// The second value, the same as `$2`.
+  ///
+  /// ```dart
+  /// ('age', 42, true).second; // 42
+  /// ```
   B get second => $2;
 
   /// The third value, the same as `$3`.
+  ///
+  /// ```dart
+  /// ('age', 42, true).third; // true
+  /// ```
   C get third => $3;
 }
 
@@ -68,7 +88,7 @@ extension KtxTo<A> on A {
   /// The record literal `(a, b)` does the same; `to` reads well in chains.
   ///
   /// ```dart
-  /// 'age'.to(42); // ('age', 42)
+  /// 'age'.to(42); // (age, 42)
   /// ```
   (A, B) to<B>(B that) => (this, that);
 }

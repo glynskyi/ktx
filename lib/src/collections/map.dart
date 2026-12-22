@@ -1,3 +1,5 @@
+import '../meta.dart';
+
 /// Kotlin-style functions of a [Map].
 ///
 /// Callbacks receive the key and the value as two arguments instead of a
@@ -17,6 +19,10 @@ extension KtxMap<K, V> on Map<K, V> {
 
   /// Applies [transform] to each entry and appends the results to
   /// [destination], which is returned.
+  ///
+  /// ```dart
+  /// {'a': 1}.mapToListTo(['x'], (key, value) => '$key$value'); // [x, a1]
+  /// ```
   List<R> mapToListTo<R>(
     List<R> destination,
     R Function(K key, V value) transform,
@@ -55,6 +61,7 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1}.mapKeys((key, _) => key.toUpperCase()); // {A: 1}
   /// ```
+  @useResult
   Map<R, V> mapKeys<R>(R Function(K key, V value) transform) => {
     for (final MapEntry(:key, :value) in entries) transform(key, value): value,
   };
@@ -64,6 +71,7 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1}.mapValues((_, value) => value * 10); // {a: 10}
   /// ```
+  @useResult
   Map<K, R> mapValues<R>(R Function(K key, V value) transform) => {
     for (final MapEntry(:key, :value) in entries) key: transform(key, value),
   };
@@ -73,6 +81,7 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.filter((_, value) => value > 1); // {b: 2}
   /// ```
+  @useResult
   Map<K, V> filter(bool Function(K key, V value) predicate) => {
     for (final MapEntry(:key, :value) in entries)
       if (predicate(key, value)) key: value,
@@ -83,6 +92,7 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.filterNot((_, value) => value > 1); // {a: 1}
   /// ```
+  @useResult
   Map<K, V> filterNot(bool Function(K key, V value) predicate) => {
     for (final MapEntry(:key, :value) in entries)
       if (!predicate(key, value)) key: value,
@@ -93,6 +103,7 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.filterKeys((key) => key != 'a'); // {b: 2}
   /// ```
+  @useResult
   Map<K, V> filterKeys(bool Function(K key) predicate) => {
     for (final MapEntry(:key, :value) in entries)
       if (predicate(key)) key: value,
@@ -103,6 +114,7 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.filterValues((value) => value.isOdd); // {a: 1}
   /// ```
+  @useResult
   Map<K, V> filterValues(bool Function(V value) predicate) => {
     for (final MapEntry(:key, :value) in entries)
       if (predicate(value)) key: value,

@@ -1,0 +1,78 @@
+# Lets `dart fix` update code that was written for KTX 1.x.
+#
+# A rename applies only to a call that no longer compiles, so a call that is
+# valid in KTX 2 stays as it is. `test_fixes` has an example, which CI checks
+# with `dart fix --compare-to-golden`.
+#
+# Older versions of Dart match only the exact type of the receiver, which is why
+# a name is listed for `List` and `Set` as well. `sortBy` and `sortByDescending`
+# still exist for a `List`, with another meaning.
+#
+# `zip(other, f)`, which is now `zipWith(other, f)`, cannot be listed here: a
+# rule does not match a call with one argument too many when that argument is a
+# function.
+version: 1
+transforms:
+  - title: "Rename to 'sumOf'"
+    date: 2026-12-22
+    element:
+      uris: ['package:ktx/ktx.dart', 'package:ktx/collections.dart']
+      method: 'sumBy'
+      inClass: 'Iterable'
+    changes:
+      - kind: 'rename'
+        newName: 'sumOf'
+  - title: "Rename to 'sumOf'"
+    date: 2026-12-22
+    element:
+      uris: ['package:ktx/ktx.dart', 'package:ktx/collections.dart']
+      method: 'sumBy'
+      inClass: 'List'
+    changes:
+      - kind: 'rename'
+        newName: 'sumOf'
+  - title: "Rename to 'sumOf'"
+    date: 2026-12-22
+    element:
+      uris: ['package:ktx/ktx.dart', 'package:ktx/collections.dart']
+      method: 'sumBy'
+      inClass: 'Set'
+    changes:
+      - kind: 'rename'
+        newName: 'sumOf'
+  - title: "Rename to 'sortedBy'"
+    date: 2026-12-22
+    element:
+      uris: ['package:ktx/ktx.dart', 'package:ktx/collections.dart']
+      method: 'sortBy'
+      inClass: 'Iterable'
+    changes:
+      - kind: 'rename'
+        newName: 'sortedBy'
+  - title: "Rename to 'sortedBy'"
+    date: 2026-12-22
+    element:
+      uris: ['package:ktx/ktx.dart', 'package:ktx/collections.dart']
+      method: 'sortBy'
+      inClass: 'Set'
+    changes:
+      - kind: 'rename'
+        newName: 'sortedBy'
+  - title: "Rename to 'sortedByDescending'"
+    date: 2026-12-22
+    element:
+      uris: ['package:ktx/ktx.dart', 'package:ktx/collections.dart']
+      method: 'sortByDescending'
+      inClass: 'Iterable'
+    changes:
+      - kind: 'rename'
+        newName: 'sortedByDescending'
+  - title: "Rename to 'sortedByDescending'"
+    date: 2026-12-22
+    element:
+      uris: ['package:ktx/ktx.dart', 'package:ktx/collections.dart']
+      method: 'sortByDescending'
+      inClass: 'Set'
+    changes:
+      - kind: 'rename'
+        newName: 'sortedByDescending'

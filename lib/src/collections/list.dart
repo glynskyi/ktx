@@ -1,4 +1,5 @@
 import '../comparisons.dart';
+import '../meta.dart';
 import 'internal.dart';
 
 /// Kotlin-style functions of a [List].
@@ -17,6 +18,9 @@ extension KtxList<T> on List<T> {
   /// ```dart
   /// [1, 2, 3, 4].takeLast(2); // [3, 4]
   /// ```
+  ///
+  /// ![Animated example of takeLast](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/takeLast.svg)
+  @useResult
   List<T> takeLast(int n) => sublist(length - _atMostLength(n));
 
   /// Returns a list with all elements except the last [n].
@@ -26,6 +30,9 @@ extension KtxList<T> on List<T> {
   /// ```dart
   /// [1, 2, 3, 4].dropLast(1); // [1, 2, 3]
   /// ```
+  ///
+  /// ![Animated example of dropLast](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/dropLast.svg)
+  @useResult
   List<T> dropLast(int n) => sublist(0, length - _atMostLength(n));
 
   /// Returns a list with the trailing elements that satisfy [predicate].
@@ -33,6 +40,7 @@ extension KtxList<T> on List<T> {
   /// ```dart
   /// [1, 2, 3, 4].takeLastWhile((e) => e > 2); // [3, 4]
   /// ```
+  @useResult
   List<T> takeLastWhile(bool Function(T element) predicate) =>
       sublist(_endOfPrefix(predicate));
 
@@ -42,13 +50,64 @@ extension KtxList<T> on List<T> {
   /// ```dart
   /// [1, 2, 3, 4].dropLastWhile((e) => e > 2); // [1, 2]
   /// ```
+  @useResult
   List<T> dropLastWhile(bool Function(T element) predicate) =>
       sublist(0, _endOfPrefix(predicate));
+
+  /// Removes every element that is also in [elements], and returns whether
+  /// this list changed.
+  ///
+  /// ```dart
+  /// final numbers = [1, 2, 3, 2];
+  /// numbers.removeAll([2, 5]); // true
+  /// numbers; // [1, 3]
+  /// ```
+  bool removeAll(Iterable<T> elements) {
+    final lookup = elements is Set<T> ? elements : elements.toSet();
+    final before = length;
+    removeWhere(lookup.contains);
+    return length != before;
+  }
+
+  /// Keeps only the elements that are also in [elements], and returns whether
+  /// this list changed.
+  ///
+  /// ```dart
+  /// final numbers = [1, 2, 3, 2];
+  /// numbers.retainAll([2, 5]); // true
+  /// numbers; // [2, 2]
+  /// ```
+  bool retainAll(Iterable<T> elements) {
+    final lookup = elements is Set<T> ? elements : elements.toSet();
+    final before = length;
+    retainWhere(lookup.contains);
+    return length != before;
+  }
+
+  /// Removes the first element and returns it, or returns `null` when this
+  /// list is empty.
+  ///
+  /// ```dart
+  /// final queue = ['a', 'b'];
+  /// queue.removeFirstOrNull(); // a
+  /// queue; // [b]
+  /// ```
+  T? removeFirstOrNull() => isEmpty ? null : removeAt(0);
+
+  /// Removes the last element and returns it, or returns `null` when this list
+  /// is empty.
+  ///
+  /// ```dart
+  /// final stack = ['a', 'b'];
+  /// stack.removeLastOrNull(); // b
+  /// stack; // [a]
+  /// ```
+  T? removeLastOrNull() => isEmpty ? null : removeLast();
 
   /// Calls [action] on each element and returns this list.
   ///
   /// ```dart
-  /// final List<int> same = [1, 2].onEach(print);
+  /// final List<int> same = [1, 2].onEach(print); // [1, 2]
   /// ```
   List<T> onEach(void Function(T element) action) {
     forEach(action);
@@ -59,7 +118,7 @@ extension KtxList<T> on List<T> {
   /// list.
   ///
   /// ```dart
-  /// ['a', 'b'].onEachIndexed((index, e) => print('$index: $e'));
+  /// ['a', 'b'].onEachIndexed((index, e) => print('$index: $e')); // 0: a, 1: b
   /// ```
   List<T> onEachIndexed(void Function(int index, T element) action) {
     for (final (index, element) in indexed) {
@@ -102,6 +161,9 @@ extension KtxListSlice<T> on List<T> {
   /// ```dart
   /// ['a', 'b', 'c', 'd'].slice([3, 0]); // [d, a]
   /// ```
+  ///
+  /// ![Animated example of slice](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/slice.svg)
+  @useResult
   List<T> slice(Iterable<int> indices) => [
     for (final index in indices) this[index],
   ];
@@ -114,20 +176,22 @@ extension KtxListSlice<T> on List<T> {
 extension KtxListSort<T> on List<T> {
   /// Sorts this list in place by the value of [selector], smallest first.
   ///
-  /// A `null` value sorts before any other. The sort is stable. Use `sortedBy`
-  /// to get a sorted copy instead.
+  /// A `null` value sorts before any other. The sort is stable, and [selector]
+  /// is called once for each element. Use `sortedBy` to get a sorted copy
+  /// instead.
   ///
   /// ```dart
   /// final words = ['pear', 'fig'];
   /// words.sortBy((e) => e.length); // words is now [fig, pear]
   /// ```
   void sortBy<R extends Comparable<Object>>(R? Function(T element) selector) =>
-      stableSort(this, (a, b) => compareValues(selector(a), selector(b)));
+      stableSortBy(this, selector);
 
   /// Sorts this list in place by the value of [selector], largest first.
   ///
-  /// A `null` value sorts after any other. The sort is stable. Use
-  /// `sortedByDescending` to get a sorted copy instead.
+  /// A `null` value sorts after any other. The sort is stable, and [selector]
+  /// is called once for each element. Use `sortedByDescending` to get a sorted
+  /// copy instead.
   ///
   /// ```dart
   /// final words = ['fig', 'pear'];
@@ -135,7 +199,7 @@ extension KtxListSort<T> on List<T> {
   /// ```
   void sortByDescending<R extends Comparable<Object>>(
     R? Function(T element) selector,
-  ) => stableSort(this, (a, b) => compareValues(selector(b), selector(a)));
+  ) => stableSortBy(this, selector, descending: true);
 }
 
 /// Kotlin-style binary search in a sorted [List].

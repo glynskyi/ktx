@@ -2,7 +2,17 @@
 /// for Dart.
 ///
 /// Import this library to get everything, or one of `collections.dart`,
-/// `comparisons.dart`, `standard.dart` and `tuples.dart` to get a part.
+/// `comparisons.dart`, `standard.dart` and `tuples.dart` to get a part. In a
+/// file that also imports `package:collection`, import `with_collection.dart`
+/// instead.
+///
+/// The topic "Operators" has every function with an example, "Recipes" answers
+/// common questions about collections, and "Moving from dartx" compares the two
+/// packages.
+///
+/// {@category Operators}
+/// {@category Recipes}
+/// {@category from_dartx}
 library;
 
 export 'collections.dart';

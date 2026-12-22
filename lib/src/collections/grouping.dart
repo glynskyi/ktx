@@ -9,17 +9,17 @@
 ///     .groupingBy((e) => e[0])
 ///     .eachCount(); // {a: 2, b: 1}
 /// ```
-final class Grouping<T, K>(
-  final Iterable<T> _source,
-
-  /// Returns the key of an element.
-  final K Function(T element) keyOf,
-) {
+final class Grouping<T, K> {
   /// Creates a grouping of the elements of a source collection by the key
   /// that [keyOf] returns for each of them.
   ///
   /// Usually obtained from `groupingBy` instead.
-  this;
+  Grouping(this._source, this.keyOf);
+
+  final Iterable<T> _source;
+
+  /// Returns the key of an element.
+  final K Function(T element) keyOf;
 
   /// Groups the elements by key and applies [operation] to the elements of
   /// each group in turn, passing the current accumulator of the group.
@@ -82,5 +82,7 @@ final class Grouping<T, K>(
   /// ['apple', 'avocado', 'banana'].groupingBy((e) => e[0]).eachCount();
   /// // {a: 2, b: 1}
   /// ```
+  ///
+  /// ![Animated example of eachCount](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/eachCount.svg)
   Map<K, int> eachCount() => fold(0, (count, _) => count + 1);
 }
