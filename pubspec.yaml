@@ -1,9 +1,9 @@
 name: ktx
 description: >-
-  List, map and iterable extensions from Kotlin's standard library for Dart and
-  Flutter: chunked, windowed, partition, group by, sort by, flatten, zip and
+  List, map, iterable and string extensions from Kotlin's standard library for
+  Dart and Flutter: chunked, windowed, partition, group by, sort by, zip and
   more collection operators.
-version: 2.1.1
+version: 2.2.0
 repository: https://github.com/glynskyi/ktx
 issue_tracker: https://github.com/glynskyi/ktx/issues
 

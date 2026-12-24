@@ -127,8 +127,15 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// [1, 2, 3, 4].indexOfLast((e) => e.isEven); // 3
   /// ```
   int indexOfLast(bool Function(T element) predicate) {
+    final self = this;
+    if (self is List<T>) {
+      for (var index = self.length - 1; index >= 0; index--) {
+        if (predicate(self[index])) return index;
+      }
+      return -1;
+    }
     var last = -1;
-    for (final (index, element) in indexed) {
+    for (final (index, element) in self.indexed) {
       if (predicate(element)) last = index;
     }
     return last;
@@ -155,7 +162,7 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of maxBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/maxBy.svg)
-  T maxBy<R extends Comparable<Object>>(R Function(T element) selector) {
+  T maxBy<R extends Comparable<Object?>>(R Function(T element) selector) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
     return bestOf(iterator, selector, isGreater).$1;
@@ -167,7 +174,9 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```dart
   /// <String>[].maxByOrNull((e) => e.length); // null
   /// ```
-  T? maxByOrNull<R extends Comparable<Object>>(R Function(T element) selector) {
+  T? maxByOrNull<R extends Comparable<Object?>>(
+    R Function(T element) selector,
+  ) {
     final iterator = this.iterator;
     return iterator.moveNext()
         ? bestOf(iterator, selector, isGreater).$1
@@ -181,7 +190,7 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```dart
   /// ['apple', 'fig', 'pear'].minBy((e) => e.length); // fig
   /// ```
-  T minBy<R extends Comparable<Object>>(R Function(T element) selector) {
+  T minBy<R extends Comparable<Object?>>(R Function(T element) selector) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
     return bestOf(iterator, selector, isLess).$1;
@@ -193,7 +202,9 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```dart
   /// <String>[].minByOrNull((e) => e.length); // null
   /// ```
-  T? minByOrNull<R extends Comparable<Object>>(R Function(T element) selector) {
+  T? minByOrNull<R extends Comparable<Object?>>(
+    R Function(T element) selector,
+  ) {
     final iterator = this.iterator;
     return iterator.moveNext() ? bestOf(iterator, selector, isLess).$1 : null;
   }
@@ -205,7 +216,7 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```dart
   /// ['fig', 'apple'].maxOf((e) => e.length); // 5
   /// ```
-  R maxOf<R extends Comparable<Object>>(R Function(T element) selector) {
+  R maxOf<R extends Comparable<Object?>>(R Function(T element) selector) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
     return bestOf(iterator, selector, isGreater).$2;
@@ -217,7 +228,9 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```dart
   /// <String>[].maxOfOrNull((e) => e.length); // null
   /// ```
-  R? maxOfOrNull<R extends Comparable<Object>>(R Function(T element) selector) {
+  R? maxOfOrNull<R extends Comparable<Object?>>(
+    R Function(T element) selector,
+  ) {
     final iterator = this.iterator;
     return iterator.moveNext()
         ? bestOf(iterator, selector, isGreater).$2
@@ -231,7 +244,7 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```dart
   /// ['fig', 'apple'].minOf((e) => e.length); // 3
   /// ```
-  R minOf<R extends Comparable<Object>>(R Function(T element) selector) {
+  R minOf<R extends Comparable<Object?>>(R Function(T element) selector) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
     return bestOf(iterator, selector, isLess).$2;
@@ -243,7 +256,9 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// ```dart
   /// <String>[].minOfOrNull((e) => e.length); // null
   /// ```
-  R? minOfOrNull<R extends Comparable<Object>>(R Function(T element) selector) {
+  R? minOfOrNull<R extends Comparable<Object?>>(
+    R Function(T element) selector,
+  ) {
     final iterator = this.iterator;
     return iterator.moveNext() ? bestOf(iterator, selector, isLess).$2 : null;
   }

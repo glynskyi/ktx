@@ -7,13 +7,14 @@
 [![coverage](https://coveralls.io/repos/github/glynskyi/ktx/badge.svg?branch=master)](https://coveralls.io/github/glynskyi/ktx?branch=master)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-Kotlin's collection operators for Dart.
+Kotlin's collection and string functions for Dart.
 
-KTX adds the functions of `kotlin.collections` that Dart has no built-in for:
-`chunked`, `windowed`, `partition`, `associateWith`, `groupingBy`, `sumOf`,
-`maxBy`, `zipWithNext`, `isSorted` and more, about 150 in all, with Kotlin's
-names and Kotlin's semantics. It tracks the Kotlin 2.5 standard library, works
-with Dart 3.8 and later, and has no dependencies.
+KTX adds the functions of `kotlin.collections` that Dart has no built-in for,
+such as `chunked`, `windowed`, `partition`, `associateWith`, `groupingBy`,
+`sumOf`, `maxBy`, `zipWithNext` and `isSorted`, and those of `kotlin.text`, such
+as `substringBefore`, `removePrefix` and `trimIndent`. It has about 210 functions
+with Kotlin's names and Kotlin's semantics, tracks the Kotlin 2.5 standard
+library, works with Dart 3.8 and later, and has no dependencies.
 
 ```dart
 import 'package:ktx/ktx.dart';
@@ -40,6 +41,8 @@ void main() {
   for (final (fruit, price) in fruits.zip([1.2, 0.9, 0.5])) {
     print('${fruit.name}: $price'); // Apple: 1.2, Pear: 0.9, Kiwi: 0.5
   }
+
+  print('photos/2026/cat.png'.substringAfterLast('/')); // cat.png
 }
 ```
 
@@ -53,7 +56,7 @@ void main() {
 - **[Operators](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html):**
   every function on one page, with examples and animations.
 - **[Recipes](https://pub.dev/documentation/ktx/latest/topics/Recipes-topic.html):**
-  29 short answers, such as how to sort by a property, remove duplicates or
+  31 short answers, such as how to sort by a property, remove duplicates or
   compare two lists.
 - **[Moving from dartx](https://pub.dev/documentation/ktx/latest/topics/from_dartx-topic.html):**
   what to change.
@@ -66,14 +69,14 @@ dart pub add ktx
 ```
 
 Import everything with `package:ktx/ktx.dart`, or only a part:
-`collections.dart`, `comparisons.dart`, `standard.dart`, `tuples.dart`. In a file
-that also imports `package:collection`, import
+`collections.dart`, `comparisons.dart`, `standard.dart`, `strings.dart`,
+`tuples.dart`. In a file that also imports `package:collection`, import
 [`with_collection.dart`](#using-ktx-with-packagecollection).
 
 ## How it behaves
 
 - **Eager, as in Kotlin.** Functions build a new `List`, `Map` or `Set` and leave
-  the receiver alone. Only `sortBy`, `sortByDescending`,
+  the receiver alone. Only `sortBy`, `sortByDescending`, `sortWith`,
   `sortDescending`, `removeAll`, `retainAll`, `removeFirstOrNull` and
   `removeLastOrNull` change a list in place. The analyzer warns when you ignore
   the copy that a function such as `sortedBy` returns.
@@ -88,6 +91,10 @@ that also imports `package:collection`, import
   may return `null`. `compareByWith(nullsLast(), selector)` puts it last.
 - **Errors.** Functions without an `OrNull` suffix throw a `StateError` on an
   empty collection; a non-positive size or step throws an `ArgumentError`.
+- **Characters count as in `String.length`.** Most emoji have a length of two or
+  more, so `take`, `drop`, `chunked` and their relatives can cut one in two. The
+  package [`characters`](https://pub.dev/packages/characters) counts what a
+  reader sees as one character.
 
 ## What's inside
 
@@ -100,14 +107,19 @@ that also imports `package:collection`, import
 | [Count, sum and check](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#count-sum-and-check) | `count`, `none`, `sumOf`, `sum`, `average`, `containsAll`, `allDistinct`, `allDistinctBy`, `allEqual`, `allEqualBy` |
 | [Largest and smallest](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#largest-and-smallest) | `max`, `maxBy`, `maxOf`, `maxWith`, `maxOfWith`, the same for `min`, and an `OrNull` variant of each |
 | [Search](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#search) | `find`, `findLast`, `firstNotNullOf`, `firstNotNullOfOrNull`, `indexOfFirst`, `indexOfLast`, `binarySearch`, `binarySearchBy` |
-| [Sort](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#sort) | `sorted`, `sortedBy`, `sortedWith`, in place `sortBy`, and `isSorted`, `isSortedBy`, `isSortedWith`, with `Descending` variants |
+| [Sort](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#sort) | `sorted`, `sortedBy`, `sortedWith`, in place `sortBy`, `sortWith`, and `isSorted`, `isSortedBy`, `isSortedWith`, with `Descending` variants |
 | [Comparators](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#comparators) | `compareBy`, `compareByDescending`, `compareByWith`, `thenBy`, `thenByDescending`, `reversed`, `naturalOrder`, `reverseOrder`, `nullsFirst`, `nullsLast`, `compareValues`, `compareValuesBy` |
 | [Group and build maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#group-and-build-maps) | `associate`, `associateBy`, `associateWith`, `toMap`, `groupBy`, `groupingBy` with `eachCount`, `fold`, `reduce` and `aggregate` |
-| [Maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#maps) | `mapKeys`, `mapValues`, `mapToList`, `mapNotNull`, `flatMap`, `filter`, `filterNot`, `filterKeys`, `filterValues`, `getValue`, `getOrElseIfMissing`, `toList` |
+| [Maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#maps) | `mapKeys`, `mapValues`, `mapToList`, `mapNotNull`, `flatMap`, `filter`, `filterNot`, `filterKeys`, `filterValues`, `getValue`, `getOrElseIfMissing`, `onEach`, `onEachIndexed`, `toList` |
+| [Search and check maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#search-and-check-maps) | `any`, `all`, `none`, `count`, `firstNotNullOf`, `maxBy`, `maxOf`, `maxWith`, `maxOfWith`, the same for `min`, with `OrNull` variants |
 | [Lists](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#lists) | `takeLast`, `dropLast`, `takeLastWhile`, `dropLastWhile`, `slice`, `lastIndex`, `removeAll`, `retainAll`, `removeFirstOrNull`, `removeLastOrNull` |
 | [Random elements](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#random-elements) | `shuffled`, `random`, `randomOrNull` |
 | [Empty and null](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#empty-and-null) | `ifEmpty`, `orEmpty`, `isNullOrEmpty` |
-| [Builders](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#builders) | `buildList`, `buildSet`, `buildMap` |
+| [Cut strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#cut-strings) | `substringBefore`, `substringAfter`, `substringBeforeLast`, `substringAfterLast`, `removePrefix`, `removeSuffix`, `removeSurrounding`, `take`, `drop`, `takeLast`, `dropLast` |
+| [Split and compare strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#split-and-compare-strings) | `chunked`, `windowed`, `lines`, `commonPrefixWith`, `commonSuffixWith` |
+| [Change strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#change-strings) | `replaceBefore`, `replaceAfter`, `replaceBeforeLast`, `replaceAfterLast`, `replaceFirstChar`, `reversed`, `trimIndent`, `trimMargin`, `prependIndent` |
+| [Blank and empty strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#blank-and-empty-strings) | `isBlank`, `isNotBlank`, `ifBlank`, `ifEmpty`, `isNullOrBlank`, `isNullOrEmpty`, `orEmpty` |
+| [Builders](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#builders) | `buildList`, `buildSet`, `buildMap`, `buildString` |
 | [Scope functions](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#scope-functions) | `let`, `also`, `takeIf`, `takeUnless`, `repeat` |
 | [Pairs and triples](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#pairs-and-triples) | `Pair`, `Triple`, `first`, `second`, `third`, `to` |
 
@@ -125,7 +137,10 @@ KTX does not duplicate these. Use the Dart member.
 | `all`, `flatMap`, `joinToString` | `every`, `expand`, `join` |
 | `drop`, `dropWhile`, `take`, `takeWhile` | `skip`, `skipWhile`, `take`, `takeWhile` |
 | `plus` | `followedBy` or `[...a, ...b]` |
+| `minus` | `a.filterNot(b.contains)`, or `[...a]..remove(e)` for one element |
 | `withIndex`, `indices` | `indexed`, `Iterable.generate(list.length)` |
+| `first`, `last` and `single` with a predicate | `firstWhere`, `lastWhere`, `singleWhere` |
+| `indexOf` on any collection | the same on a `List`, or `indexOfFirst((x) => x == e)` |
 | `distinct` | `toSet()` |
 | `firstOrNull`, `lastOrNull`, `singleOrNull`, `getOrNull` | the same getters, and `elementAtOrNull` |
 | `elementAtOrElse(i) { other }` | `elementAtOrNull(i) ?? other` |
@@ -133,12 +148,26 @@ KTX does not duplicate these. Use the Dart member.
 | `foldRightIndexed`, `reduceRightIndexed`, `reduceRightIndexedOrNull` | `foldIndexed`, `reduceIndexed` or `reduceIndexedOrNull` on `list.reversed`; the index then counts from the end |
 | `removeFirst`, `removeLast` | `removeAt(0)`, `removeLast` |
 | `requireNoNulls` | `[for (final e in list) e!]` |
+| `sort` | the same; `sortWith(naturalOrder())` is stable |
+| `asSequence` | not needed: `map`, `where`, `expand` and `skip` are lazy |
 | `intersect`, `union`, `subtract` | `intersection`, `union`, `difference` on a `Set` |
 | `listOfNotNull(a, b)` | `[?a, ?b]` |
 | `apply { }` | cascades: `value..a()..b()` |
 | `getOrPutIfMissing` | `putIfAbsent` |
 | `getOrElse`, `getOrElseIfNull` | `map[key] ?? other` |
 | `getOrPut`, `getOrPutIfNull` | `map[key] ??= other` |
+
+The same for strings:
+
+| Kotlin | Dart |
+|---|---|
+| `uppercase`, `lowercase` | `toUpperCase`, `toLowerCase` |
+| `trimStart`, `trimEnd`, `padStart`, `padEnd` | `trimLeft`, `trimRight`, `padLeft`, `padRight` |
+| `replace` | `replaceAll` |
+| `removeRange(1, 3)` | `replaceRange(1, 3, '')` |
+| `text.repeat(3)` | `text * 3` |
+| `toInt`, `toIntOrNull`, `toDouble`, `toDoubleOrNull` | `int.parse`, `int.tryParse`, `double.parse`, `double.tryParse` |
+| `toBooleanStrict`, `toBooleanStrictOrNull` | `bool.parse`, `bool.tryParse` |
 
 ## Differences from Kotlin
 
@@ -161,8 +190,12 @@ Dart has no overloads, so a few signatures differ:
   shape `package:collection` uses.
 - `Map.map` is called `mapToList`, because Dart's own `Map.map` returns a map.
   Map callbacks receive `(key, value)` instead of an entry.
-- `Iterable.min` orders doubles with `compareTo`, so it skips `NaN` where
+- `min` and `minOf` order doubles with `compareTo`, so they skip `NaN` where
   Kotlin returns it.
+- Dart has no type for one character. The string functions take a `String` where
+  Kotlin also takes a `Char`, and functions that pass each character to a
+  callback, such as `filter` or `takeWhile`, are left out. Split the text first,
+  with `split('')` or `characters`. There is no `ignoreCase` parameter.
 
 ## Using KTX with package:collection
 

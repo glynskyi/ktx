@@ -18,6 +18,22 @@ void main() {
     expect([1, 2, 3].none((e) => e > 3), isTrue);
   });
 
+  test('names that both packages have for comparable elements', () {
+    // These are not ambiguous only because `Comparable<Object>`, the bound of
+    // the KTX extension, is more specific than the one of package:collection.
+    expect(words.sorted(), ['apple', 'fig', 'pear']);
+    expect(words.isSorted(), isFalse);
+    expect(words.max, 'pear');
+    expect(words.maxOrNull, 'pear');
+    expect(words.min, 'apple');
+    expect(words.minOrNull, 'apple');
+    final dates = [DateTime(2026), DateTime(2025)];
+    expect(dates.sorted(), [DateTime(2025), DateTime(2026)]);
+    expect(dates.max, DateTime(2026));
+    expect([3, 1, 2].sorted(), [1, 2, 3]);
+    expect([3, 1, 2].max, 3);
+  });
+
   test('the names next to them still come from KTX', () {
     expect(words.count((e) => e.length > 3), 2);
     expect(words.mapIndexedTo(['x'], (i, e) => '$i$e'), hasLength(4));
@@ -48,5 +64,19 @@ void main() {
       'pear',
       'fig',
     ]);
+    expect([...words]..sortWith((a, b) => a.compareTo(b)), [
+      'apple',
+      'fig',
+      'pear',
+    ]);
+  });
+
+  test('maps and strings have all functions of KTX', () {
+    const prices = {'tea': 3, 'cake': 4};
+    expect(prices.none((_, price) => price > 5), isTrue);
+    expect(prices.count((_, price) => price > 3), 1);
+    expect(prices.maxBy((_, price) => price).key, 'cake');
+    expect('tea: 3'.substringBefore(':'), 'tea');
+    expect('tea'.chunked(2), ['te', 'a']);
   });
 }

@@ -74,7 +74,7 @@ extension KtxIterableWithCollection<T> on Iterable<T> {
 
   /// The same as [KtxIterableSort.sortedByDescending].
   @useResult
-  List<T> sortedByDescending<R extends Comparable<Object>>(
+  List<T> sortedByDescending<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) => KtxIterableSort(this).sortedByDescending(selector);
 
@@ -83,7 +83,7 @@ extension KtxIterableWithCollection<T> on Iterable<T> {
       KtxIterableSort(this).isSortedWith(comparator);
 
   /// The same as [KtxIterableSort.isSortedByDescending].
-  bool isSortedByDescending<R extends Comparable<Object>>(
+  bool isSortedByDescending<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) => KtxIterableSort(this).isSortedByDescending(selector);
 }
@@ -91,7 +91,7 @@ extension KtxIterableWithCollection<T> on Iterable<T> {
 /// The in-place sorting that `package:collection` does not have.
 extension KtxListWithCollection<T> on List<T> {
   /// The same as [KtxListSort.sortByDescending].
-  void sortByDescending<R extends Comparable<Object>>(
+  void sortByDescending<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) => KtxListSort(this).sortByDescending(selector);
 }

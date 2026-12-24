@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math';
 
 import '../comparisons.dart';
@@ -11,6 +12,49 @@ StateError noElement() => StateError('No element');
 /// Returns [iterable] itself when it is already a list, or a copy otherwise.
 List<T> asList<T>(Iterable<T> iterable) =>
     iterable is List<T> ? iterable : iterable.toList(growable: false);
+
+/// Returns [iterable] itself when it holds its elements, or a list of them when
+/// it may compute them again each time it is read.
+Iterable<T> asHeld<T>(Iterable<T> iterable) =>
+    iterable is List<T> || iterable is Set<T> || iterable is Queue<T>
+    ? iterable
+    : iterable.toList(growable: false);
+
+/// Returns [n], or [length] when [n] is larger.
+///
+/// Throws an [ArgumentError] when [n] is negative.
+int countWithin(int length, int n) {
+  if (n < 0) throw ArgumentError.value(n, 'n', 'Must not be negative');
+  return min(n, length);
+}
+
+/// Returns the results of calling [window] with the start and the end of each
+/// window of [size] that slides over [length] elements by [step].
+///
+/// The windows at the end that have fewer elements count only when [partial]
+/// is `true`. Throws an [ArgumentError] when [size] or [step] is not positive.
+List<R> windowsOf<R>(
+  int length,
+  R Function(int start, int end) window, {
+  required int size,
+  required int step,
+  required bool partial,
+}) {
+  if (size <= 0) {
+    throw ArgumentError.value(size, 'size', 'Must be greater than zero');
+  }
+  if (step <= 0) {
+    throw ArgumentError.value(step, 'step', 'Must be greater than zero');
+  }
+  final windows = <R>[];
+  for (var start = 0; start < length; start += step) {
+    // `start + size <= length` would overflow for the largest size.
+    final left = length - start;
+    if (size > left && !partial) break;
+    windows.add(window(start, start + min(size, left)));
+  }
+  return windows;
+}
 
 /// The length of the runs that [stableSort] sorts by insertion.
 const _runLength = 16;
@@ -79,7 +123,7 @@ void stableSort<T>(List<T> list, Comparator<T> comparator) {
 /// Sorts [list] in place by the value of [selector], as [stableSort] does.
 ///
 /// [selector] is called once for each element, in order.
-void stableSortBy<T, R extends Comparable<Object>>(
+void stableSortBy<T, R extends Comparable<Object?>>(
   List<T> list,
   R? Function(T element) selector, {
   bool descending = false,
@@ -91,8 +135,8 @@ void stableSortBy<T, R extends Comparable<Object>>(
   stableSort<int>(
     order,
     descending
-        ? (a, b) => compareValues<Comparable<Object>>(keys[b], keys[a])
-        : (a, b) => compareValues<Comparable<Object>>(keys[a], keys[b]),
+        ? (a, b) => compareValues<Comparable<Object?>>(keys[b], keys[a])
+        : (a, b) => compareValues<Comparable<Object?>>(keys[a], keys[b]),
   );
   for (var index = 0; index < order.length; index++) {
     list[index] = elements[order[index]];
@@ -123,11 +167,11 @@ void stableSortBy<T, R extends Comparable<Object>>(
 }
 
 /// Whether [candidate] is strictly greater than [best].
-bool isGreater(Comparable<Object> candidate, Comparable<Object> best) =>
+bool isGreater(Comparable<Object?> candidate, Comparable<Object?> best) =>
     best.compareTo(candidate) < 0;
 
 /// Whether [candidate] is strictly less than [best].
-bool isLess(Comparable<Object> candidate, Comparable<Object> best) =>
+bool isLess(Comparable<Object?> candidate, Comparable<Object?> best) =>
     best.compareTo(candidate) > 0;
 
 /// Whether each of [values] is not greater than the next one according to

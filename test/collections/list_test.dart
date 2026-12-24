@@ -40,6 +40,23 @@ void main() {
     });
   });
 
+  group('sortWith', () {
+    test('sorts the list in place in the order of the comparator', () {
+      final numbers = [1, 3, 2]..sortWith(reverseOrder());
+      expect(numbers, [3, 2, 1]);
+      expect(<int>[]..sortWith(naturalOrder()), isEmpty);
+      expect([1]..sortWith(naturalOrder()), [1]);
+    });
+
+    test('keeps equal elements in their original order', () {
+      final pairs = [for (var i = 0; i < 100; i++) (i % 3, i)];
+      final expected = [
+        for (var key = 0; key < 3; key++) ...pairs.where((e) => e.$1 == key),
+      ];
+      expect([...pairs]..sortWith(compareBy((e) => e.$1)), expected);
+    });
+  });
+
   test('slice picks the elements at the given indices', () {
     final letters = ['a', 'b', 'c', 'd'];
     expect(letters.slice([3, 0, 0]), ['d', 'a', 'a']);

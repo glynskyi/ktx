@@ -136,25 +136,14 @@ extension KtxIterableTransform<T> on Iterable<T> {
     int step = 1,
     bool partialWindows = false,
   }) {
-    if (size <= 0) {
-      throw ArgumentError.value(size, 'size', 'Must be greater than zero');
-    }
-    if (step <= 0) {
-      throw ArgumentError.value(step, 'step', 'Must be greater than zero');
-    }
     final source = asList(this);
-    final result = <List<T>>[];
-    for (var start = 0; start < source.length; start += step) {
-      final end = start + size;
-      if (end <= source.length) {
-        result.add(source.sublist(start, end));
-      } else if (partialWindows) {
-        result.add(source.sublist(start));
-      } else {
-        break;
-      }
-    }
-    return result;
+    return windowsOf(
+      source.length,
+      source.sublist,
+      size: size,
+      step: step,
+      partial: partialWindows,
+    );
   }
 
   /// Splits this collection into a pair of lists: the elements that satisfy
@@ -259,14 +248,16 @@ extension KtxIterableTransform<T> on Iterable<T> {
 
   /// Calls [action] on each element and returns this collection.
   ///
-  /// A list or a set returns itself with its own type.
+  /// A list or a set returns itself with its own type. A lazy iterable, such as
+  /// the result of [Iterable.map], is computed once and returned as a list.
   ///
   /// ```dart
   /// [1, 2].map((e) => e * 2).onEach(print).toList(); // 2, 4
   /// ```
   Iterable<T> onEach(void Function(T element) action) {
-    forEach(action);
-    return this;
+    final elements = asHeld(this);
+    elements.forEach(action);
+    return elements;
   }
 
   /// Returns this collection, or the result of [defaultValue] when it is
@@ -358,16 +349,18 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// Calls [action] on each element together with its index and returns this
   /// collection.
   ///
-  /// A list or a set returns itself with its own type.
+  /// A list or a set returns itself with its own type. A lazy iterable, such as
+  /// the result of [Iterable.map], is computed once and returned as a list.
   ///
   /// ```dart
   /// ['a', 'b'].onEachIndexed((index, e) => print('$index: $e')); // 0: a, 1: b
   /// ```
   Iterable<T> onEachIndexed(void Function(int index, T element) action) {
-    for (final (index, element) in indexed) {
+    final elements = asHeld(this);
+    for (final (index, element) in elements.indexed) {
       action(index, element);
     }
-    return this;
+    return elements;
   }
 
   /// Accumulates a value starting with [initial] and applying [operation] from
@@ -399,11 +392,7 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   T reduceIndexed(T Function(int index, T accumulator, T element) operation) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
-    var accumulator = iterator.current;
-    for (var index = 1; iterator.moveNext(); index++) {
-      accumulator = operation(index, accumulator, iterator.current);
-    }
-    return accumulator;
+    return _reduceIndexed(iterator, operation);
   }
 
   /// Like [reduceIndexed], but returns `null` instead of throwing when this
@@ -414,7 +403,10 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```
   T? reduceIndexedOrNull(
     T Function(int index, T accumulator, T element) operation,
-  ) => isEmpty ? null : reduceIndexed(operation);
+  ) {
+    final iterator = this.iterator;
+    return iterator.moveNext() ? _reduceIndexed<T>(iterator, operation) : null;
+  }
 
   /// Returns a list with every successive accumulation value, starting with
   /// [initial]. The [operation] also receives the index of each element.
@@ -627,4 +619,17 @@ extension KtxNullableSet<T> on Set<T>? {
   /// ids.orEmpty().length; // 0
   /// ```
   Set<T> orEmpty() => this ?? <T>{};
+}
+
+/// Reduces what is left of [iterator], which must already be positioned on its
+/// first element.
+T _reduceIndexed<T>(
+  Iterator<T> iterator,
+  T Function(int index, T accumulator, T element) operation,
+) {
+  var accumulator = iterator.current;
+  for (var index = 1; iterator.moveNext(); index++) {
+    accumulator = operation(index, accumulator, iterator.current);
+  }
+  return accumulator;
 }

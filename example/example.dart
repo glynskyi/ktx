@@ -64,6 +64,12 @@ void main() {
   print(weights.filter((_, grams) => grams > 150)); // {Apple: 180, Pear: 170}
   print(weights.mapToList((name, grams) => '$name=$grams').take(2));
   // (Apple=180, Pear=170)
+  print(weights.maxBy((_, grams) => grams).key); // Apple
+
+  // Strings.
+  print('photos/2026/cat.png'.substringAfterLast('/')); // cat.png
+  print('kotlin'.replaceFirstChar((c) => c.toUpperCase())); // Kotlin
+  print('4000123456789010'.chunked(4).join(' ')); // 4000 1234 5678 9010
 
   // Scope functions.
   final label = fruits

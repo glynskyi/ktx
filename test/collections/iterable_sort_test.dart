@@ -281,10 +281,72 @@ void main() {
     });
   });
 
+  group('a key of the type Comparable', () {
+    // Rows of a table that is sorted by a column chosen while it runs.
+    final rows = [
+      {'name': 'Bob', 'age': 27},
+      {'name': 'Ann', 'age': 31},
+    ];
+    final byName = [rows.last, rows.first];
+    Comparable<dynamic> name(Map<String, Object> row) =>
+        row['name']! as Comparable<dynamic>;
+
+    test('sorts', () {
+      expect(rows.sortedBy(name), byName);
+      expect(rows.sortedByDescending(name), rows);
+      expect([...rows]..sortBy(name), byName);
+      expect([...rows]..sortByDescending(name), rows);
+      expect(rows.isSortedBy(name), isFalse);
+      expect(rows.isSortedByDescending(name), isTrue);
+      expect(byName.binarySearchBy('Bob', name), 1);
+    });
+
+    test('works in comparators', () {
+      expect(rows.sortedWith(compareBy(name)), byName);
+      expect(rows.sortedWith(compareByDescending(name)), rows);
+      expect(rows.sortedWith(compareByWith(naturalOrder(), name)), byName);
+      expect(rows.sortedWith(compareByWith(reverseOrder(), name)), rows);
+      final order = compareBy<Map<String, Object>>((_) => 0);
+      expect(rows.sortedWith(order.thenBy(name)), byName);
+      expect(rows.sortedWith(order.thenByDescending(name)), rows);
+      expect(compareValues(name(rows.first), name(rows.last)), 1);
+      expect(compareValuesBy(rows.first, rows.last, name), 1);
+    });
+
+    test('finds the largest and the smallest', () {
+      expect(rows.maxBy(name), rows.first);
+      expect(rows.minByOrNull(name), rows.last);
+      expect(rows.maxOf(name), 'Bob');
+      expect(rows.minOfOrNull(name), 'Ann');
+    });
+
+    test('can be generic', () {
+      List<Map<String, Object>> sortTable<T>(
+        Comparable<T> Function(Map<String, Object> row) column,
+      ) => rows.sortedBy(column);
+      expect(sortTable((row) => row['age']! as int), rows);
+    });
+
+    test('can be an element that implements Comparable without a type', () {
+      final releases = [_Release(2), _Release(1)];
+      expect(releases.sortedBy((e) => e).first.number, 1);
+      expect(releases.maxBy((e) => e).number, 2);
+    });
+  });
+
   test('deprecated sortTo appends, sorts and returns the destination', () {
     final destination = <int>[5];
     final result = [3, 1].sortTo(destination, (a, b) => a.compareTo(b));
     expect(result, same(destination));
     expect(destination, [1, 3, 5]);
   });
+}
+
+class _Release implements Comparable<dynamic> {
+  _Release(this.number);
+
+  final int number;
+
+  @override
+  int compareTo(dynamic other) => number.compareTo((other as _Release).number);
 }

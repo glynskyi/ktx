@@ -1,3 +1,48 @@
+## 2.2.0
+
+### Added
+
+* Strings: 33 functions of `kotlin.text`, also in `package:ktx/strings.dart`.
+  * Cut: `substringBefore`, `substringAfter`, `substringBeforeLast`,
+    `substringAfterLast`, `removePrefix`, `removeSuffix`, `removeSurrounding`,
+    `take`, `drop`, `takeLast`, `dropLast`.
+  * Split and compare: `chunked`, `windowed`, `lines`, `commonPrefixWith`,
+    `commonSuffixWith`.
+  * Change: `replaceBefore`, `replaceAfter`, `replaceBeforeLast`,
+    `replaceAfterLast`, `replaceFirstChar`, `reversed`, `trimIndent`,
+    `trimMargin`, `prependIndent`.
+  * Blank and empty: `isBlank`, `isNotBlank`, `ifBlank`, `ifEmpty`,
+    `isNullOrBlank`, `isNullOrEmpty`, `orEmpty`.
+  * `buildString`.
+* Maps: `any`, `all`, `none`, `count`, `onEach` and `onEachIndexed`, and each
+  with an `OrNull` variant `firstNotNullOf`, `maxBy`, `maxOf`, `maxWith`,
+  `maxOfWith`, `minBy`, `minOf`, `minWith` and `minOfWith`. These needed
+  `.entries` before.
+* Lists: `sortWith`, which sorts in place and keeps equal elements in order.
+
+If your project has its own extension on `String` with one of these names, the
+analyzer reports the call as ambiguous. Remove your version, or import KTX with
+`hide KtxString` or `hide KtxNullableString`. For an extension on `Map` it is
+`hide KtxMapAggregate`.
+
+### Changed
+
+* `onEach` and `onEachIndexed` compute a lazy iterable, such as the result of
+  `map`, once and return a list of what they computed. They used to return the
+  iterable itself, so its functions ran again for whoever read the result. Lists,
+  sets and queues are still returned as they are.
+
+### Fixed
+
+* Sorting, `maxBy`, `compareBy` and the other functions that compare accept a
+  selector of the type `Comparable`, as in
+  `rows.sortedBy((row) => row[column] as Comparable)`. That did not compile.
+* `reduceIndexedOrNull` threw or gave a wrong result for an iterable that can be
+  read only once.
+* `windowed` with `partialWindows` threw a `RangeError` for a size close to the
+  largest `int`.
+* `indexOfLast` on a list searches from the end, so it stops at the first match.
+
 ## 2.1.1
 
 * Rewrote the package description and changed the topics, to make the package

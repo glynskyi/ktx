@@ -160,6 +160,30 @@ extension KtxMap<K, V> on Map<K, V> {
     for (final MapEntry(:key, :value) in entries) (key, value),
   ];
 
+  /// Calls [action] on each entry and returns this map.
+  ///
+  /// ```dart
+  /// const prices = {'tea': 3, 'cake': 4};
+  /// prices.onEach((name, price) => print('$name: $price')); // tea: 3, cake: 4
+  /// ```
+  Map<K, V> onEach(void Function(K key, V value) action) {
+    forEach(action);
+    return this;
+  }
+
+  /// Calls [action] on each entry together with its index and returns this map.
+  ///
+  /// ```dart
+  /// const prices = {'tea': 3, 'cake': 4};
+  /// prices.onEachIndexed((index, name, _) => print('$index: $name'));
+  /// // 0: tea, 1: cake
+  /// ```
+  Map<K, V> onEachIndexed(void Function(int index, K key, V value) action) {
+    var index = 0;
+    forEach((key, value) => action(index++, key, value));
+    return this;
+  }
+
   /// Returns this map, or the result of [defaultValue] when it is empty.
   ///
   /// ```dart
