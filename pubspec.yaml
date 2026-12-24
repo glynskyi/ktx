@@ -3,7 +3,7 @@ description: >-
   List, map, iterable and string extensions from Kotlin's standard library for
   Dart and Flutter: chunked, windowed, partition, group by, sort by, zip and
   more collection operators.
-version: 2.2.0
+version: 2.2.1
 repository: https://github.com/glynskyi/ktx
 issue_tracker: https://github.com/glynskyi/ktx/issues
 
