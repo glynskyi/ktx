@@ -1,3 +1,8 @@
+## 2.1.1
+
+* Rewrote the package description and changed the topics, to make the package
+  easier to find on pub.dev. The library code is unchanged.
+
 ## 2.1.0
 
 ### Faster sorting
