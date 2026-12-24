@@ -128,7 +128,11 @@ void stableSortBy<T, R extends Comparable<Object?>>(
   R? Function(T element) selector, {
   bool descending = false,
 }) {
-  if (list.length < 2) return;
+  if (list.length < 2) {
+    // Even a single element has a key. The selector can have effects or throw.
+    if (list.isNotEmpty) selector(list.first);
+    return;
+  }
   final elements = list.toList(growable: false);
   final keys = [for (final element in elements) selector(element)];
   final order = List<int>.generate(elements.length, itself, growable: false);
