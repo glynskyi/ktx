@@ -4,8 +4,12 @@
 
 A function belongs in KTX when it exists in Kotlin's standard library and Dart
 has no built-in for it. Kotlin names that only rename a Dart member, such as
-`filter`, `all` or `drop`, are out of scope; they are listed in the README
-table "Kotlin functions that Dart already has".
+`filter`, `all` or `drop` on an iterable, are out of scope; they are listed in
+the README table "Kotlin functions that Dart already has".
+
+String functions work on whole strings. Kotlin functions that pass each character
+to a callback stay out, because Dart has no type for one character. The only
+exception is `replaceFirstChar`. `ignoreCase` parameters stay out as well.
 
 When adding a function:
 

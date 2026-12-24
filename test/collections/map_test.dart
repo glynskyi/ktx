@@ -134,6 +134,24 @@ void main() {
     expect(pairs.toMap(), {'a': 1, 'b': 2});
   });
 
+  group('onEach', () {
+    test('calls the action for each entry and returns the map', () {
+      final seen = <String>[];
+      final Map<String, int> result = scores.onEach((k, v) => seen.add('$k$v'));
+      expect(result, same(scores));
+      expect(seen, ['ann3', 'bob8', 'cid5']);
+    });
+
+    test('onEachIndexed also passes the index', () {
+      final seen = <String>[];
+      final Map<String, int> result = scores.onEachIndexed(
+        (index, key, value) => seen.add('$index$key$value'),
+      );
+      expect(result, same(scores));
+      expect(seen, ['0ann3', '1bob8', '2cid5']);
+    });
+  });
+
   group('empty and null handling', () {
     test('ifEmpty returns the default only when empty', () {
       expect(<String, int>{}.ifEmpty(() => {'none': 0}), {'none': 0});

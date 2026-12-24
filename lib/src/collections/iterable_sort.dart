@@ -34,7 +34,7 @@ extension KtxIterableSort<T> on Iterable<T> {
   ///
   /// ![Animated example of sortedBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/sortedBy.svg)
   @useResult
-  List<T> sortedBy<R extends Comparable<Object>>(
+  List<T> sortedBy<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) {
     final result = toList();
@@ -52,7 +52,7 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ['Xi', 'Alpha', 'Beta'].sortedByDescending((e) => e.length); // [Alpha, Beta, Xi]
   /// ```
   @useResult
-  List<T> sortedByDescending<R extends Comparable<Object>>(
+  List<T> sortedByDescending<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) {
     final result = toList();
@@ -87,7 +87,7 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ```dart
   /// ['fig', 'pear', 'apple'].isSortedBy((e) => e.length); // true
   /// ```
-  bool isSortedBy<R extends Comparable<Object>>(
+  bool isSortedBy<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) => isOrdered(map(selector), compareValues);
 
@@ -99,16 +99,24 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ```dart
   /// ['apple', 'pear', 'fig'].isSortedByDescending((e) => e.length); // true
   /// ```
-  bool isSortedByDescending<R extends Comparable<Object>>(
+  bool isSortedByDescending<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) => isOrdered(map(selector), (R? a, R? b) => compareValues(b, a));
 }
+
+// The bound of this extension must stay `Comparable<Object>`. That makes it more
+// specific than the extension of `package:collection` that has `sorted`, `max`
+// and others as well; with `Comparable<Object?>` such a call is ambiguous when
+// both packages are imported. `test/with_collection_test.dart` would fail.
 
 /// Functions for a collection of [Comparable] elements, which use their
 /// natural order.
 ///
 /// Doubles are ordered by `compareTo`, so `NaN` is greater than any other
 /// value and `-0.0` is less than `0.0`.
+///
+/// For a class that implements `Comparable` without a type argument, use
+/// `sortedBy((e) => e)` or `maxBy((e) => e)` instead.
 ///
 /// [max], [min], [maxOrNull] and [minOrNull] are getters, and [sorted] and
 /// [isSorted] accept an optional comparator, as in `package:collection`, so

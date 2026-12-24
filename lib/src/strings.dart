@@ -1,0 +1,515 @@
+import 'dart:math';
+
+import 'collections/internal.dart';
+import 'collections/iterable_aggregate.dart';
+import 'meta.dart';
+
+/// Kotlin-style functions of a [String].
+///
+/// They count characters as [String.length] does. Most emoji have a length of
+/// two or more, so [take], [drop], [chunked] and their relatives can cut one in
+/// two. `package:characters` counts what a reader sees as one character.
+extension KtxString on String {
+  /// Returns the part before the first [delimiter].
+  ///
+  /// Without a [delimiter] in this string the result is
+  /// [missingDelimiterValue], which defaults to the string itself.
+  ///
+  /// ```dart
+  /// 'ann@example.com'.substringBefore('@'); // ann
+  /// 'ann'.substringBefore('@'); // ann
+  /// 'ann'.substringBefore('@', 'nobody'); // nobody
+  /// ```
+  @useResult
+  String substringBefore(String delimiter, [String? missingDelimiterValue]) =>
+      switch (indexOf(delimiter)) {
+        -1 => missingDelimiterValue ?? this,
+        final index => substring(0, index),
+      };
+
+  /// Returns the part after the first [delimiter].
+  ///
+  /// Without a [delimiter] in this string the result is
+  /// [missingDelimiterValue], which defaults to the string itself.
+  ///
+  /// ```dart
+  /// 'ann@example.com'.substringAfter('@'); // example.com
+  /// 'ann'.substringAfter('@', 'no domain'); // no domain
+  /// ```
+  @useResult
+  String substringAfter(String delimiter, [String? missingDelimiterValue]) =>
+      switch (indexOf(delimiter)) {
+        -1 => missingDelimiterValue ?? this,
+        final index => substring(index + delimiter.length),
+      };
+
+  /// Returns the part before the last [delimiter].
+  ///
+  /// Without a [delimiter] in this string the result is
+  /// [missingDelimiterValue], which defaults to the string itself.
+  ///
+  /// ```dart
+  /// 'photos/2026/cat.png'.substringBeforeLast('/'); // photos/2026
+  /// ```
+  @useResult
+  String substringBeforeLast(
+    String delimiter, [
+    String? missingDelimiterValue,
+  ]) => switch (lastIndexOf(delimiter)) {
+    -1 => missingDelimiterValue ?? this,
+    final index => substring(0, index),
+  };
+
+  /// Returns the part after the last [delimiter].
+  ///
+  /// Without a [delimiter] in this string the result is
+  /// [missingDelimiterValue], which defaults to the string itself.
+  ///
+  /// ```dart
+  /// 'photos/2026/cat.png'.substringAfterLast('/'); // cat.png
+  /// 'README'.substringAfterLast('.', 'no extension'); // no extension
+  /// ```
+  @useResult
+  String substringAfterLast(
+    String delimiter, [
+    String? missingDelimiterValue,
+  ]) => switch (lastIndexOf(delimiter)) {
+    -1 => missingDelimiterValue ?? this,
+    final index => substring(index + delimiter.length),
+  };
+
+  /// Returns a copy with the part before the first [delimiter] replaced by
+  /// [replacement].
+  ///
+  /// Without a [delimiter] in this string the result is
+  /// [missingDelimiterValue], which defaults to the string itself.
+  ///
+  /// ```dart
+  /// 'http://dart.dev'.replaceBefore(':', 'https'); // https://dart.dev
+  /// ```
+  @useResult
+  String replaceBefore(
+    String delimiter,
+    String replacement, [
+    String? missingDelimiterValue,
+  ]) => switch (indexOf(delimiter)) {
+    -1 => missingDelimiterValue ?? this,
+    final index => replacement + substring(index),
+  };
+
+  /// Returns a copy with the part after the first [delimiter] replaced by
+  /// [replacement].
+  ///
+  /// Without a [delimiter] in this string the result is
+  /// [missingDelimiterValue], which defaults to the string itself.
+  ///
+  /// ```dart
+  /// 'token=a1b2'.replaceAfter('=', '***'); // token=***
+  /// ```
+  @useResult
+  String replaceAfter(
+    String delimiter,
+    String replacement, [
+    String? missingDelimiterValue,
+  ]) => switch (indexOf(delimiter)) {
+    -1 => missingDelimiterValue ?? this,
+    final index => substring(0, index + delimiter.length) + replacement,
+  };
+
+  /// Returns a copy with the part before the last [delimiter] replaced by
+  /// [replacement].
+  ///
+  /// Without a [delimiter] in this string the result is
+  /// [missingDelimiterValue], which defaults to the string itself.
+  ///
+  /// ```dart
+  /// 'photos/2026/cat.png'.replaceBeforeLast('/', 'pets'); // pets/cat.png
+  /// ```
+  @useResult
+  String replaceBeforeLast(
+    String delimiter,
+    String replacement, [
+    String? missingDelimiterValue,
+  ]) => switch (lastIndexOf(delimiter)) {
+    -1 => missingDelimiterValue ?? this,
+    final index => replacement + substring(index),
+  };
+
+  /// Returns a copy with the part after the last [delimiter] replaced by
+  /// [replacement].
+  ///
+  /// Without a [delimiter] in this string the result is
+  /// [missingDelimiterValue], which defaults to the string itself.
+  ///
+  /// ```dart
+  /// 'cat.small.png'.replaceAfterLast('.', 'webp'); // cat.small.webp
+  /// ```
+  @useResult
+  String replaceAfterLast(
+    String delimiter,
+    String replacement, [
+    String? missingDelimiterValue,
+  ]) => switch (lastIndexOf(delimiter)) {
+    -1 => missingDelimiterValue ?? this,
+    final index => substring(0, index + delimiter.length) + replacement,
+  };
+
+  /// Returns a copy without [prefix], or this string when it does not start
+  /// with [prefix].
+  ///
+  /// ```dart
+  /// 'www.dart.dev'.removePrefix('www.'); // dart.dev
+  /// ```
+  @useResult
+  String removePrefix(String prefix) =>
+      startsWith(prefix) ? substring(prefix.length) : this;
+
+  /// Returns a copy without [suffix], or this string when it does not end with
+  /// [suffix].
+  ///
+  /// ```dart
+  /// 'cat.png'.removeSuffix('.png'); // cat
+  /// ```
+  @useResult
+  String removeSuffix(String suffix) =>
+      endsWith(suffix) ? substring(0, length - suffix.length) : this;
+
+  /// Returns a copy without [prefix] and [suffix], or this string when it does
+  /// not have both.
+  ///
+  /// [suffix] defaults to [prefix].
+  ///
+  /// ```dart
+  /// '"quoted"'.removeSurrounding('"'); // quoted
+  /// '[1, 2]'.removeSurrounding('[', ']'); // 1, 2
+  /// '[1, 2'.removeSurrounding('[', ']'); // [1, 2
+  /// ```
+  @useResult
+  String removeSurrounding(String prefix, [String? suffix]) {
+    final ending = suffix ?? prefix;
+    final end = length - ending.length;
+    return prefix.length <= end && startsWith(prefix) && endsWith(ending)
+        ? substring(prefix.length, end)
+        : this;
+  }
+
+  /// Returns the first [n] characters, or this string when it is shorter.
+  ///
+  /// They are counted as [String.length] counts them, so an emoji can be cut in
+  /// two. `text.characters.take(n)` of `package:characters` keeps it whole.
+  /// Throws an [ArgumentError] when [n] is negative.
+  ///
+  /// ```dart
+  /// '2026-12-24'.take(4); // 2026
+  /// 'fig'.take(9); // fig
+  /// ```
+  @useResult
+  String take(int n) => substring(0, countWithin(length, n));
+
+  /// Returns a copy without the first [n] characters.
+  ///
+  /// They are counted as [String.length] counts them. Throws an
+  /// [ArgumentError] when [n] is negative.
+  ///
+  /// ```dart
+  /// '2026-12-24'.drop(5); // 12-24
+  /// ```
+  @useResult
+  String drop(int n) => substring(countWithin(length, n));
+
+  /// Returns the last [n] characters, or this string when it is shorter.
+  ///
+  /// They are counted as [String.length] counts them. Throws an
+  /// [ArgumentError] when [n] is negative.
+  ///
+  /// ```dart
+  /// '4000 1234 5678 9010'.takeLast(4); // 9010
+  /// ```
+  @useResult
+  String takeLast(int n) => substring(length - countWithin(length, n));
+
+  /// Returns a copy without the last [n] characters.
+  ///
+  /// They are counted as [String.length] counts them. Throws an
+  /// [ArgumentError] when [n] is negative.
+  ///
+  /// ```dart
+  /// '2026-12-24'.dropLast(3); // 2026-12
+  /// ```
+  @useResult
+  String dropLast(int n) => substring(0, length - countWithin(length, n));
+
+  /// Splits this string into pieces of the given [size]; the last one can be
+  /// shorter.
+  ///
+  /// Characters are counted as [String.length] counts them. Throws an
+  /// [ArgumentError] when [size] is not positive.
+  ///
+  /// ```dart
+  /// '4000123456789010'.chunked(4).join(' '); // 4000 1234 5678 9010
+  /// ```
+  List<String> chunked(int size) =>
+      windowed(size, step: size, partialWindows: true);
+
+  /// Returns a list of the pieces of the given [size] that start at every
+  /// [step]th character.
+  ///
+  /// Pieces at the end with fewer than [size] characters are dropped unless
+  /// [partialWindows] is `true`. Characters are counted as [String.length]
+  /// counts them. Throws an [ArgumentError] when [size] or [step] is not
+  /// positive.
+  ///
+  /// ```dart
+  /// 'abcd'.windowed(2); // [ab, bc, cd]
+  /// 'abcd'.windowed(3, step: 2, partialWindows: true); // [abc, cd]
+  /// ```
+  List<String> windowed(
+    int size, {
+    int step = 1,
+    bool partialWindows = false,
+  }) => windowsOf(
+    length,
+    substring,
+    size: size,
+    step: step,
+    partial: partialWindows,
+  );
+
+  /// Splits this string into its lines.
+  ///
+  /// A line ends with `\n`, `\r\n` or `\r`. Text that ends with one of these
+  /// has an empty last line, unlike with the `LineSplitter` of `dart:convert`.
+  ///
+  /// ```dart
+  /// 'one\ntwo\r\nthree'.lines(); // [one, two, three]
+  /// 'one\n'.lines().length; // 2
+  /// ```
+  List<String> lines() => split(_lineEnd);
+
+  /// Returns the longest text that both this string and [other] start with.
+  ///
+  /// ```dart
+  /// 'photos/cat.png'.commonPrefixWith('photos/dog.png'); // photos/
+  /// ```
+  String commonPrefixWith(String other) {
+    final shortest = min(length, other.length);
+    var end = 0;
+    while (end < shortest && codeUnitAt(end) == other.codeUnitAt(end)) {
+      end++;
+    }
+    if (_splitsPair(end) || other._splitsPair(end)) end--;
+    return substring(0, end);
+  }
+
+  /// Returns the longest text that both this string and [other] end with.
+  ///
+  /// ```dart
+  /// 'photos/cat.png'.commonSuffixWith('icons/dog.png'); // .png
+  /// ```
+  String commonSuffixWith(String other) {
+    // An index in this string plus `shift` is the matching index in `other`.
+    final shift = other.length - length;
+    final first = max(0, -shift);
+    var start = length;
+    while (start > first &&
+        codeUnitAt(start - 1) == other.codeUnitAt(start - 1 + shift)) {
+      start--;
+    }
+    if (_splitsPair(start) || other._splitsPair(start + shift)) start++;
+    return substring(start);
+  }
+
+  /// Returns a copy with the first character replaced by the result of
+  /// [transform].
+  ///
+  /// An empty string stays empty. This is how Kotlin capitalizes a word.
+  ///
+  /// ```dart
+  /// 'kotlin'.replaceFirstChar((c) => c.toUpperCase()); // Kotlin
+  /// ```
+  @useResult
+  String replaceFirstChar(String Function(String char) transform) {
+    if (isEmpty) return this;
+    final end = _splitsPair(1) ? 2 : 1;
+    return transform(substring(0, end)) + substring(end);
+  }
+
+  /// Returns a copy with the characters in reverse order.
+  ///
+  /// It reverses code points, so most emoji stay whole. One that is made of
+  /// several code points, such as a flag, does not.
+  ///
+  /// ```dart
+  /// 'stressed'.reversed(); // desserts
+  /// ```
+  @useResult
+  String reversed() => String.fromCharCodes(runes.toList().reversed);
+
+  /// Whether this string is empty or has only whitespace, which is what
+  /// [String.trim] removes.
+  ///
+  /// ```dart
+  /// '  \n'.isBlank(); // true
+  /// ' a '.isBlank(); // false
+  /// ```
+  bool isBlank() => trim().isEmpty;
+
+  /// Whether this string has something other than whitespace.
+  ///
+  /// ```dart
+  /// ' a '.isNotBlank(); // true
+  /// ```
+  bool isNotBlank() => !isBlank();
+
+  /// Returns this string, or the result of [defaultValue] when it is empty or
+  /// has only whitespace.
+  ///
+  /// ```dart
+  /// '  '.ifBlank(() => 'untitled'); // untitled
+  /// ```
+  String ifBlank(String Function() defaultValue) =>
+      isBlank() ? defaultValue() : this;
+
+  /// Returns this string, or the result of [defaultValue] when it is empty.
+  ///
+  /// ```dart
+  /// ''.ifEmpty(() => 'untitled'); // untitled
+  /// ```
+  String ifEmpty(String Function() defaultValue) =>
+      isEmpty ? defaultValue() : this;
+
+  /// Returns a copy without the indent that all its lines share.
+  ///
+  /// Blank lines do not count for the indent. The first and the last line are
+  /// removed when they are blank, so the text of a `'''` string can be indented
+  /// like the code around it. The result joins the lines with `\n`.
+  ///
+  /// ```dart
+  /// const query = '''
+  ///     select name
+  ///       from fruits
+  ///     ''';
+  /// query.trimIndent().lines(); // [select name,   from fruits]
+  /// ```
+  @useResult
+  String trimIndent() {
+    final lines = this.lines();
+    final indent = lines
+        .where((line) => line.isNotBlank())
+        .minOfOrNull((line) => line.length - line.trimLeft().length);
+    return _joinLines(lines, (line) => line.drop(indent ?? 0));
+  }
+
+  /// Returns a copy in which each line starts after its [marginPrefix].
+  ///
+  /// Only whitespace can come before [marginPrefix]; a line without it stays as
+  /// it is. The first and the last line are removed when they are blank. The
+  /// result joins the lines with `\n`. Throws an [ArgumentError] when
+  /// [marginPrefix] is blank.
+  ///
+  /// ```dart
+  /// const list = '''
+  ///     |fruits
+  ///     |  fig
+  ///     ''';
+  /// list.trimMargin().lines(); // [fruits,   fig]
+  /// ```
+  @useResult
+  String trimMargin([String marginPrefix = '|']) {
+    if (marginPrefix.isBlank()) {
+      throw ArgumentError.value(
+        marginPrefix,
+        'marginPrefix',
+        'Must not be blank',
+      );
+    }
+    return _joinLines(lines(), (line) {
+      final text = line.trimLeft();
+      return text.startsWith(marginPrefix)
+          ? text.drop(marginPrefix.length)
+          : line;
+    });
+  }
+
+  /// Returns a copy with [indent] added in front of each line.
+  ///
+  /// A blank line that is shorter than [indent] becomes [indent], and a longer
+  /// one stays as it is. The result joins the lines with `\n`.
+  ///
+  /// ```dart
+  /// 'one\ntwo'.prependIndent('- ').lines(); // [- one, - two]
+  /// ```
+  @useResult
+  String prependIndent([String indent = '    ']) => [
+    for (final line in lines())
+      if (line.isNotBlank())
+        indent + line
+      else if (line.length < indent.length)
+        indent
+      else
+        line,
+  ].join('\n');
+
+  /// Whether [index] is between the two halves of a surrogate pair, the two
+  /// code units that make up a character such as an emoji.
+  bool _splitsPair(int index) =>
+      index > 0 &&
+      index < length &&
+      codeUnitAt(index - 1) & 0xFC00 == 0xD800 &&
+      codeUnitAt(index) & 0xFC00 == 0xDC00;
+}
+
+/// Functions for a [String] that may be `null`.
+extension KtxNullableString on String? {
+  /// Returns this string, or an empty one when it is `null`.
+  ///
+  /// ```dart
+  /// String? name;
+  /// name.orEmpty().length; // 0
+  /// ```
+  String orEmpty() => this ?? '';
+
+  /// Whether this string is `null` or empty.
+  ///
+  /// ```dart
+  /// String? name;
+  /// name.isNullOrEmpty(); // true
+  /// ' '.isNullOrEmpty(); // false
+  /// ```
+  bool isNullOrEmpty() => this?.isEmpty ?? true;
+
+  /// Whether this string is `null`, empty or has only whitespace.
+  ///
+  /// ```dart
+  /// String? name;
+  /// name.isNullOrBlank(); // true
+  /// ' '.isNullOrBlank(); // true
+  /// ```
+  bool isNullOrBlank() => this?.isBlank() ?? true;
+}
+
+/// Builds a string by writing to a [StringBuffer] inside [builderAction].
+///
+/// ```dart
+/// final countdown = buildString((buffer) {
+///   for (var second = 3; second > 0; second--) {
+///     buffer.write('$second, ');
+///   }
+///   buffer.write('go');
+/// }); // 3, 2, 1, go
+/// ```
+String buildString(void Function(StringBuffer buffer) builderAction) {
+  final buffer = StringBuffer();
+  builderAction(buffer);
+  return '$buffer';
+}
+
+final _lineEnd = RegExp(r'\r\n|[\r\n]');
+
+/// Joins the results of [change] for each of [lines], and leaves out the first
+/// and the last line when they are blank.
+String _joinLines(List<String> lines, String Function(String line) change) => [
+  for (final (index, line) in lines.indexed)
+    if (index > 0 && index < lines.length - 1 || line.isNotBlank())
+      change(line),
+].join('\n');

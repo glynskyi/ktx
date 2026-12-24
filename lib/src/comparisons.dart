@@ -7,7 +7,7 @@
 /// compareValues(1, 2); // -1
 /// compareValues<num>(null, 2); // -1
 /// ```
-int compareValues<T extends Comparable<Object>>(T? a, T? b) {
+int compareValues<T extends Comparable<Object?>>(T? a, T? b) {
   if (a == null) return b == null ? 0 : -1;
   if (b == null) return 1;
   return a.compareTo(b);
@@ -26,11 +26,11 @@ int compareValues<T extends Comparable<Object>>(T? a, T? b) {
 int compareValuesBy<T>(
   T a,
   T b,
-  Comparable<Object>? Function(T value) selector, [
-  Comparable<Object>? Function(T value)? second,
-  Comparable<Object>? Function(T value)? third,
-  Comparable<Object>? Function(T value)? fourth,
-  Comparable<Object>? Function(T value)? fifth,
+  Comparable<Object?>? Function(T value) selector, [
+  Comparable<Object?>? Function(T value)? second,
+  Comparable<Object?>? Function(T value)? third,
+  Comparable<Object?>? Function(T value)? fourth,
+  Comparable<Object?>? Function(T value)? fifth,
 ]) {
   var result = compareValues(selector(a), selector(b));
   if (result == 0 && second != null) {
@@ -62,11 +62,11 @@ int compareValuesBy<T>(
 /// ['pear', 'kiwi', 'fig'].sortedWith(byLengthThenName); // [fig, kiwi, pear]
 /// ```
 Comparator<T> compareBy<T>(
-  Comparable<Object>? Function(T value) selector, [
-  Comparable<Object>? Function(T value)? second,
-  Comparable<Object>? Function(T value)? third,
-  Comparable<Object>? Function(T value)? fourth,
-  Comparable<Object>? Function(T value)? fifth,
+  Comparable<Object?>? Function(T value) selector, [
+  Comparable<Object?>? Function(T value)? second,
+  Comparable<Object?>? Function(T value)? third,
+  Comparable<Object?>? Function(T value)? fourth,
+  Comparable<Object?>? Function(T value)? fifth,
 ]) =>
     (a, b) => compareValuesBy(a, b, selector, second, third, fourth, fifth);
 
@@ -96,7 +96,7 @@ Comparator<T> compareByWith<T, K>(
 /// ['fig', 'pear'].sortedWith(longestFirst); // [pear, fig]
 /// ```
 Comparator<T> compareByDescending<T>(
-  Comparable<Object>? Function(T value) selector,
+  Comparable<Object?>? Function(T value) selector,
 ) =>
     (a, b) => compareValues(selector(b), selector(a));
 
@@ -105,7 +105,7 @@ Comparator<T> compareByDescending<T>(
 /// ```dart
 /// [3, 1, 2].sortedWith(naturalOrder()); // [1, 2, 3]
 /// ```
-Comparator<T> naturalOrder<T extends Comparable<Object>>() =>
+Comparator<T> naturalOrder<T extends Comparable<Object?>>() =>
     (a, b) => a.compareTo(b);
 
 /// Returns a comparator that uses the reverse of the natural order of [T].
@@ -113,7 +113,7 @@ Comparator<T> naturalOrder<T extends Comparable<Object>>() =>
 /// ```dart
 /// [3, 1, 2].sortedWith(reverseOrder()); // [3, 2, 1]
 /// ```
-Comparator<T> reverseOrder<T extends Comparable<Object>>() =>
+Comparator<T> reverseOrder<T extends Comparable<Object?>>() =>
     (a, b) => b.compareTo(a);
 
 /// Extends [comparator] to nullable values, ordering `null` before any other
@@ -165,7 +165,7 @@ extension KtxComparator<T> on Comparator<T> {
   /// final order = compareBy<String>((w) => w.length).thenBy((w) => w);
   /// ['pear', 'kiwi', 'fig'].sortedWith(order); // [fig, kiwi, pear]
   /// ```
-  Comparator<T> thenBy(Comparable<Object>? Function(T value) selector) =>
+  Comparator<T> thenBy(Comparable<Object?>? Function(T value) selector) =>
       (a, b) => switch (this(a, b)) {
         0 => compareValues(selector(a), selector(b)),
         final result => result,
@@ -181,7 +181,7 @@ extension KtxComparator<T> on Comparator<T> {
   /// ['kiwi', 'pear', 'fig'].sortedWith(order); // [fig, pear, kiwi]
   /// ```
   Comparator<T> thenByDescending(
-    Comparable<Object>? Function(T value) selector,
+    Comparable<Object?>? Function(T value) selector,
   ) =>
       (a, b) => switch (this(a, b)) {
         0 => compareValues(selector(b), selector(a)),

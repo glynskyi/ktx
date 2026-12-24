@@ -148,6 +148,17 @@ void main() {
   test('indexOfLast returns the last matching index or -1', () {
     expect([1, 2, 3, 4].indexOfLast((e) => e.isEven), 3);
     expect([1, 3].indexOfLast((e) => e.isEven), -1);
+    expect({5, 6, 8}.indexOfLast((e) => e.isEven), 2);
+  });
+
+  test('indexOfLast searches a list from the end', () {
+    final visited = <int>[];
+    final index = [1, 2, 3, 4].indexOfLast((e) {
+      visited.add(e);
+      return e.isOdd;
+    });
+    expect(index, 2);
+    expect(visited, [4, 3]);
   });
 
   group('maxBy and minBy', () {

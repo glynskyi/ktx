@@ -21,7 +21,7 @@ extension KtxList<T> on List<T> {
   ///
   /// ![Animated example of takeLast](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/takeLast.svg)
   @useResult
-  List<T> takeLast(int n) => sublist(length - _atMostLength(n));
+  List<T> takeLast(int n) => sublist(length - countWithin(length, n));
 
   /// Returns a list with all elements except the last [n].
   ///
@@ -33,7 +33,7 @@ extension KtxList<T> on List<T> {
   ///
   /// ![Animated example of dropLast](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/dropLast.svg)
   @useResult
-  List<T> dropLast(int n) => sublist(0, length - _atMostLength(n));
+  List<T> dropLast(int n) => sublist(0, length - countWithin(length, n));
 
   /// Returns a list with the trailing elements that satisfy [predicate].
   ///
@@ -104,6 +104,19 @@ extension KtxList<T> on List<T> {
   /// ```
   T? removeLastOrNull() => isEmpty ? null : removeLast();
 
+  /// Sorts this list in place in the order of [comparator].
+  ///
+  /// The sort is stable: elements that compare as equal keep their order, which
+  /// Dart's own [List.sort] does not promise. Use `sortedWith` to get a sorted
+  /// copy instead.
+  ///
+  /// ```dart
+  /// final words = ['pear', 'fig', 'kiwi'];
+  /// words.sortWith(compareBy((e) => e.length));
+  /// // words is now [fig, pear, kiwi]
+  /// ```
+  void sortWith(Comparator<T> comparator) => stableSort(this, comparator);
+
   /// Calls [action] on each element and returns this list.
   ///
   /// ```dart
@@ -134,13 +147,6 @@ extension KtxList<T> on List<T> {
   /// ```
   List<T> ifEmpty(List<T> Function() defaultValue) =>
       isEmpty ? defaultValue() : this;
-
-  int _atMostLength(int n) {
-    if (n < 0) {
-      throw ArgumentError.value(n, 'n', 'Must not be negative');
-    }
-    return n < length ? n : length;
-  }
 
   /// The index after the last element that does not satisfy [predicate].
   int _endOfPrefix(bool Function(T element) predicate) {
@@ -184,7 +190,7 @@ extension KtxListSort<T> on List<T> {
   /// final words = ['pear', 'fig'];
   /// words.sortBy((e) => e.length); // words is now [fig, pear]
   /// ```
-  void sortBy<R extends Comparable<Object>>(R? Function(T element) selector) =>
+  void sortBy<R extends Comparable<Object?>>(R? Function(T element) selector) =>
       stableSortBy(this, selector);
 
   /// Sorts this list in place by the value of [selector], largest first.
@@ -197,7 +203,7 @@ extension KtxListSort<T> on List<T> {
   /// final words = ['fig', 'pear'];
   /// words.sortByDescending((e) => e.length); // words is now [pear, fig]
   /// ```
-  void sortByDescending<R extends Comparable<Object>>(
+  void sortByDescending<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) => stableSortBy(this, selector, descending: true);
 }
@@ -240,7 +246,7 @@ extension KtxListSearch<T> on List<T> {
   /// ```dart
   /// ['fig', 'pear', 'apple'].binarySearchBy(4, (e) => e.length); // 1
   /// ```
-  int binarySearchBy<K extends Comparable<Object>>(
+  int binarySearchBy<K extends Comparable<Object?>>(
     K? key,
     K? Function(T element) selector, {
     int fromIndex = 0,

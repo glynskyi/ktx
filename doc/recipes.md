@@ -1,6 +1,6 @@
 # Recipes
 
-Short answers to common questions about Dart collections. They need
+Short answers to common questions about Dart collections and strings. They need
 `import 'package:ktx/ktx.dart';`. A comment in an example is what `print` shows
 for the result, and a test runs every example. Where Dart needs no help, the
 recipe uses Dart alone.
@@ -33,6 +33,8 @@ recipe uses Dart alone.
   [a total for each group](#sum-each-group)
 - **Maps:** [from a list](#turn-a-list-into-a-map), [filter](#filter-a-map),
   [merge](#merge-two-maps)
+- **Strings:** [capitalize](#capitalize-the-first-letter),
+  [cut out a part](#cut-a-part-out-of-a-string)
 
 ## Sort objects by a property
 
@@ -149,6 +151,7 @@ people.maxBy((p) => p.age).name; // Ann
 people.maxOf((p) => p.age); // 31
 people.minBy((p) => p.age).name; // Bob
 [3, 9, 2].max; // 9
+{'tea': 3, 'soup': 7}.maxBy((name, price) => price).key; // soup
 ```
 
 These throw on an empty collection. Each has a variant that returns `null`:
@@ -408,4 +411,38 @@ final last = {...monday, ...tuesday}; // {tea: 4, cake: 2}
 final total = [...monday.toList(), ...tuesday.toList()]
     .groupingBy((entry) => entry.first)
     .fold(0, (sum, entry) => sum + entry.second); // {tea: 5, cake: 2}
+```
+
+## Capitalize the first letter
+
+```dart
+'kotlin'.replaceFirstChar((c) => c.toUpperCase()); // Kotlin
+```
+
+For every word, split the text, change each word and join them again:
+
+```dart
+'to do list'
+    .split(' ')
+    .map((word) => word.replaceFirstChar((c) => c.toUpperCase()))
+    .join(' '); // To Do List
+```
+
+## Cut a part out of a string
+
+Name the text around the part instead of counting characters:
+
+```dart
+const path = 'photos/2026/cat.png';
+
+path.substringAfterLast('/'); // cat.png
+path.substringBeforeLast('/'); // photos/2026
+path.removePrefix('photos/').substringBefore('/'); // 2026
+```
+
+Text without the delimiter comes back unchanged. A second argument replaces it:
+
+```dart
+'README'.substringAfterLast('.'); // README
+'README'.substringAfterLast('.', 'no extension'); // no extension
 ```

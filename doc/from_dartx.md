@@ -1,7 +1,7 @@
 # Moving from dartx
 
 [dartx](https://pub.dev/packages/dartx) also brings Kotlin's collection
-functions to Dart, and many names are the same. This guide compares KTX 2.1 with
+functions to Dart, and many names are the same. This guide compares KTX 2.2 with
 dartx 1.2. Each row of the tables was run with both packages.
 
 ```diff
@@ -29,7 +29,8 @@ where a name is in both.
 
 The compiler finds most of these. Check four things yourself:
 
-- `maxBy`, `minBy`, `maxWith` and `minWith` on a collection that can be empty.
+- `maxBy`, `minBy`, `maxWith` and `minWith` on a collection or a map that can be
+  empty.
 - `onEach` that relied on running later.
 - The two arguments of an indexed callback on a collection of ints.
 - A result of `binarySearch` that is compared with `-1`. When the element is
@@ -41,13 +42,16 @@ The compiler finds most of these. Check four things yourself:
 `dropLast`, `dropLastWhile`, `filterKeys`, `filterNot`, `filterValues`,
 `flatten`, `groupBy`, `lastIndex`, `mapIndexed`, `mapIndexedNotNull`,
 `mapNotNull`, `none`, `onEach`, `orEmpty`, `shuffled`, `sorted`, `sortedBy`,
-`sortedByDescending`, `sortedDescending`, `sortedWith`, `takeLast`, `windowed`
-and `toList` on a map. In KTX `takeLast` and `takeLastWhile` need a `List`.
+`sortedByDescending`, `sortedDescending`, `sortedWith`, `takeLast` and
+`windowed`. In KTX `takeLast` and `takeLastWhile` need a `List`.
+
+On a map also `any`, `all`, `none` and `toList`; on a string `removePrefix`,
+`removeSuffix` and `orEmpty`; and `buildString`.
 
 ## A different name or call
 
-Here `numbers` is a `List<int>`, `words` a `List<String>` and `prices` a
-`Map<String, int>`.
+Here `numbers` is a `List<int>`, `words` a `List<String>`, `prices` a
+`Map<String, int>` and `text` a `String`.
 
 | dartx | KTX |
 |---|---|
@@ -75,12 +79,22 @@ Here `numbers` is a `List<int>`, `words` a `List<String>` and `prices` a
 | `prices.mapValues((e) => e.value * 2)` | `prices.mapValues((name, price) => price * 2)` |
 | `prices.mapEntries((e) => '${e.key}: ${e.value}')` | `prices.mapToList((name, price) => '$name: $price')` |
 | `prices.getOrElse('milk', () => 0)` | `prices.getOrElseIfMissing('milk', () => 0)` |
-| `prices.maxBy((e) => e.value)` | `prices.entries.maxByOrNull((e) => e.value)` |
-| `prices.count((e) => e.value > 2)` | `prices.entries.count((e) => e.value > 2)` |
+| `prices.maxBy((e) => e.value)` | `prices.maxByOrNull((name, price) => price)` |
+| `prices.minBy((e) => e.value)` | `prices.minByOrNull((name, price) => price)` |
+| `prices.count((e) => e.value > 2)` | `prices.count((name, price) => price > 2)` |
+| `text.capitalize()` | `text.replaceFirstChar((c) => c.toUpperCase())` |
+| `text.decapitalize()` | `text.replaceFirstChar((c) => c.toLowerCase())` |
+| `text.isBlank`, `text.isNotBlank` | `text.isBlank()`, `text.isNotBlank()` |
+| `text.isNullOrEmpty`, `text.isNotNullOrEmpty` | `text.isNullOrEmpty()`, `!text.isNullOrEmpty()` |
+| `text.isNullOrBlank`, `text.isNotNullOrBlank` | `text.isNullOrBlank()`, `!text.isNullOrBlank()` |
+| `text.reversed` | `text.reversed()` |
+| `'[a]'.removeSurrounding(prefix: '[', suffix: ']')` | `'[a]'.removeSurrounding('[', ']')` |
 | `Pair('a', 1).first` | `('a', 1).first` |
 
 A `Comparator` has `thenComparator` and `reversed()` in KTX for `compose` and
 `reverse()`. `average` of an empty collection is `NaN` instead of an error.
+`reversed()` on a string reverses code points, as Kotlin does. A character made
+of several code points, such as a flag, stays whole only in dartx.
 
 ## Already in Dart
 
@@ -103,8 +117,13 @@ KTX leaves out what Dart itself can do.
 | `numbers.intersect([1, 2])` | `numbers.toSet().intersection({1, 2})` |
 | `numbers.union([1, 7])` | `{...numbers, 1, 7}` |
 | `numbers.containsAny([1, 7])` | `numbers.any([1, 7].contains)` |
-| `prices.all((name, price) => price > 2)` | `prices.entries.every((e) => e.value > 2)` |
 | `numbers.indices` | `Iterable.generate(numbers.length)` |
+| `text.slice(1, 3)` | `text.substring(1, 4)` |
+| `text.matches(RegExp('l+'))` | `RegExp('l+').hasMatch(text)` |
+| `'42'.toInt()`, `'x'.toIntOrNull()`, `'42'.isInt` | `int.parse('42')`, `int.tryParse('x')`, `int.tryParse('42') != null` |
+| `'1.5'.toDouble()`, `'x'.toDoubleOrNull()` | `double.parse('1.5')`, `double.tryParse('x')` |
+| `text.toUtf8()`, `text.toUtf16()` | `utf8.encode(text)`, `text.codeUnits` |
+| `'a b'.urlEncode`, `'a%20b'.urlDecode` | `Uri.encodeFull('a b')`, `Uri.decodeFull('a%20b')` |
 
 `numbers.except([1])` and `numbers - [1]` become
 `numbers.filterNot([1].contains)`. To swap two elements, write
@@ -112,9 +131,9 @@ KTX leaves out what Dart itself can do.
 
 ## Not in KTX
 
-KTX has only collections, comparators, scope functions and pairs. It has no
-counterpart for the dartx helpers for strings, numbers, ranges, functions and
-files, or for `median` and `cycle`.
+KTX has no counterpart for the dartx helpers for numbers, ranges, functions and
+files, for `median` and `cycle`, or for the string helpers `md5`, `isAscii`,
+`isLatin1`, `isUpperCase`, `isLowerCase` and `isCapitalized`.
 
 `package:collection` has `splitBetween` for `chunkWhile` and `splitWhen`,
 `lowerBound`, and `IterableEquality` for `contentEquals`.

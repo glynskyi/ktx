@@ -2,7 +2,7 @@
 
 # Operators
 
-Everything in KTX on one page: 151 functions, each with an example that a test
+Everything in KTX on one page: 209 functions, each with an example that a test
 runs. A comment in an example is what `print` shows. The link below an example
 leads to the signature.
 
@@ -13,14 +13,19 @@ leads to the signature.
 - **[Count, sum and check](#count-sum-and-check):** [count](#count), [none](#none), [sumOf](#sumof), [sum](#sum), [average](#average), [containsAll](#containsall), [allDistinct](#alldistinct), [allDistinctBy](#alldistinctby), [allEqual](#allequal), [allEqualBy](#allequalby)
 - **[Largest and smallest](#largest-and-smallest):** [max](#max), [maxOrNull](#maxornull), [maxBy](#maxby), [maxByOrNull](#maxbyornull), [maxOf](#maxof), [maxOfOrNull](#maxofornull), [maxWith](#maxwith), [maxWithOrNull](#maxwithornull), [maxOfWith](#maxofwith), [maxOfWithOrNull](#maxofwithornull), [min](#min), [minOrNull](#minornull), [minBy](#minby), [minByOrNull](#minbyornull), [minOf](#minof), [minOfOrNull](#minofornull), [minWith](#minwith), [minWithOrNull](#minwithornull), [minOfWith](#minofwith), [minOfWithOrNull](#minofwithornull)
 - **[Search](#search):** [find](#find), [findLast](#findlast), [firstNotNullOf](#firstnotnullof), [firstNotNullOfOrNull](#firstnotnullofornull), [indexOfFirst](#indexoffirst), [indexOfLast](#indexoflast), [binarySearch](#binarysearch), [binarySearchBy](#binarysearchby)
-- **[Sort](#sort):** [sorted](#sorted), [sortedDescending](#sorteddescending), [sortedBy](#sortedby), [sortedByDescending](#sortedbydescending), [sortedWith](#sortedwith), [sortBy](#sortby), [sortByDescending](#sortbydescending), [sortDescending](#sortdescending), [isSorted](#issorted), [isSortedDescending](#issorteddescending), [isSortedBy](#issortedby), [isSortedByDescending](#issortedbydescending), [isSortedWith](#issortedwith)
+- **[Sort](#sort):** [sorted](#sorted), [sortedDescending](#sorteddescending), [sortedBy](#sortedby), [sortedByDescending](#sortedbydescending), [sortedWith](#sortedwith), [sortBy](#sortby), [sortByDescending](#sortbydescending), [sortWith](#sortwith), [sortDescending](#sortdescending), [isSorted](#issorted), [isSortedDescending](#issorteddescending), [isSortedBy](#issortedby), [isSortedByDescending](#issortedbydescending), [isSortedWith](#issortedwith)
 - **[Comparators](#comparators):** [compareBy](#compareby), [compareByDescending](#comparebydescending), [compareByWith](#comparebywith), [thenBy](#thenby), [thenByDescending](#thenbydescending), [thenComparator](#thencomparator), [thenDescending](#thendescending), [reversed](#reversed), [naturalOrder](#naturalorder), [reverseOrder](#reverseorder), [nullsFirst](#nullsfirst), [nullsLast](#nullslast), [compareValues](#comparevalues), [compareValuesBy](#comparevaluesby)
 - **[Group and build maps](#group-and-build-maps):** [associate](#associate), [associateBy](#associateby), [associateByTo](#associatebyto), [associateWith](#associatewith), [toMap](#tomap), [groupBy](#groupby), [groupByTo](#groupbyto), [groupingBy](#groupingby), [eachCount](#eachcount-grouping), [fold](#fold-grouping), [reduce](#reduce-grouping), [aggregate](#aggregate-grouping)
-- **[Maps](#maps):** [mapKeys](#mapkeys), [mapValues](#mapvalues), [mapToList](#maptolist), [mapToListTo](#maptolistto), [mapNotNull](#mapnotnull-map), [flatMap](#flatmap-map), [filter](#filter-map), [filterNot](#filternot-map), [filterKeys](#filterkeys), [filterValues](#filtervalues), [getValue](#getvalue), [getOrElseIfMissing](#getorelseifmissing), [toList](#tolist-map)
+- **[Maps](#maps):** [mapKeys](#mapkeys), [mapValues](#mapvalues), [mapToList](#maptolist), [mapToListTo](#maptolistto), [mapNotNull](#mapnotnull-map), [flatMap](#flatmap-map), [filter](#filter-map), [filterNot](#filternot-map), [filterKeys](#filterkeys), [filterValues](#filtervalues), [getValue](#getvalue), [getOrElseIfMissing](#getorelseifmissing), [onEach](#oneach-map), [onEachIndexed](#oneachindexed-map), [toList](#tolist-map)
+- **[Search and check maps](#search-and-check-maps):** [any](#any-map), [all](#all-map), [none](#none-map), [count](#count-map), [firstNotNullOf](#firstnotnullof-map), [firstNotNullOfOrNull](#firstnotnullofornull-map), [maxBy](#maxby-map), [maxByOrNull](#maxbyornull-map), [maxOf](#maxof-map), [maxOfOrNull](#maxofornull-map), [maxWith](#maxwith-map), [maxWithOrNull](#maxwithornull-map), [maxOfWith](#maxofwith-map), [maxOfWithOrNull](#maxofwithornull-map), [minBy](#minby-map), [minByOrNull](#minbyornull-map), [minOf](#minof-map), [minOfOrNull](#minofornull-map), [minWith](#minwith-map), [minWithOrNull](#minwithornull-map), [minOfWith](#minofwith-map), [minOfWithOrNull](#minofwithornull-map)
 - **[Lists](#lists):** [lastIndex](#lastindex), [takeLast](#takelast), [dropLast](#droplast), [takeLastWhile](#takelastwhile), [dropLastWhile](#droplastwhile), [slice](#slice), [removeAll](#removeall), [retainAll](#retainall), [removeFirstOrNull](#removefirstornull), [removeLastOrNull](#removelastornull)
 - **[Random elements](#random-elements):** [shuffled](#shuffled), [random](#random), [randomOrNull](#randomornull)
 - **[Empty and null](#empty-and-null):** [ifEmpty](#ifempty), [orEmpty](#orempty), [isNullOrEmpty](#isnullorempty)
-- **[Builders](#builders):** [buildList](#buildlist), [buildSet](#buildset), [buildMap](#buildmap)
+- **[Cut strings](#cut-strings):** [substringBefore](#substringbefore), [substringAfter](#substringafter), [substringBeforeLast](#substringbeforelast), [substringAfterLast](#substringafterlast), [removePrefix](#removeprefix), [removeSuffix](#removesuffix), [removeSurrounding](#removesurrounding), [take](#take-string), [drop](#drop-string), [takeLast](#takelast-string), [dropLast](#droplast-string)
+- **[Split and compare strings](#split-and-compare-strings):** [chunked](#chunked-string), [windowed](#windowed-string), [lines](#lines), [commonPrefixWith](#commonprefixwith), [commonSuffixWith](#commonsuffixwith)
+- **[Change strings](#change-strings):** [replaceBefore](#replacebefore), [replaceAfter](#replaceafter), [replaceBeforeLast](#replacebeforelast), [replaceAfterLast](#replaceafterlast), [replaceFirstChar](#replacefirstchar), [reversed](#reversed-string), [trimIndent](#trimindent), [trimMargin](#trimmargin), [prependIndent](#prependindent)
+- **[Blank and empty strings](#blank-and-empty-strings):** [isBlank](#isblank), [isNotBlank](#isnotblank), [ifBlank](#ifblank), [isNullOrBlank](#isnullorblank), [ifEmpty](#ifempty-string), [isNullOrEmpty](#isnullorempty-string), [orEmpty](#orempty-string)
+- **[Builders](#builders):** [buildList](#buildlist), [buildSet](#buildset), [buildMap](#buildmap), [buildString](#buildstring)
 - **[Scope functions](#scope-functions):** [let](#let), [also](#also), [takeIf](#takeif), [takeUnless](#takeunless), [repeat](#repeat)
 - **[Pairs and triples](#pairs-and-triples):** [Pair](#pair), [Triple](#triple), [first](#first), [second](#second), [third](#third), [to](#to), [toList](#tolist-pair)
 
@@ -112,7 +117,8 @@ Returns a single list with all elements of all nested collections.
 
 Calls `action` on each element and returns this collection.
 
-A list or a set returns itself with its own type.
+A list or a set returns itself with its own type. A lazy iterable, such as
+the result of `Iterable.map`, is computed once and returned as a list.
 
 ```dart
 [1, 2].map((e) => e * 2).onEach(print).toList(); // 2, 4
@@ -125,7 +131,8 @@ A list or a set returns itself with its own type.
 Calls `action` on each element together with its index and returns this
 collection.
 
-A list or a set returns itself with its own type.
+A list or a set returns itself with its own type. A lazy iterable, such as
+the result of `Iterable.map`, is computed once and returned as a list.
 
 ```dart
 ['a', 'b'].onEachIndexed((index, e) => print('$index: $e')); // 0: a, 1: b
@@ -975,6 +982,22 @@ words.sortByDescending((e) => e.length); // words is now [pear, fig]
 
 [`sortByDescending` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxListSort/sortByDescending.html)
 
+### sortWith
+
+Sorts this list in place in the order of `comparator`.
+
+The sort is stable: elements that compare as equal keep their order, which
+Dart's own `List.sort` does not promise. Use `sortedWith` to get a sorted
+copy instead.
+
+```dart
+final words = ['pear', 'fig', 'kiwi'];
+words.sortWith(compareBy((e) => e.length));
+// words is now [fig, pear, kiwi]
+```
+
+[`sortWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/sortWith.html)
+
 ### sortDescending
 
 Sorts this list in place in descending natural order.
@@ -1552,6 +1575,29 @@ upstream.
 
 [`getOrElseIfMissing` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/getOrElseIfMissing.html)
 
+### onEach (Map)
+
+Calls `action` on each entry and returns this map.
+
+```dart
+const prices = {'tea': 3, 'cake': 4};
+prices.onEach((name, price) => print('$name: $price')); // tea: 3, cake: 4
+```
+
+[`onEach` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/onEach.html)
+
+### onEachIndexed (Map)
+
+Calls `action` on each entry together with its index and returns this map.
+
+```dart
+const prices = {'tea': 3, 'cake': 4};
+prices.onEachIndexed((index, name, _) => print('$index: $name'));
+// 0: tea, 1: cake
+```
+
+[`onEachIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/onEachIndexed.html)
+
 ### toList (Map)
 
 Returns a list with one key-value pair for each entry.
@@ -1561,6 +1607,265 @@ Returns a list with one key-value pair for each entry.
 ```
 
 [`toList` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/toList.html)
+
+## Search and check maps
+
+### any (Map)
+
+Whether at least one entry satisfies `predicate`.
+
+```dart
+{'ann': 3, 'bob': 8}.any((_, score) => score > 5); // true
+```
+
+[`any` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/any.html)
+
+### all (Map)
+
+Whether every entry satisfies `predicate`.
+
+An empty map gives `true`.
+
+```dart
+{'ann': 3, 'bob': 8}.all((_, score) => score > 5); // false
+```
+
+[`all` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/all.html)
+
+### none (Map)
+
+Whether no entry satisfies `predicate`, or whether this map is empty when
+no predicate is given.
+
+```dart
+{'ann': 3, 'bob': 8}.none((_, score) => score > 9); // true
+```
+
+[`none` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/none.html)
+
+### count (Map)
+
+Returns the number of entries that satisfy `predicate`, or the number of
+all entries when no predicate is given.
+
+```dart
+{'ann': 3, 'bob': 8, 'cid': 9}.count((_, score) => score > 5); // 2
+```
+
+[`count` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/count.html)
+
+### firstNotNullOf (Map)
+
+Returns the first non-null value produced by `transform`.
+
+Throws a `StateError` when `transform` returns `null` for every entry.
+
+```dart
+const settings = {'theme': 'dark', 'size': '12'};
+settings.firstNotNullOf((_, value) => int.tryParse(value)); // 12
+```
+
+[`firstNotNullOf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/firstNotNullOf.html)
+
+### firstNotNullOfOrNull (Map)
+
+Returns the first non-null value produced by `transform`, or `null` when
+it returns `null` for every entry.
+
+```dart
+{'theme': 'dark'}.firstNotNullOfOrNull((_, value) => int.tryParse(value));
+// null
+```
+
+[`firstNotNullOfOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/firstNotNullOfOrNull.html)
+
+### maxBy (Map)
+
+Returns the first entry with the largest value of `selector`.
+
+Throws a `StateError` when this map is empty.
+
+```dart
+{'ann': 3, 'bob': 8}.maxBy((_, score) => score).key; // bob
+```
+
+[`maxBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxBy.html)
+
+### maxByOrNull (Map)
+
+Returns the first entry with the largest value of `selector`, or `null`
+when this map is empty.
+
+```dart
+<String, int>{}.maxByOrNull((_, score) => score)?.key; // null
+```
+
+[`maxByOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxByOrNull.html)
+
+### maxOf (Map)
+
+Returns the largest value produced by `selector`.
+
+Throws a `StateError` when this map is empty.
+
+```dart
+{'ann': 3, 'bob': 8}.maxOf((_, score) => score); // 8
+```
+
+[`maxOf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxOf.html)
+
+### maxOfOrNull (Map)
+
+Returns the largest value produced by `selector`, or `null` when this map
+is empty.
+
+```dart
+<String, int>{}.maxOfOrNull((_, score) => score); // null
+```
+
+[`maxOfOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxOfOrNull.html)
+
+### maxWith (Map)
+
+Returns the first entry that `comparator` orders last.
+
+`comparator` compares two entries. Throws a `StateError` when this map is
+empty.
+
+```dart
+{'ann': 3, 'bob': 8}.maxWith(compareBy((e) => e.value)).key; // bob
+```
+
+[`maxWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxWith.html)
+
+### maxWithOrNull (Map)
+
+Returns the first entry that `comparator` orders last, or `null` when this
+map is empty.
+
+```dart
+<String, int>{}.maxWithOrNull(compareBy((e) => e.value))?.key; // null
+```
+
+[`maxWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxWithOrNull.html)
+
+### maxOfWith (Map)
+
+Returns the value of `selector` that `comparator` orders last.
+
+Throws a `StateError` when this map is empty.
+
+```dart
+{'ann': 3, 'bob': 8}.maxOfWith(reverseOrder(), (_, score) => score); // 3
+```
+
+[`maxOfWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxOfWith.html)
+
+### maxOfWithOrNull (Map)
+
+Returns the value of `selector` that `comparator` orders last, or `null`
+when this map is empty.
+
+```dart
+<String, int>{}.maxOfWithOrNull(reverseOrder(), (_, score) => score);
+// null
+```
+
+[`maxOfWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxOfWithOrNull.html)
+
+### minBy (Map)
+
+Returns the first entry with the smallest value of `selector`.
+
+Throws a `StateError` when this map is empty.
+
+```dart
+{'ann': 3, 'bob': 8}.minBy((_, score) => score).key; // ann
+```
+
+[`minBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minBy.html)
+
+### minByOrNull (Map)
+
+Returns the first entry with the smallest value of `selector`, or `null`
+when this map is empty.
+
+```dart
+<String, int>{}.minByOrNull((_, score) => score)?.key; // null
+```
+
+[`minByOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minByOrNull.html)
+
+### minOf (Map)
+
+Returns the smallest value produced by `selector`.
+
+Throws a `StateError` when this map is empty.
+
+```dart
+{'ann': 3, 'bob': 8}.minOf((_, score) => score); // 3
+```
+
+[`minOf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minOf.html)
+
+### minOfOrNull (Map)
+
+Returns the smallest value produced by `selector`, or `null` when this map
+is empty.
+
+```dart
+<String, int>{}.minOfOrNull((_, score) => score); // null
+```
+
+[`minOfOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minOfOrNull.html)
+
+### minWith (Map)
+
+Returns the first entry that `comparator` orders first.
+
+`comparator` compares two entries. Throws a `StateError` when this map is
+empty.
+
+```dart
+{'ann': 3, 'bob': 8}.minWith(compareBy((e) => e.value)).key; // ann
+```
+
+[`minWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minWith.html)
+
+### minWithOrNull (Map)
+
+Returns the first entry that `comparator` orders first, or `null` when
+this map is empty.
+
+```dart
+<String, int>{}.minWithOrNull(compareBy((e) => e.value))?.key; // null
+```
+
+[`minWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minWithOrNull.html)
+
+### minOfWith (Map)
+
+Returns the value of `selector` that `comparator` orders first.
+
+Throws a `StateError` when this map is empty.
+
+```dart
+{'ann': 3, 'bob': 8}.minOfWith(reverseOrder(), (_, score) => score); // 8
+```
+
+[`minOfWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minOfWith.html)
+
+### minOfWithOrNull (Map)
+
+Returns the value of `selector` that `comparator` orders first, or `null`
+when this map is empty.
+
+```dart
+<String, int>{}.minOfWithOrNull(reverseOrder(), (_, score) => score);
+// null
+```
+
+[`minOfWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minOfWithOrNull.html)
 
 ## Lists
 
@@ -1760,6 +2065,436 @@ ids.isNullOrEmpty(); // true
 
 [`isNullOrEmpty` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNullableIterable/isNullOrEmpty.html)
 
+## Cut strings
+
+### substringBefore
+
+Returns the part before the first `delimiter`.
+
+Without a `delimiter` in this string the result is
+`missingDelimiterValue`, which defaults to the string itself.
+
+```dart
+'ann@example.com'.substringBefore('@'); // ann
+'ann'.substringBefore('@'); // ann
+'ann'.substringBefore('@', 'nobody'); // nobody
+```
+
+[`substringBefore` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/substringBefore.html)
+
+### substringAfter
+
+Returns the part after the first `delimiter`.
+
+Without a `delimiter` in this string the result is
+`missingDelimiterValue`, which defaults to the string itself.
+
+```dart
+'ann@example.com'.substringAfter('@'); // example.com
+'ann'.substringAfter('@', 'no domain'); // no domain
+```
+
+[`substringAfter` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/substringAfter.html)
+
+### substringBeforeLast
+
+Returns the part before the last `delimiter`.
+
+Without a `delimiter` in this string the result is
+`missingDelimiterValue`, which defaults to the string itself.
+
+```dart
+'photos/2026/cat.png'.substringBeforeLast('/'); // photos/2026
+```
+
+[`substringBeforeLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/substringBeforeLast.html)
+
+### substringAfterLast
+
+Returns the part after the last `delimiter`.
+
+Without a `delimiter` in this string the result is
+`missingDelimiterValue`, which defaults to the string itself.
+
+```dart
+'photos/2026/cat.png'.substringAfterLast('/'); // cat.png
+'README'.substringAfterLast('.', 'no extension'); // no extension
+```
+
+[`substringAfterLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/substringAfterLast.html)
+
+### removePrefix
+
+Returns a copy without `prefix`, or this string when it does not start
+with `prefix`.
+
+```dart
+'www.dart.dev'.removePrefix('www.'); // dart.dev
+```
+
+[`removePrefix` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/removePrefix.html)
+
+### removeSuffix
+
+Returns a copy without `suffix`, or this string when it does not end with
+`suffix`.
+
+```dart
+'cat.png'.removeSuffix('.png'); // cat
+```
+
+[`removeSuffix` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/removeSuffix.html)
+
+### removeSurrounding
+
+Returns a copy without `prefix` and `suffix`, or this string when it does
+not have both.
+
+`suffix` defaults to `prefix`.
+
+```dart
+'"quoted"'.removeSurrounding('"'); // quoted
+'[1, 2]'.removeSurrounding('[', ']'); // 1, 2
+'[1, 2'.removeSurrounding('[', ']'); // [1, 2
+```
+
+[`removeSurrounding` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/removeSurrounding.html)
+
+### take (String)
+
+Returns the first `n` characters, or this string when it is shorter.
+
+They are counted as `String.length` counts them, so an emoji can be cut in
+two. `text.characters.take(n)` of `package:characters` keeps it whole.
+Throws an `ArgumentError` when `n` is negative.
+
+```dart
+'2026-12-24'.take(4); // 2026
+'fig'.take(9); // fig
+```
+
+[`take` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/take.html)
+
+### drop (String)
+
+Returns a copy without the first `n` characters.
+
+They are counted as `String.length` counts them. Throws an
+`ArgumentError` when `n` is negative.
+
+```dart
+'2026-12-24'.drop(5); // 12-24
+```
+
+[`drop` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/drop.html)
+
+### takeLast (String)
+
+Returns the last `n` characters, or this string when it is shorter.
+
+They are counted as `String.length` counts them. Throws an
+`ArgumentError` when `n` is negative.
+
+```dart
+'4000 1234 5678 9010'.takeLast(4); // 9010
+```
+
+[`takeLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/takeLast.html)
+
+### dropLast (String)
+
+Returns a copy without the last `n` characters.
+
+They are counted as `String.length` counts them. Throws an
+`ArgumentError` when `n` is negative.
+
+```dart
+'2026-12-24'.dropLast(3); // 2026-12
+```
+
+[`dropLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/dropLast.html)
+
+## Split and compare strings
+
+### chunked (String)
+
+Splits this string into pieces of the given `size`; the last one can be
+shorter.
+
+Characters are counted as `String.length` counts them. Throws an
+`ArgumentError` when `size` is not positive.
+
+```dart
+'4000123456789010'.chunked(4).join(' '); // 4000 1234 5678 9010
+```
+
+[`chunked` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/chunked.html)
+
+### windowed (String)
+
+Returns a list of the pieces of the given `size` that start at every
+`step`th character.
+
+Pieces at the end with fewer than `size` characters are dropped unless
+`partialWindows` is `true`. Characters are counted as `String.length`
+counts them. Throws an `ArgumentError` when `size` or `step` is not
+positive.
+
+```dart
+'abcd'.windowed(2); // [ab, bc, cd]
+'abcd'.windowed(3, step: 2, partialWindows: true); // [abc, cd]
+```
+
+[`windowed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/windowed.html)
+
+### lines
+
+Splits this string into its lines.
+
+A line ends with `\n`, `\r\n` or `\r`. Text that ends with one of these
+has an empty last line, unlike with the `LineSplitter` of `dart:convert`.
+
+```dart
+'one\ntwo\r\nthree'.lines(); // [one, two, three]
+'one\n'.lines().length; // 2
+```
+
+[`lines` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/lines.html)
+
+### commonPrefixWith
+
+Returns the longest text that both this string and `other` start with.
+
+```dart
+'photos/cat.png'.commonPrefixWith('photos/dog.png'); // photos/
+```
+
+[`commonPrefixWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/commonPrefixWith.html)
+
+### commonSuffixWith
+
+Returns the longest text that both this string and `other` end with.
+
+```dart
+'photos/cat.png'.commonSuffixWith('icons/dog.png'); // .png
+```
+
+[`commonSuffixWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/commonSuffixWith.html)
+
+## Change strings
+
+### replaceBefore
+
+Returns a copy with the part before the first `delimiter` replaced by
+`replacement`.
+
+Without a `delimiter` in this string the result is
+`missingDelimiterValue`, which defaults to the string itself.
+
+```dart
+'http://dart.dev'.replaceBefore(':', 'https'); // https://dart.dev
+```
+
+[`replaceBefore` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/replaceBefore.html)
+
+### replaceAfter
+
+Returns a copy with the part after the first `delimiter` replaced by
+`replacement`.
+
+Without a `delimiter` in this string the result is
+`missingDelimiterValue`, which defaults to the string itself.
+
+```dart
+'token=a1b2'.replaceAfter('=', '***'); // token=***
+```
+
+[`replaceAfter` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/replaceAfter.html)
+
+### replaceBeforeLast
+
+Returns a copy with the part before the last `delimiter` replaced by
+`replacement`.
+
+Without a `delimiter` in this string the result is
+`missingDelimiterValue`, which defaults to the string itself.
+
+```dart
+'photos/2026/cat.png'.replaceBeforeLast('/', 'pets'); // pets/cat.png
+```
+
+[`replaceBeforeLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/replaceBeforeLast.html)
+
+### replaceAfterLast
+
+Returns a copy with the part after the last `delimiter` replaced by
+`replacement`.
+
+Without a `delimiter` in this string the result is
+`missingDelimiterValue`, which defaults to the string itself.
+
+```dart
+'cat.small.png'.replaceAfterLast('.', 'webp'); // cat.small.webp
+```
+
+[`replaceAfterLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/replaceAfterLast.html)
+
+### replaceFirstChar
+
+Returns a copy with the first character replaced by the result of
+`transform`.
+
+An empty string stays empty. This is how Kotlin capitalizes a word.
+
+```dart
+'kotlin'.replaceFirstChar((c) => c.toUpperCase()); // Kotlin
+```
+
+[`replaceFirstChar` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/replaceFirstChar.html)
+
+### reversed (String)
+
+Returns a copy with the characters in reverse order.
+
+It reverses code points, so most emoji stay whole. One that is made of
+several code points, such as a flag, does not.
+
+```dart
+'stressed'.reversed(); // desserts
+```
+
+[`reversed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/reversed.html)
+
+### trimIndent
+
+Returns a copy without the indent that all its lines share.
+
+Blank lines do not count for the indent. The first and the last line are
+removed when they are blank, so the text of a `'''` string can be indented
+like the code around it. The result joins the lines with `\n`.
+
+```dart
+const query = '''
+    select name
+      from fruits
+    ''';
+query.trimIndent().lines(); // [select name,   from fruits]
+```
+
+[`trimIndent` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/trimIndent.html)
+
+### trimMargin
+
+Returns a copy in which each line starts after its `marginPrefix`.
+
+Only whitespace can come before `marginPrefix`; a line without it stays as
+it is. The first and the last line are removed when they are blank. The
+result joins the lines with `\n`. Throws an `ArgumentError` when
+`marginPrefix` is blank.
+
+```dart
+const list = '''
+    |fruits
+    |  fig
+    ''';
+list.trimMargin().lines(); // [fruits,   fig]
+```
+
+[`trimMargin` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/trimMargin.html)
+
+### prependIndent
+
+Returns a copy with `indent` added in front of each line.
+
+A blank line that is shorter than `indent` becomes `indent`, and a longer
+one stays as it is. The result joins the lines with `\n`.
+
+```dart
+'one\ntwo'.prependIndent('- ').lines(); // [- one, - two]
+```
+
+[`prependIndent` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/prependIndent.html)
+
+## Blank and empty strings
+
+### isBlank
+
+Whether this string is empty or has only whitespace, which is what
+`String.trim` removes.
+
+```dart
+'  \n'.isBlank(); // true
+' a '.isBlank(); // false
+```
+
+[`isBlank` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/isBlank.html)
+
+### isNotBlank
+
+Whether this string has something other than whitespace.
+
+```dart
+' a '.isNotBlank(); // true
+```
+
+[`isNotBlank` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/isNotBlank.html)
+
+### ifBlank
+
+Returns this string, or the result of `defaultValue` when it is empty or
+has only whitespace.
+
+```dart
+'  '.ifBlank(() => 'untitled'); // untitled
+```
+
+[`ifBlank` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/ifBlank.html)
+
+### isNullOrBlank
+
+Whether this string is `null`, empty or has only whitespace.
+
+```dart
+String? name;
+name.isNullOrBlank(); // true
+' '.isNullOrBlank(); // true
+```
+
+[`isNullOrBlank` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNullableString/isNullOrBlank.html)
+
+### ifEmpty (String)
+
+Returns this string, or the result of `defaultValue` when it is empty.
+
+```dart
+''.ifEmpty(() => 'untitled'); // untitled
+```
+
+[`ifEmpty` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/ifEmpty.html)
+
+### isNullOrEmpty (String)
+
+Whether this string is `null` or empty.
+
+```dart
+String? name;
+name.isNullOrEmpty(); // true
+' '.isNullOrEmpty(); // false
+```
+
+[`isNullOrEmpty` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNullableString/isNullOrEmpty.html)
+
+### orEmpty (String)
+
+Returns this string, or an empty one when it is `null`.
+
+```dart
+String? name;
+name.orEmpty().length; // 0
+```
+
+[`orEmpty` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNullableString/orEmpty.html)
+
 ## Builders
 
 ### buildList
@@ -1813,6 +2548,21 @@ final Map<String, int> lengths = buildMap((map) {
 ```
 
 [`buildMap` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/buildMap.html)
+
+### buildString
+
+Builds a string by writing to a `StringBuffer` inside `builderAction`.
+
+```dart
+final countdown = buildString((buffer) {
+  for (var second = 3; second > 0; second--) {
+    buffer.write('$second, ');
+  }
+  buffer.write('go');
+}); // 3, 2, 1, go
+```
+
+[`buildString` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/buildString.html)
 
 ## Scope functions
 

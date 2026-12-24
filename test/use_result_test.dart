@@ -25,4 +25,13 @@ void main() {
     map.mapValues((_, value) => value * 10);
     expect(map, {'a': 1, 'b': 2});
   });
+
+  test('a function that returns a changed copy leaves a string as it was', () {
+    const text = 'a-b';
+    // ignore: unused_result
+    text.substringBefore('-');
+    // ignore: unused_result
+    text.drop(1);
+    expect(text, 'a-b');
+  });
 }

@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math';
 
 import 'package:ktx/ktx.dart';
@@ -208,6 +209,20 @@ void main() {
       ]);
     });
 
+    test('accepts the largest size', () {
+      // The largest int, which must not overflow when an index is added to it.
+      const largest = -1 >>> 1;
+      expect([1, 2, 3].windowed(largest, partialWindows: true), [
+        [1, 2, 3],
+        [2, 3],
+        [3],
+      ]);
+      expect([1, 2, 3].windowed(largest), isEmpty);
+      expect([1, 2, 3].chunked(largest), [
+        [1, 2, 3],
+      ]);
+    });
+
     test('supports a step larger than the size', () {
       expect([1, 2, 3, 4, 5, 6, 7].windowed(2, step: 3), [
         [1, 2],
@@ -263,14 +278,30 @@ void main() {
       expect(seen, ['a', 'b', '0a', '1b']);
     });
 
-    test('returns a lazy iterable as an iterable', () {
-      final seen = <int>[];
-      final iterable = [1, 2].map((e) => e * 2);
-      final Iterable<int> result = iterable.onEach(seen.add);
-      expect(result, same(iterable));
-      expect(seen, [2, 4]);
-      iterable.onEachIndexed((index, e) => seen.add(index));
-      expect(seen, [2, 4, 0, 1]);
+    test('computes a lazy iterable once', () {
+      var next = 0;
+      final lazy = ['a', 'b'].map((e) => '$e${next++}');
+      final seen = <String>[];
+      final Iterable<String> result = lazy.onEach(seen.add);
+      expect(seen, ['a0', 'b1']);
+      expect(result.toList(), ['a0', 'b1']);
+      expect(result.toList(), ['a0', 'b1']);
+      expect(next, 2);
+
+      final indexed = lazy.onEachIndexed((index, e) => seen.add('$index$e'));
+      expect(seen, ['a0', 'b1', '0a2', '1b3']);
+      expect(indexed.toList(), ['a2', 'b3']);
+      expect(next, 4);
+    });
+
+    test('returns a collection that holds its elements itself', () {
+      final Iterable<int> list = [1];
+      final Iterable<int> set = {1};
+      final Iterable<int> queue = Queue.of([1]);
+      for (final collection in [list, set, queue]) {
+        expect(collection.onEach((_) {}), same(collection));
+        expect(collection.onEachIndexed((_, _) {}), same(collection));
+      }
     });
 
     test('onEachIndexed passes the index', () {
@@ -336,6 +367,11 @@ void main() {
   });
 
   group('indexed fold and reduce variants', () {
+    test('reduceIndexedOrNull reads the collection once', () {
+      final numbers = _ReadOnce([1, 2, 3]);
+      expect(numbers.reduceIndexedOrNull((i, acc, e) => acc + e), 6);
+    });
+
     test('reduceIndexedOrNull returns null on an empty collection', () {
       expect(<int>[].reduceIndexedOrNull((i, acc, e) => acc + e), isNull);
       expect([1, 2, 3].reduceIndexedOrNull((i, acc, e) => acc + i * e), 9);
@@ -462,3 +498,11 @@ void main() {
 
 /// Hides from flow analysis that [value] is not null.
 T? _nullable<T>(T value) => value;
+
+/// A collection whose elements can be read only once.
+class _ReadOnce<T> extends Iterable<T> {
+  _ReadOnce(Iterable<T> elements) : iterator = elements.iterator;
+
+  @override
+  final Iterator<T> iterator;
+}

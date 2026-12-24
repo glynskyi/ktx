@@ -12,3 +12,4 @@ export 'src/collections/iterable_sort.dart';
 export 'src/collections/iterable_transform.dart';
 export 'src/collections/list.dart';
 export 'src/collections/map.dart';
+export 'src/collections/map_aggregate.dart';
