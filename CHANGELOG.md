@@ -1,3 +1,10 @@
+## 2.2.1
+
+* Fixed `sortedBy`, `sortedByDescending`, `sortBy` and `sortByDescending` for a
+  collection with a single element. They did not call the selector, although the
+  documentation promises one call for each element. A selector that throws for
+  that element now throws there too, as it does in a longer collection.
+
 ## 2.2.0
 
 ### Added
