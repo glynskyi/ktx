@@ -14,7 +14,7 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ```
   @useResult
   List<T> sortedWith(Comparator<T> comparator) {
-    final result = toList();
+    final result = copyOf(this);
     stableSort(result, comparator);
     return result;
   }
@@ -37,7 +37,7 @@ extension KtxIterableSort<T> on Iterable<T> {
   List<T> sortedBy<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) {
-    final result = toList();
+    final result = copyOf(this);
     stableSortBy(result, selector);
     return result;
   }
@@ -55,7 +55,7 @@ extension KtxIterableSort<T> on Iterable<T> {
   List<T> sortedByDescending<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) {
-    final result = toList();
+    final result = copyOf(this);
     stableSortBy(result, selector, descending: true);
     return result;
   }
@@ -174,7 +174,7 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   T get max {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
-    return bestOf<T, T>(iterator, itself, isGreater).$1;
+    return bestOf(iterator, largest: true);
   }
 
   /// The largest element, or `null` when this collection is empty.
@@ -184,9 +184,7 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```
   T? get maxOrNull {
     final iterator = this.iterator;
-    return iterator.moveNext()
-        ? bestOf<T, T>(iterator, itself, isGreater).$1
-        : null;
+    return iterator.moveNext() ? bestOf(iterator, largest: true) : null;
   }
 
   /// The smallest element.
@@ -199,7 +197,7 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   T get min {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
-    return bestOf<T, T>(iterator, itself, isLess).$1;
+    return bestOf(iterator, largest: false);
   }
 
   /// The smallest element, or `null` when this collection is empty.
@@ -209,8 +207,6 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```
   T? get minOrNull {
     final iterator = this.iterator;
-    return iterator.moveNext()
-        ? bestOf<T, T>(iterator, itself, isLess).$1
-        : null;
+    return iterator.moveNext() ? bestOf(iterator, largest: false) : null;
   }
 }

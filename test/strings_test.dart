@@ -282,6 +282,8 @@ void main() {
     expect('abcd'.reversed(), 'dcba');
     expect(''.reversed(), '');
     expect('a${tile54}b'.reversed(), 'b${tile54}a');
+    // Half of an emoji on its own stays what it is.
+    expect('a\uD83Db'.reversed().codeUnits, 'b\uD83Da'.codeUnits);
   });
 
   group('blank and empty strings', () {

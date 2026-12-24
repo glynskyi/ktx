@@ -64,5 +64,12 @@ void main() {
       final map = buildMap<String, int>((map) => map['a'] = 1);
       expect(() => map['b'] = 2, throwsUnsupportedError);
     });
+
+    test('does not change when the callback keeps its map', () {
+      late Map<String, int> kept;
+      final map = buildMap<String, int>((map) => kept = map..['a'] = 1);
+      kept['b'] = 2;
+      expect(map, {'a': 1});
+    });
   });
 }

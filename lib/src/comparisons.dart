@@ -67,8 +67,9 @@ Comparator<T> compareBy<T>(
   Comparable<Object?>? Function(T value)? third,
   Comparable<Object?>? Function(T value)? fourth,
   Comparable<Object?>? Function(T value)? fifth,
-]) =>
-    (a, b) => compareValuesBy(a, b, selector, second, third, fourth, fifth);
+]) => (second ?? third ?? fourth ?? fifth) == null
+    ? (a, b) => compareValues(selector(a), selector(b))
+    : (a, b) => compareValuesBy(a, b, selector, second, third, fourth, fifth);
 
 /// Creates a comparator that orders values by the result of [selector], and
 /// compares the results with [comparator].
@@ -127,7 +128,8 @@ Comparator<T> reverseOrder<T extends Comparable<Object?>>() =>
 /// <int?>[3, null, 1].sortedWith(nullsFirst(reverseOrder())); // [null, 3, 1]
 /// ```
 Comparator<T?> nullsFirst<T extends Object>([Comparator<T>? comparator]) {
-  final compare = comparator ?? _compareNaturally;
+  final compare =
+      comparator ?? (T a, T b) => (a as Comparable<Object?>).compareTo(b);
   return (a, b) {
     if (a == null) return b == null ? 0 : -1;
     if (b == null) return 1;
@@ -146,15 +148,14 @@ Comparator<T?> nullsFirst<T extends Object>([Comparator<T>? comparator]) {
 /// <int?>[3, null, 1].sortedWith(nullsLast(reverseOrder())); // [3, 1, null]
 /// ```
 Comparator<T?> nullsLast<T extends Object>([Comparator<T>? comparator]) {
-  final compare = comparator ?? _compareNaturally;
+  final compare =
+      comparator ?? (T a, T b) => (a as Comparable<Object?>).compareTo(b);
   return (a, b) {
     if (a == null) return b == null ? 0 : 1;
     if (b == null) return -1;
     return compare(a, b);
   };
 }
-
-int _compareNaturally<T>(T a, T b) => (a as Comparable<Object?>).compareTo(b);
 
 /// Kotlin-style combinators for [Comparator] functions.
 extension KtxComparator<T> on Comparator<T> {

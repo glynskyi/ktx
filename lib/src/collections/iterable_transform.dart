@@ -30,6 +30,10 @@ extension KtxIterableTransform<T> on Iterable<T> {
     List<R> destination,
     R? Function(T element) transform,
   ) {
+    if (storesRecords<R>()) {
+      return destination
+        ..addAll([for (final element in this) ?transform(element)]);
+    }
     for (final element in this) {
       if (transform(element) case final result?) destination.add(result);
     }
@@ -74,13 +78,19 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// [1, 2, 3].zipWith([10, 20], (a, b) => a + b); // [11, 22]
   /// ```
   List<V> zipWith<R, V>(Iterable<R> other, V Function(T a, R b) transform) {
-    final first = iterator;
-    final second = other.iterator;
-    final result = <V>[];
-    while (first.moveNext() && second.moveNext()) {
-      result.add(transform(first.current, second.current));
+    final self = this;
+    if (self is List<T> && other is List<R> && !storesRecords<V>()) {
+      return List.generate(
+        min(self.length, other.length),
+        (index) => transform(self[index], other[index]),
+      );
     }
-    return result;
+    final first = self.iterator;
+    final second = other.iterator;
+    return [
+      for (; first.moveNext() && second.moveNext();)
+        transform(first.current, second.current),
+    ];
   }
 
   /// Returns a list of pairs of each two adjacent elements.
@@ -93,16 +103,11 @@ extension KtxIterableTransform<T> on Iterable<T> {
   ///
   /// ![Animated example of zipWithNext](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/zipWithNext.svg)
   List<(T, T)> zipWithNext() {
-    final iterator = this.iterator;
-    if (!iterator.moveNext()) return [];
-    final result = <(T, T)>[];
-    var current = iterator.current;
-    while (iterator.moveNext()) {
-      final next = iterator.current;
-      result.add((current, next));
-      current = next;
-    }
-    return result;
+    final source = asList(this);
+    return [
+      for (var index = 1; index < source.length; index++)
+        (source[index - 1], source[index]),
+    ];
   }
 
   /// Splits this collection into lists of at most [size] elements.
@@ -156,10 +161,11 @@ extension KtxIterableTransform<T> on Iterable<T> {
   ///
   /// ![Animated example of partition](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/partition.svg)
   (List<T>, List<T>) partition(bool Function(T element) predicate) {
+    final records = storesRecords<T>();
     final matching = <T>[];
     final rest = <T>[];
     for (final element in this) {
-      (predicate(element) ? matching : rest).add(element);
+      push(predicate(element) ? matching : rest, element, records: records);
     }
     return (matching, rest);
   }
@@ -174,7 +180,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ![Animated example of distinctBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/distinctBy.svg)
   @useResult
   List<T> distinctBy<K>(K Function(T element) selector) {
-    final seen = <K>{};
+    // With `<K>{}` each `add` would check the type; see `storesRecords`.
+    final seen = <Object?>{};
     return [
       for (final element in this)
         if (seen.add(selector(element))) element,
@@ -238,12 +245,11 @@ extension KtxIterableTransform<T> on Iterable<T> {
     final iterator = this.iterator;
     if (!iterator.moveNext()) return [];
     var accumulator = iterator.current;
-    final result = [accumulator];
-    while (iterator.moveNext()) {
-      accumulator = operation(accumulator, iterator.current);
-      result.add(accumulator);
-    }
-    return result;
+    return [
+      accumulator,
+      for (; iterator.moveNext();)
+        accumulator = operation(accumulator, iterator.current),
+    ];
   }
 
   /// Calls [action] on each element and returns this collection.
@@ -283,9 +289,17 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of mapIndexed](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/mapIndexed.svg)
-  List<R> mapIndexed<R>(R Function(int index, T element) transform) => [
-    for (final (index, element) in indexed) transform(index, element),
-  ];
+  List<R> mapIndexed<R>(R Function(int index, T element) transform) {
+    final self = this;
+    if (self is List<T> && !storesRecords<R>()) {
+      return List.generate(
+        self.length,
+        (index) => transform(index, self[index]),
+      );
+    }
+    var index = 0;
+    return [for (final element in self) transform(index++, element)];
+  }
 
   /// Applies [transform] to each element and its index and appends the results
   /// to [destination], which is returned.
@@ -297,8 +311,10 @@ extension KtxIterableIndexed<T> on Iterable<T> {
     List<R> destination,
     R Function(int index, T element) transform,
   ) {
-    for (final (index, element) in indexed) {
-      destination.add(transform(index, element));
+    final records = storesRecords<R>();
+    var index = 0;
+    for (final element in this) {
+      push(destination, transform(index++, element), records: records);
     }
     return destination;
   }
@@ -311,7 +327,10 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```
   List<R> mapIndexedNotNull<R extends Object>(
     R? Function(int index, T element) transform,
-  ) => [for (final (index, element) in indexed) ?transform(index, element)];
+  ) {
+    var index = 0;
+    return [for (final element in this) ?transform(index++, element)];
+  }
 
   /// Returns a single list with all elements produced by applying [transform]
   /// to each element and its index.
@@ -321,7 +340,10 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```
   List<R> flatMapIndexed<R>(
     Iterable<R> Function(int index, T element) transform,
-  ) => [for (final (index, element) in indexed) ...transform(index, element)];
+  ) {
+    var index = 0;
+    return [for (final element in this) ...transform(index++, element)];
+  }
 
   /// Returns a list with the elements that satisfy [predicate], which also
   /// receives the index of each element.
@@ -330,10 +352,13 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ['a', 'b', 'c'].filterIndexed((index, _) => index != 1); // [a, c]
   /// ```
   @useResult
-  List<T> filterIndexed(bool Function(int index, T element) predicate) => [
-    for (final (index, element) in indexed)
-      if (predicate(index, element)) element,
-  ];
+  List<T> filterIndexed(bool Function(int index, T element) predicate) {
+    var index = 0;
+    return [
+      for (final element in this)
+        if (predicate(index++, element)) element,
+    ];
+  }
 
   /// Calls [action] on each element together with its index.
   ///
@@ -341,8 +366,9 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ['a', 'b'].forEachIndexed((index, e) => print('$index: $e')); // 0: a, 1: b
   /// ```
   void forEachIndexed(void Function(int index, T element) action) {
-    for (final (index, element) in indexed) {
-      action(index, element);
+    var index = 0;
+    for (final element in this) {
+      action(index++, element);
     }
   }
 
@@ -357,8 +383,9 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```
   Iterable<T> onEachIndexed(void Function(int index, T element) action) {
     final elements = asHeld(this);
-    for (final (index, element) in elements.indexed) {
-      action(index, element);
+    var index = 0;
+    for (final element in elements) {
+      action(index++, element);
     }
     return elements;
   }
@@ -374,8 +401,9 @@ extension KtxIterableIndexed<T> on Iterable<T> {
     R Function(int index, R accumulator, T element) operation,
   ) {
     var accumulator = initial;
-    for (final (index, element) in indexed) {
-      accumulator = operation(index, accumulator, element);
+    var index = 0;
+    for (final element in this) {
+      accumulator = operation(index++, accumulator, element);
     }
     return accumulator;
   }
@@ -422,10 +450,11 @@ extension KtxIterableIndexed<T> on Iterable<T> {
     R Function(int index, R accumulator, T element) operation,
   ) {
     var accumulator = initial;
+    var index = 0;
     return [
       accumulator,
-      for (final (index, element) in indexed)
-        accumulator = operation(index, accumulator, element),
+      for (final element in this)
+        accumulator = operation(index++, accumulator, element),
     ];
   }
 
@@ -454,12 +483,11 @@ extension KtxIterableIndexed<T> on Iterable<T> {
     final iterator = this.iterator;
     if (!iterator.moveNext()) return [];
     var accumulator = iterator.current;
-    final result = [accumulator];
-    for (var index = 1; iterator.moveNext(); index++) {
-      accumulator = operation(index, accumulator, iterator.current);
-      result.add(accumulator);
-    }
-    return result;
+    return [
+      accumulator,
+      for (var index = 1; iterator.moveNext(); index++)
+        accumulator = operation(index, accumulator, iterator.current),
+    ];
   }
 }
 
@@ -471,7 +499,7 @@ extension KtxIterableRandom<T> on Iterable<T> {
   /// [1, 2, 3].shuffled(Random(42));
   /// ```
   @useResult
-  List<T> shuffled([Random? random]) => toList()..shuffle(random);
+  List<T> shuffled([Random? random]) => copyOf(this)..shuffle(random);
 
   /// Returns a random element.
   ///
@@ -481,9 +509,9 @@ extension KtxIterableRandom<T> on Iterable<T> {
   /// ['heads', 'tails'].random();
   /// ```
   T random([Random? random]) {
-    final source = asList(this);
+    final source = asHeld(this);
     if (source.isEmpty) throw noElement();
-    return source[(random ?? defaultRandom).nextInt(source.length)];
+    return source.elementAt((random ?? defaultRandom).nextInt(source.length));
   }
 
   /// Returns a random element, or `null` when this collection is empty.
@@ -492,9 +520,9 @@ extension KtxIterableRandom<T> on Iterable<T> {
   /// <String>[].randomOrNull(); // null
   /// ```
   T? randomOrNull([Random? random]) {
-    final source = asList(this);
+    final source = asHeld(this);
     if (source.isEmpty) return null;
-    return source[(random ?? defaultRandom).nextInt(source.length)];
+    return source.elementAt((random ?? defaultRandom).nextInt(source.length));
   }
 }
 
@@ -518,8 +546,9 @@ extension KtxSet<T> on Set<T> {
   /// // {a, b}
   /// ```
   Set<T> onEachIndexed(void Function(int index, T element) action) {
-    for (final (index, element) in indexed) {
-      action(index, element);
+    var index = 0;
+    for (final element in this) {
+      action(index++, element);
     }
     return this;
   }
@@ -558,13 +587,17 @@ extension KtxIterableOfPairs<A, B> on Iterable<(A, B)> {
   ///
   /// ![Animated example of unzip](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/unzip.svg)
   (List<A>, List<B>) unzip() {
-    final firsts = <A>[];
-    final seconds = <B>[];
-    for (final (first, second) in this) {
-      firsts.add(first);
-      seconds.add(second);
+    final pairs = asList(this);
+    if (storesRecords<A>() || storesRecords<B>()) {
+      return (
+        [for (final (first, _) in pairs) first],
+        [for (final (_, second) in pairs) second],
+      );
     }
-    return (firsts, seconds);
+    return (
+      List.generate(pairs.length, (index) => pairs[index].$1),
+      List.generate(pairs.length, (index) => pairs[index].$2),
+    );
   }
 
   /// Returns a map with the first value of every pair as a key and the second

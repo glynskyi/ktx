@@ -39,8 +39,14 @@ extension KtxMapAggregate<K, V> on Map<K, V> {
   /// ```dart
   /// {'ann': 3, 'bob': 8, 'cid': 9}.count((_, score) => score > 5); // 2
   /// ```
-  int count([bool Function(K key, V value)? predicate]) =>
-      predicate == null ? length : entries.count(_forEntry(predicate));
+  int count([bool Function(K key, V value)? predicate]) {
+    if (predicate == null) return length;
+    var count = 0;
+    forEach((key, value) {
+      if (predicate(key, value)) count++;
+    });
+    return count;
+  }
 
   /// Returns the first non-null value produced by [transform].
   ///

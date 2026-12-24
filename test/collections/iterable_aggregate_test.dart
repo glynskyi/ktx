@@ -270,6 +270,14 @@ void main() {
       expect(<int>[].containsAll([]), isTrue);
     });
 
+    test('finds a few elements in a longer list', () {
+      final numbers = List.generate(20, (index) => index % 10);
+      expect(numbers.containsAll([9, 0, 9]), isTrue);
+      expect(numbers.containsAll({3}), isTrue);
+      expect(numbers.containsAll([9, 10]), isFalse);
+      expect(numbers.containsAll([]), isTrue);
+    });
+
     test('works on a lazy iterable and on a set typed as an iterable', () {
       expect([1, 2, 3].map((e) => e * 2).containsAll([6, 2]), isTrue);
       const Iterable<String> letters = {'a', 'b'};

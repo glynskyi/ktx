@@ -134,8 +134,9 @@ extension KtxList<T> on List<T> {
   /// ['a', 'b'].onEachIndexed((index, e) => print('$index: $e')); // 0: a, 1: b
   /// ```
   List<T> onEachIndexed(void Function(int index, T element) action) {
-    for (final (index, element) in indexed) {
-      action(index, element);
+    var index = 0;
+    for (final element in this) {
+      action(index++, element);
     }
     return this;
   }
@@ -170,9 +171,7 @@ extension KtxListSlice<T> on List<T> {
   ///
   /// ![Animated example of slice](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/slice.svg)
   @useResult
-  List<T> slice(Iterable<int> indices) => [
-    for (final index in indices) this[index],
-  ];
+  List<T> slice(Iterable<int> indices) => elementsAt(this, asList(indices));
 }
 
 /// Kotlin-style in-place sorting of a [List].
@@ -229,7 +228,18 @@ extension KtxListSearch<T> on List<T> {
     int fromIndex = 0,
     int? toIndex,
   }) {
-    final compare = comparator ?? _naturalCompare;
+    if (comparator == null) {
+      // Checks the type of the list once, not of an element for each comparison.
+      if (this case final List<Comparable<Object?>> self) {
+        return self._binarySearch(
+          (candidate) => candidate.compareTo(element),
+          fromIndex,
+          toIndex,
+        );
+      }
+    }
+    final compare =
+        comparator ?? (T a, T b) => (a as Comparable<Object?>).compareTo(b);
     return _binarySearch(
       (candidate) => compare(candidate, element),
       fromIndex,
@@ -302,5 +312,3 @@ extension KtxNullableList<T> on List<T>? {
   /// ```
   List<T> orEmpty() => this ?? <T>[];
 }
-
-int _naturalCompare<T>(T a, T b) => (a as Comparable<Object?>).compareTo(b);

@@ -1,4 +1,5 @@
 import 'grouping.dart';
+import 'internal.dart';
 
 /// Kotlin-style functions that build maps from an [Iterable].
 ///
@@ -26,8 +27,9 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of associateBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/associateBy.svg)
-  Map<K, T> associateBy<K>(K Function(T element) keySelector) =>
-      associateByTo({}, keySelector);
+  Map<K, T> associateBy<K>(K Function(T element) keySelector) => {
+    for (final element in this) keySelector(element): element,
+  };
 
   /// Adds the elements to [destination], indexed by the key that [keySelector]
   /// returns for each of them, and returns it.
@@ -41,8 +43,9 @@ extension KtxIterableAssociate<T> on Iterable<T> {
     Map<K, T> destination,
     K Function(T element) keySelector,
   ) {
+    final records = storesRecords<K>() || storesRecords<T>();
     for (final element in this) {
-      destination[keySelector(element)] = element;
+      put(destination, keySelector(element), element, records: records);
     }
     return destination;
   }
@@ -83,8 +86,10 @@ extension KtxIterableAssociate<T> on Iterable<T> {
     Map<K, List<T>> destination,
     K Function(T element) keySelector,
   ) {
+    final records = storesRecords<T>();
     for (final element in this) {
-      (destination[keySelector(element)] ??= []).add(element);
+      final group = destination[keySelector(element)] ??= [];
+      push(group, element, records: records);
     }
     return destination;
   }

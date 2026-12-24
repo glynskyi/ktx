@@ -1,4 +1,5 @@
 import '../meta.dart';
+import 'internal.dart';
 
 /// Kotlin-style functions of a [Map].
 ///
@@ -13,9 +14,12 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.mapToList((key, value) => '$key$value'); // [a1, b2]
   /// ```
-  List<R> mapToList<R>(R Function(K key, V value) transform) => [
-    for (final MapEntry(:key, :value) in entries) transform(key, value),
-  ];
+  List<R> mapToList<R>(R Function(K key, V value) transform) =>
+      // `forEach` is faster than `entries`, but only a literal is fast for
+      // records.
+      storesRecords<R>()
+      ? [for (final MapEntry(:key, :value) in entries) transform(key, value)]
+      : mapToListTo([], transform);
 
   /// Applies [transform] to each entry and appends the results to
   /// [destination], which is returned.
@@ -27,9 +31,11 @@ extension KtxMap<K, V> on Map<K, V> {
     List<R> destination,
     R Function(K key, V value) transform,
   ) {
-    for (final MapEntry(:key, :value) in entries) {
-      destination.add(transform(key, value));
-    }
+    final records = storesRecords<R>();
+    forEach(
+      (key, value) =>
+          push(destination, transform(key, value), records: records),
+    );
     return destination;
   }
 

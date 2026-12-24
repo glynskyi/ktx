@@ -1,3 +1,5 @@
+import 'internal.dart';
+
 /// A source of elements together with a function that gives the key of each
 /// element, as in Kotlin's `Grouping`.
 ///
@@ -35,12 +37,14 @@ final class Grouping<T, K> {
   Map<K, R> aggregate<R>(
     R Function(K key, R? accumulator, T element, bool first) operation,
   ) {
+    final records = storesRecords<K>() || storesRecords<R>();
     final result = <K, R>{};
     for (final element in _source) {
       final key = keyOf(element);
       final accumulator = result[key];
       final first = accumulator == null && !result.containsKey(key);
-      result[key] = operation(key, accumulator, element, first);
+      final value = operation(key, accumulator, element, first);
+      put(result, key, value, records: records);
     }
     return result;
   }
@@ -84,5 +88,13 @@ final class Grouping<T, K> {
   /// ```
   ///
   /// ![Animated example of eachCount](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/eachCount.svg)
-  Map<K, int> eachCount() => fold(0, (count, _) => count + 1);
+  Map<K, int> eachCount() {
+    final records = storesRecords<K>();
+    final result = <K, int>{};
+    for (final element in _source) {
+      final key = keyOf(element);
+      put(result, key, (result[key] ?? 0) + 1, records: records);
+    }
+    return result;
+  }
 }

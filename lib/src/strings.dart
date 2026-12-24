@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'collections/internal.dart';
 import 'collections/iterable_aggregate.dart';
@@ -284,7 +285,7 @@ extension KtxString on String {
   /// 'one\ntwo\r\nthree'.lines(); // [one, two, three]
   /// 'one\n'.lines().length; // 2
   /// ```
-  List<String> lines() => split(_lineEnd);
+  List<String> lines() => split(contains('\r') ? _lineEnd : '\n');
 
   /// Returns the longest text that both this string and [other] start with.
   ///
@@ -343,7 +344,18 @@ extension KtxString on String {
   /// 'stressed'.reversed(); // desserts
   /// ```
   @useResult
-  String reversed() => String.fromCharCodes(runes.toList().reversed);
+  String reversed() {
+    final units = Uint16List(length);
+    for (var start = 0, end = length; start < length; start++) {
+      if (_splitsPair(start + 1)) {
+        units[--end] = codeUnitAt(start + 1);
+        units[--end] = codeUnitAt(start++);
+      } else {
+        units[--end] = codeUnitAt(start);
+      }
+    }
+    return String.fromCharCodes(units);
+  }
 
   /// Whether this string is empty or has only whitespace, which is what
   /// [String.trim] removes.
@@ -352,7 +364,16 @@ extension KtxString on String {
   /// '  \n'.isBlank(); // true
   /// ' a '.isBlank(); // false
   /// ```
-  bool isBlank() => trim().isEmpty;
+  bool isBlank() {
+    // Stop at the first letter; `trim` would copy a long text.
+    for (var index = 0; index < length; index++) {
+      final unit = codeUnitAt(index);
+      if (unit == 0x20 || unit >= 0x09 && unit <= 0x0D) continue;
+      // `trim` knows the whitespace outside ASCII.
+      return unit >= 0x80 && substring(index).trim().isEmpty;
+    }
+    return true;
+  }
 
   /// Whether this string has something other than whitespace.
   ///

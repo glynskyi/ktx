@@ -11,14 +11,14 @@ StateError noElement() => StateError('No element');
 
 /// Returns [iterable] itself when it is already a list, or a copy otherwise.
 List<T> asList<T>(Iterable<T> iterable) =>
-    iterable is List<T> ? iterable : iterable.toList(growable: false);
+    iterable is List<T> ? iterable : copyOf(iterable);
 
 /// Returns [iterable] itself when it holds its elements, or a list of them when
 /// it may compute them again each time it is read.
 Iterable<T> asHeld<T>(Iterable<T> iterable) =>
     iterable is List<T> || iterable is Set<T> || iterable is Queue<T>
     ? iterable
-    : iterable.toList(growable: false);
+    : copyOf(iterable);
 
 /// Returns [n], or [length] when [n] is larger.
 ///
@@ -46,14 +46,70 @@ List<R> windowsOf<R>(
   if (step <= 0) {
     throw ArgumentError.value(step, 'step', 'Must be greater than zero');
   }
-  final windows = <R>[];
-  for (var start = 0; start < length; start += step) {
-    // `start + size <= length` would overflow for the largest size.
-    final left = length - start;
-    if (size > left && !partial) break;
-    windows.add(window(start, start + min(size, left)));
+  final int count;
+  if (partial) {
+    count = length == 0 ? 0 : (length - 1) ~/ step + 1;
+  } else {
+    count = length < size ? 0 : (length - size) ~/ step + 1;
   }
-  return windows;
+  return List.generate(count, (index) {
+    final start = index * step;
+    // `start + size` would overflow for the largest size.
+    return window(start, start + min(size, length - start));
+  });
+}
+
+/// Whether [T] is a type of records, which are slow to store one by one.
+///
+/// `list.add(value)`, `map[key] = value`, `List.generate` and some uses of
+/// `toList` check the type of each value when they are called in a generic
+/// function. For a record a native build often does that in half a microsecond,
+/// which is 50 times longer than the rest of the work. A collection literal has
+/// no such check. Where it does not fit, use [push], [put] or [copyOf]. A web
+/// build is fast either way.
+///
+/// For other types `List.generate` is several times faster than a literal.
+/// Write its function in the call itself: a web build then compiles it to a
+/// loop.
+@pragma('vm:prefer-inline')
+@pragma('dart2js:prefer-inline')
+bool storesRecords<T>() => !identical(0, 0.0) && <T>[] is List<Record?>;
+
+/// Returns a new list with the elements of [iterable].
+///
+/// Only the `toList` of a lazy iterable is slow for records.
+List<T> copyOf<T>(Iterable<T> iterable) =>
+    iterable is List<T> || iterable is Set<T> || !storesRecords<T>()
+    ? iterable.toList()
+    : [for (final element in iterable) element];
+
+/// Returns a new list with the elements of [source] at [indices].
+List<T> elementsAt<T>(List<T> source, List<int> indices) => storesRecords<T>()
+    ? [for (final index in indices) source[index]]
+    : List.generate(indices.length, (index) => source[indices[index]]);
+
+/// Adds [element] to [list]. Set [records] to the result of [storesRecords] for
+/// the elements.
+@pragma('vm:prefer-inline')
+@pragma('dart2js:prefer-inline')
+void push<T>(List<T> list, T element, {required bool records}) {
+  if (records) {
+    list.addAll([element]);
+  } else {
+    list.add(element);
+  }
+}
+
+/// Sets the [value] of [key] in [map]. Set [records] to the result of
+/// [storesRecords] for the keys or the values.
+@pragma('vm:prefer-inline')
+@pragma('dart2js:prefer-inline')
+void put<K, V>(Map<K, V> map, K key, V value, {required bool records}) {
+  if (records) {
+    map.addEntries([MapEntry(key, value)]);
+  } else {
+    map[key] = value;
+  }
 }
 
 /// The length of the runs that [stableSort] sorts by insertion.
@@ -72,6 +128,14 @@ const _runLength = 16;
 void stableSort<T>(List<T> list, Comparator<T> comparator) {
   final length = list.length;
   if (length < 2) return;
+  if (storesRecords<T>()) {
+    // Move indices, because storing a record is slow.
+    final elements = copyOf(list);
+    final order = _indicesOf(elements);
+    stableSort<int>(order, (a, b) => comparator(elements[a], elements[b]));
+    list.setAll(0, elementsAt(elements, order));
+    return;
+  }
 
   var source = list.toList(growable: false);
   for (var start = 0; start < length; start += _runLength) {
@@ -133,36 +197,60 @@ void stableSortBy<T, R extends Comparable<Object?>>(
     if (list.isNotEmpty) selector(list.first);
     return;
   }
-  final elements = list.toList(growable: false);
+  final elements = copyOf(list);
   final keys = [for (final element in elements) selector(element)];
-  final order = List<int>.generate(elements.length, itself, growable: false);
+  final order = _indicesOf(elements);
   stableSort<int>(
     order,
     descending
         ? (a, b) => compareValues<Comparable<Object?>>(keys[b], keys[a])
         : (a, b) => compareValues<Comparable<Object?>>(keys[a], keys[b]),
   );
+  if (storesRecords<T>()) {
+    list.setAll(0, elementsAt(elements, order));
+    return;
+  }
   for (var index = 0; index < order.length; index++) {
     list[index] = elements[order[index]];
   }
 }
 
-/// Walks the rest of [iterator], which must already be positioned on its first
-/// element, and returns the preferred element together with its key.
+List<int> _indicesOf(List<Object?> list) =>
+    List.generate(list.length, (index) => index, growable: false);
+
+/// Returns the [largest] or the smallest of the elements that are left in
+/// [iterator], which must already be positioned on its first element.
 ///
-/// A later element replaces the current best only when [isBetter] says so,
-/// which means the first of several equally good elements wins.
-(T, R) bestOf<T, R>(
+/// The first of several equally good elements wins, here and in the two
+/// functions below. Each has its own loop, because calling [selector] or a
+/// comparator that is not needed takes longer than the comparison.
+T bestOf<T extends Comparable<Object?>>(
+  Iterator<T> iterator, {
+  required bool largest,
+}) {
+  var best = iterator.current;
+  while (iterator.moveNext()) {
+    final candidate = iterator.current;
+    final order = best.compareTo(candidate);
+    if (largest ? order < 0 : order > 0) best = candidate;
+  }
+  return best;
+}
+
+/// Like [bestOf], for the element with the best value of [selector]. Returns
+/// the element together with that value.
+(T, R) bestBy<T, R extends Comparable<Object?>>(
   Iterator<T> iterator,
-  R Function(T element) selector,
-  bool Function(R candidate, R best) isBetter,
-) {
+  R Function(T element) selector, {
+  required bool largest,
+}) {
   var best = iterator.current;
   var bestKey = selector(best);
   while (iterator.moveNext()) {
     final candidate = iterator.current;
     final candidateKey = selector(candidate);
-    if (isBetter(candidateKey, bestKey)) {
+    final order = bestKey.compareTo(candidateKey);
+    if (largest ? order < 0 : order > 0) {
       best = candidate;
       bestKey = candidateKey;
     }
@@ -170,13 +258,20 @@ void stableSortBy<T, R extends Comparable<Object?>>(
   return (best, bestKey);
 }
 
-/// Whether [candidate] is strictly greater than [best].
-bool isGreater(Comparable<Object?> candidate, Comparable<Object?> best) =>
-    best.compareTo(candidate) < 0;
-
-/// Whether [candidate] is strictly less than [best].
-bool isLess(Comparable<Object?> candidate, Comparable<Object?> best) =>
-    best.compareTo(candidate) > 0;
+/// Like [bestOf], for the element that [comparator] orders last or first.
+T bestWith<T>(
+  Iterator<T> iterator,
+  Comparator<T> comparator, {
+  required bool largest,
+}) {
+  var best = iterator.current;
+  while (iterator.moveNext()) {
+    final candidate = iterator.current;
+    final order = comparator(best, candidate);
+    if (largest ? order < 0 : order > 0) best = candidate;
+  }
+  return best;
+}
 
 /// Whether each of [values] is not greater than the next one according to
 /// [comparator].
@@ -191,6 +286,3 @@ bool isOrdered<T>(Iterable<T> values, Comparator<T> comparator) {
   }
   return true;
 }
-
-/// Returns [value] itself.
-T itself<T>(T value) => value;

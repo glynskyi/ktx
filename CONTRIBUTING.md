@@ -22,6 +22,9 @@ When adding a function:
 - Return pairs as records, never as a class.
 - Sorting must stay stable. Use `stableSort` from
   `lib/src/collections/internal.dart`.
+- Do not store elements with `add`, `map[key] =` or a plain `List.generate`:
+  for records that is about 50 times slower in a native build. Use a collection
+  literal or a helper from `internal.dart`; `storesRecords` there explains it.
 - If the function returns a changed copy, mark it with `@useResult` from
   `lib/src/meta.dart`.
 - If `package:collection` has a member with the same name, put the function in

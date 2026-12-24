@@ -1,3 +1,25 @@
+## Unreleased
+
+### Faster
+
+The results stay the same. The numbers are for 1,000 elements in a native build,
+such as a Flutter app on a phone.
+
+* Records: many functions checked the type of each record they stored, which
+  often took longer than all their other work. Sorting the result of `zip` is up
+  to 20 times faster, `zip` and `zipWithNext` over 20 times, and `partition` and
+  `groupBy` for records over 10 times. `eachCount`, `distinctBy` and
+  `associateBy` with a record as the key are 5 to 15 times faster.
+* `mapIndexed`, `filterIndexed`, `forEachIndexed`, `indexOfFirst` and `zipWith`
+  are 2 to 3 times faster, and most of them on the web too.
+* `max`, `min`, `maxBy`, `maxWith` and their relatives are up to 1.7 times
+  faster.
+* `containsAll` for a few elements of a long list is 3 times faster. `random`
+  for a set, `binarySearch` and `buildMap` are at least 4 times faster.
+* Strings: `reversed` is 4 times faster, and `lines`, `trimIndent`, `trimMargin`
+  and `prependIndent` about 1.5 times. `isBlank` stops at the first letter
+  instead of copying the text.
+
 ## 2.2.1
 
 * Fixed `sortedBy`, `sortedByDescending`, `sortBy` and `sortByDescending` for a

@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 /// Builds an unmodifiable list by filling a mutable one inside
 /// [builderAction].
 ///
@@ -50,5 +52,6 @@ Set<E> buildSet<E>(void Function(Set<E> set) builderAction) {
 Map<K, V> buildMap<K, V>(void Function(Map<K, V> map) builderAction) {
   final map = <K, V>{};
   builderAction(map);
-  return Map.unmodifiable(map);
+  // Copying with a literal is several times faster than `Map.unmodifiable`.
+  return UnmodifiableMapView({...map});
 }
