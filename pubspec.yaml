@@ -1,18 +1,18 @@
 name: ktx
 description: >-
-  Kotlin-style collection operators for Dart: chunked, windowed, partition,
-  associateWith, groupingBy, sumOf, maxBy, zipWithNext, isSorted and more,
-  built on records and patterns.
-version: 2.1.0
+  List, map and iterable extensions from Kotlin's standard library for Dart and
+  Flutter: chunked, windowed, partition, group by, sort by, flatten, zip and
+  more collection operators.
+version: 2.1.1
 repository: https://github.com/glynskyi/ktx
 issue_tracker: https://github.com/glynskyi/ktx/issues
 
 topics:
   - collections
-  - kotlin
-  - extensions
-  - functional
   - utilities
+  - utils
+  - functional-programming
+  - scope-functions
 
 screenshots:
   - description: The KTX logo, a K made of a stack of list items and two strands.
