@@ -1,0 +1,8 @@
+# Pur contracts v1
+../lib/src/collections/builders.dart :: buildList @ensures calls(builderAction) == 1
+../lib/src/collections/builders.dart :: buildMap @ensures calls(builderAction) == 1
+../lib/src/collections/builders.dart :: buildSet @ensures calls(builderAction) == 1
+../lib/src/collections/iterable_transform.dart :: KtxIterableIndexed.forEachIndexed @ensures calls(action) == length
+../lib/src/collections/list.dart :: KtxList.onEach @ensures calls(action) == length
+../lib/src/collections/list.dart :: KtxList.onEachIndexed @ensures calls(action) == length
+../lib/src/strings.dart :: buildString @ensures calls(builderAction) == 1

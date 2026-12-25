@@ -148,6 +148,8 @@ Calls `action` on each element together with its index.
 ['a', 'b'].forEachIndexed((index, e) => print('$index: $e')); // 0: a, 1: b
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@ensures calls(action) == length`
+
 [`forEachIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/forEachIndexed.html)
 
 ## Filter
@@ -2514,6 +2516,8 @@ final List<int> fibonacci = buildList((list) {
 }); // [1, 1, 2, 3, 5, 8]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@ensures calls(builderAction) == 1`
+
 [`buildList` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/buildList.html)
 
 ### buildSet
@@ -2529,6 +2533,8 @@ final Set<String> tags = buildSet((set) {
   set.addAll(['kotlin', 'dart']);
 }); // {dart, kotlin}
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@ensures calls(builderAction) == 1`
 
 [`buildSet` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/buildSet.html)
 
@@ -2547,6 +2553,8 @@ final Map<String, int> lengths = buildMap((map) {
 }); // {fig: 3, pear: 4}
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@ensures calls(builderAction) == 1`
+
 [`buildMap` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/buildMap.html)
 
 ### buildString
@@ -2561,6 +2569,8 @@ final countdown = buildString((buffer) {
   buffer.write('go');
 }); // 3, 2, 1, go
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@ensures calls(builderAction) == 1`
 
 [`buildString` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/buildString.html)
 

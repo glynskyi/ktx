@@ -17,6 +17,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pur:
+    uses: ./.github/workflows/pur.yml
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -37,7 +40,7 @@ jobs:
       # Formatter output can differ between SDK versions, so check one only.
       - name: Check formatting
         if: matrix.sdk == '3.14'
-        run: dart format --output=none --set-exit-if-changed .
+        run: dart format --output=none --set-exit-if-changed lib example test test_fixes tool
 
       # Dart 3.8 also reports infos that newer versions do not.
       - name: Analyze

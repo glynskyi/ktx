@@ -7,11 +7,12 @@
 /// `with_collection.dart` instead.
 ///
 /// The topic "Operators" has every function with an example, "Recipes" answers
-/// common questions about collections and strings, and "Moving from dartx"
-/// compares the two packages.
+/// common questions about collections and strings, "Verification" explains the
+/// contracts checked with Pur, and "Moving from dartx" compares the packages.
 ///
 /// {@category Operators}
 /// {@category Recipes}
+/// {@category Verification}
 /// {@category from_dartx}
 library;
 

@@ -21,3 +21,4 @@
 pubspec.lock
 coverage/
 doc/api/
+!verification/pubspec.lock

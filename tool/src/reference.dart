@@ -367,7 +367,7 @@ leads to the signature.
 
 ### ${headingOf(entry)}
 
-${_withoutReferences(member.doc)}
+${_operatorDoc(member.doc)}
 
 [`${member.name}` in the API documentation](${member.url})
 ''');
@@ -375,6 +375,14 @@ ${_withoutReferences(member.doc)}
   });
   return '$page';
 }
+
+/// Link the source contracts to their interpretation in the guide.
+String _operatorDoc(String doc) => _withoutReferences(doc).replaceAllMapped(
+  RegExp(r'^@ensures .+$', multiLine: true),
+  (match) =>
+      '[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) '
+      '`${match[0]}`',
+);
 
 /// Replaces the links of [doc] to other code, which work only in the API
 /// documentation, with plain code.

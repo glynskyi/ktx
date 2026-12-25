@@ -1,0 +1,65 @@
+name: Pur
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Contracts and stable sorting
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: verification
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.14'
+
+      - name: Build the public API index from this checkout
+        working-directory: .
+        run: |
+          dart pub get
+          dart doc --output "$RUNNER_TEMP/ktx-api"
+
+      - name: Check source contracts with Pur
+        run: |
+          dart pub get --enforce-lockfile
+          dart format --output=none --set-exit-if-changed .
+          dart analyze --fatal-infos
+          dart run pur --require-contracts --check-lock ../lib
+          dart test verification_test.dart sort/sort_test.dart
+
+      - name: Install Z3, cvc5 and Dafny
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y z3
+          curl -fsSL --retry 3 https://github.com/cvc5/cvc5/releases/download/cvc5-1.5.0/cvc5-Linux-x86_64-static.zip -o cvc5.zip
+          echo "1627d6a1debbb64d1f7ae3659233d8e14e1ac53db22c1f4e5663da8972ddd6a6  cvc5.zip" | sha256sum -c -
+          unzip -j cvc5.zip '*/bin/cvc5'
+          chmod +x cvc5
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 https://github.com/dafny-lang/dafny/releases/download/v4.11.0/dafny-4.11.0-x64-ubuntu-22.04.zip -o dafny.zip
+          echo "a46a9ff7cdd720f7955854c78e95df13f4cfe6b80691b05f8654fe19e8267179  dafny.zip" | sha256sum -c -
+          unzip -q dafny.zip
+          echo "DAFNY=$RUNNER_TEMP/dafny/dafny" >> "$GITHUB_ENV"
+
+      - name: Check every public name, the model and its negative controls
+        run: |
+          dart run verify.dart --dartdoc="$RUNNER_TEMP/ktx-api/index.json" --out="$RUNNER_TEMP/proofs"
+          diff -u coverage.md "$RUNNER_TEMP/proofs/coverage.md"
+
+      - name: Prove stable sorting and reject broken implementations
+        run: dart run sort/check.dart --mutations --out="$RUNNER_TEMP/proofs/sort"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ktx-verification
+          path: ${{ runner.temp }}/proofs
+          if-no-files-found: error
+          retention-days: 14

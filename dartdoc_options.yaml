@@ -6,7 +6,9 @@ dartdoc:
       markdown: doc/operators.md
     Recipes:
       markdown: doc/recipes.md
+    Verification:
+      markdown: doc/verification.md
     from_dartx:
       displayName: Moving from dartx
       markdown: doc/from_dartx.md
-  categoryOrder: [Operators, Recipes, from_dartx]
+  categoryOrder: [Operators, Recipes, Verification, from_dartx]
