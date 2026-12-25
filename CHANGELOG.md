@@ -1,4 +1,17 @@
-## Unreleased
+## 2.2.2
+
+### Verification
+
+* KTX now checks contracts with [Pur](https://pub.dev/packages/pur) in CI.
+  The approach was inspired by the [Rattle language](https://github.com/anthropics/rattle).
+  The [inventory](https://github.com/glynskyi/ktx/blob/2.2.2/verification/coverage.md)
+  lists the properties checked for all 242 public API entries, including
+  selector calls and stable sorting. See the [verification guide](https://pub.dev/documentation/ktx/2.2.2/topics/Verification-topic.html)
+  for assumptions and examples.
+* The checks caught an equality issue in the new `containsAll` optimization
+  before release. A list uses its own equality even if the requested set
+  treats `'A'` and `'a'` as equal.
+* The minimum Dart SDK remains 3.8. KTX has no runtime dependencies.
 
 ### Faster
 

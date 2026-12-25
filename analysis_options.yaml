@@ -4,6 +4,8 @@ analyzer:
   exclude:
     # Code for KTX 1.x, which `dart fix` updates in a test. See CONTRIBUTING.md.
     - test_fixes/**
+    # Separate Dart 3.14 tooling, analyzed in the Pur job.
+    - verification/**
   language:
     strict-casts: true
     strict-inference: true

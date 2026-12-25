@@ -16,6 +16,10 @@ as `substringBefore`, `removePrefix` and `trimIndent`. It has about 210 function
 with Kotlin's names and Kotlin's semantics, tracks the Kotlin 2.5 standard
 library, works with Dart 3.8 and later, and has no dependencies.
 
+KTX checks [contracts with Pur](#how-ktx-checks-its-contracts) in CI. The
+[verification guide](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html)
+shows what that means for all 242 public API entries.
+
 ```dart
 import 'package:ktx/ktx.dart';
 
@@ -95,6 +99,31 @@ Import everything with `package:ktx/ktx.dart`, or only a part:
   more, so `take`, `drop`, `chunked` and their relatives can cut one in two. The
   package [`characters`](https://pub.dev/packages/characters) counts what a
   reader sees as one character.
+
+## How KTX checks its contracts
+
+A sort can return the right list and still skip a callback. KTX 2.2.0 did
+that for a list of one item. The fix in 2.2.1 made this example work again.
+
+```dart
+var calls = 0;
+final sorted = [42].sortedBy((item) {
+  calls++;
+  return item;
+});
+(sorted.single, calls); // (42, 1)
+```
+
+Inspired by [Rattle's contracts](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#contracts),
+KTX uses [Pur](https://pub.dev/packages/pur) to check promises about the
+code. The sorting model checks one selector call per item, preservation of
+every input occurrence and the original order of ties. CI also puts the
+old bug back in memory and requires the checker to catch it.
+
+The [contract inventory](https://github.com/glynskyi/ktx/blob/2.2.2/verification/coverage.md)
+lists the property checked for each member. These checks cover stated
+properties under [explicit assumptions](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html).
+They run alongside the Dart tests. Using KTX requires no verifier or solver.
 
 ## What's inside
 

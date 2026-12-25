@@ -14,6 +14,8 @@ import 'dart:collection';
 ///   }
 /// }); // [1, 1, 2, 3, 5, 8]
 /// ```
+///
+/// @ensures calls(builderAction) == 1
 List<E> buildList<E>(void Function(List<E> list) builderAction) {
   final list = <E>[];
   builderAction(list);
@@ -31,6 +33,8 @@ List<E> buildList<E>(void Function(List<E> list) builderAction) {
 ///   set.addAll(['kotlin', 'dart']);
 /// }); // {dart, kotlin}
 /// ```
+///
+/// @ensures calls(builderAction) == 1
 Set<E> buildSet<E>(void Function(Set<E> set) builderAction) {
   final set = <E>{};
   builderAction(set);
@@ -49,6 +53,8 @@ Set<E> buildSet<E>(void Function(Set<E> set) builderAction) {
 ///   }
 /// }); // {fig: 3, pear: 4}
 /// ```
+///
+/// @ensures calls(builderAction) == 1
 Map<K, V> buildMap<K, V>(void Function(Map<K, V> map) builderAction) {
   final map = <K, V>{};
   builderAction(map);

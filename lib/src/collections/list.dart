@@ -122,6 +122,8 @@ extension KtxList<T> on List<T> {
   /// ```dart
   /// final List<int> same = [1, 2].onEach(print); // [1, 2]
   /// ```
+  ///
+  /// @ensures calls(action) == length
   List<T> onEach(void Function(T element) action) {
     forEach(action);
     return this;
@@ -133,6 +135,8 @@ extension KtxList<T> on List<T> {
   /// ```dart
   /// ['a', 'b'].onEachIndexed((index, e) => print('$index: $e')); // 0: a, 1: b
   /// ```
+  ///
+  /// @ensures calls(action) == length
   List<T> onEachIndexed(void Function(int index, T element) action) {
     var index = 0;
     for (final element in this) {

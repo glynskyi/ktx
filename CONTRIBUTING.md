@@ -36,7 +36,7 @@ When adding a function:
 ## Checks
 
 ```sh
-dart format .
+dart format lib example test test_fixes tool
 dart analyze --fatal-infos
 dart test
 dart test -p chrome # optional: the same tests compiled to JavaScript
@@ -50,6 +50,24 @@ Only 3.14 checks the formatting.
 `test_fixes` has code for KTX 1.x and the result that `dart fix` must give for
 it. After changing `lib/fix_data.yaml`, run
 `dart fix --compare-to-golden` in that folder.
+
+## Checking contracts
+
+Use Dart 3.14 in the separate [verification package](verification/README.md).
+The quick check uses the published version of [Pur](https://pub.dev/packages/pur).
+
+```sh
+cd verification
+dart pub get
+dart run pur --require-contracts --check-lock ../lib
+dart test verification_test.dart sort/sort_test.dart
+```
+
+The [full check](verification/README.md#run-all-the-checks) also runs Z3,
+cvc5 and Dafny. It checks the source in this checkout. When changing a
+function, review its [contract](verification/coverage.md) and add a test
+that would catch the defect. Update the rule if the implementation changed.
+A new public member also needs a rule and an entry in the inventory.
 
 ## Documentation
 
@@ -70,15 +88,18 @@ of date. `dart doc` builds the API documentation, with `doc/*.md` as its topics.
 ## Releasing
 
 1. Set `version` in `pubspec.yaml` and add a section to `CHANGELOG.md`.
-2. Merge to `master` and wait for CI.
+   Refresh `verification/pubspec.lock` and the [inventory](verification/README.md#review-a-change).
+2. Merge to `master` and wait for CI, including Pur. If GitHub publishing is
+   disabled on pub.dev, run `dart pub publish` from that clean commit before tagging.
 3. Tag that commit with the version and push the tag:
 
    ```sh
-   git tag -a 2.2.0 -m 2.2.0
-   git push origin 2.2.0
+   git tag -a 2.2.2 -m 2.2.2
+   git push origin 2.2.2
    ```
 
-   The "Publish to pub.dev" workflow runs the tests and uploads the package.
+   The "Publish to pub.dev" workflow runs tests and Pur, then uploads the
+   package or checks the existing pub.dev release against the tag.
    See the comment at the top of `.github/workflows/publish.yml` for the
    one-time setup on pub.dev.
 4. Create a GitHub release for the tag with the changelog section as its notes.

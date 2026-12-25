@@ -5,8 +5,8 @@ name: Publish to pub.dev
 # This needs automated publishing to be enabled once on pub.dev: open
 # https://pub.dev/packages/ktx/admin, find "Automated publishing", enable
 # publishing from GitHub Actions for the repository glynskyi/ktx and set the
-# tag pattern to {{version}}. Until then the publish job fails and nothing is
-# uploaded; `dart pub publish` from a local checkout keeps working.
+# tag pattern to {{version}}. If a maintainer has already published locally,
+# verify the hosted package before skipping the duplicate upload.
 on:
   push:
     tags:
@@ -16,8 +16,13 @@ permissions:
   contents: read
 
 jobs:
+  pur:
+    uses: ./.github/workflows/pur.yml
+
   test:
     runs-on: ubuntu-latest
+    outputs:
+      upload: ${{ steps.hosted.outputs.upload }}
     steps:
       - uses: actions/checkout@v7
 
@@ -32,8 +37,30 @@ jobs:
       - name: Test
         run: dart test
 
+      - name: Check for an existing pub.dev release
+        id: hosted
+        run: |
+          version="$GITHUB_REF_NAME"
+          grep -Fx "version: $version" pubspec.yaml
+          cd "$RUNNER_TEMP"
+          status=$(curl -sS --retry 3 -o metadata.json -w '%{http_code}' "https://pub.dev/api/packages/ktx/versions/$version")
+          if [ "$status" = 404 ]; then
+            echo "upload=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          test "$status" = 200
+          curl -fsSL --retry 3 "https://pub.dev/api/archives/ktx-$version.tar.gz" -o ktx.tgz
+          echo "$(jq -er .archive_sha256 metadata.json)  ktx.tgz" | sha256sum -c -
+          mkdir hosted
+          tar -xzf ktx.tgz -C hosted
+          for item in lib example doc pubspec.yaml README.md CHANGELOG.md LICENSE; do
+            diff -qr "$GITHUB_WORKSPACE/$item" "hosted/$item"
+          done
+          echo "upload=false" >> "$GITHUB_OUTPUT"
+
   publish:
-    needs: test
+    needs: [test, pur]
+    if: needs.test.outputs.upload == 'true'
     permissions:
       id-token: write # Required for authentication using OIDC
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1

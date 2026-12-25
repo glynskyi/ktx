@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:ktx/ktx.dart';
 import 'package:test/test.dart';
 
@@ -276,6 +278,23 @@ void main() {
       expect(numbers.containsAll({3}), isTrue);
       expect(numbers.containsAll([9, 10]), isFalse);
       expect(numbers.containsAll([]), isTrue);
+    });
+
+    test('a list uses its own equality even for a custom set of requests', () {
+      final requests = LinkedHashSet<String>(
+        equals: (a, b) => a.toLowerCase() == b.toLowerCase(),
+        hashCode: (s) => s.toLowerCase().hashCode,
+      )..add('A');
+      expect(requests.contains('a'), isTrue);
+      for (final values in [
+        ['a'],
+        ['a', 'b'],
+        ['a', 'b', 'c'],
+      ]) {
+        expect(values.containsAll(requests), isFalse);
+        expect(values.containsAll(requests), requests.every(values.contains));
+      }
+      expect(['a', 'A'].containsAll(requests), isTrue);
     });
 
     test('works on a lazy iterable and on a set typed as an iterable', () {

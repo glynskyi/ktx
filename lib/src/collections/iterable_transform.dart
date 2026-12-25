@@ -365,6 +365,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// ['a', 'b'].forEachIndexed((index, e) => print('$index: $e')); // 0: a, 1: b
   /// ```
+  ///
+  /// @ensures calls(action) == length
   void forEachIndexed(void Function(int index, T element) action) {
     var index = 0;
     for (final element in this) {

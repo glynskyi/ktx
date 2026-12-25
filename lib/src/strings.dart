@@ -519,6 +519,8 @@ extension KtxNullableString on String? {
 ///   buffer.write('go');
 /// }); // 3, 2, 1, go
 /// ```
+///
+/// @ensures calls(builderAction) == 1
 String buildString(void Function(StringBuffer buffer) builderAction) {
   final buffer = StringBuffer();
   builderAction(buffer);

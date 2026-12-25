@@ -1,0 +1,392 @@
+import 'proof.dart';
+import 'sequences.dart';
+
+void bounds(Book b) {
+  final rule = b.rule;
+  final last = rule(
+    'KtxList.lastIndex',
+    'Largest valid index, or -1 on empty input.',
+  );
+  final [offset] = last.read('=>length-«1|0»;');
+  last.model("""
+ /// @requires length >= 0
+ /// @ensures result == length - 1
+ int lastIndex(int length) => length - $offset;
+ """);
+  last.prove(
+    'last',
+    'n-$offset<n && n-$offset+1>=n && (n==0 || n-$offset>=0)',
+    given: 'n>=0',
+  );
+
+  final limit = rule(
+    'countWithin',
+    'Reject negative counts, otherwise clamp to the length.',
+  );
+  final [op, test] = limit.read(
+    """{if(n«<|<=»0)throw ArgumentError.value(n,'n','Must not be negative');return «min|max»(n,length);}""",
+  );
+  limit.model("""
+ /// @requires length >= 0 && n >= 0
+ /// @ensures result >= 0 && result <= length && result <= n
+ /// @ensures result == n || result == length
+ int countWithin(int length, int n) => n ${test == "min" ? "<" : ">"} length ? n : length;
+ """);
+  limit.equal('reject', 'k$op 0', 'k<0');
+  limit.equal(
+    'clamp',
+    'k${test == "min" ? "<" : ">"}n?k:n',
+    'k>=n?n:k',
+    given: 'k>=0 && n>=0',
+  );
+
+  final boundary = rule(
+    'KtxList._endOfPrefix',
+    'Cut before the maximal trailing run of matches.',
+  );
+  final [guard, at, move] = boundary.read(
+    '{var end=length;while(end«>|>=»0&&predicate(this[end-«1|0»])){end«--|++»;}return end;}',
+  );
+  final after = move == '--' ? 'i-1' : 'i+1';
+  const inv = '0<=i && i<=n';
+  boundary.prove('start', 'n>=0 && !(n<=j && j<n)', given: 'n>=0');
+  boundary.prove(
+    'safe access and decrease',
+    'i-$at>=0 && i-$at<n && $after>=0 && $after<i',
+    given: '$inv && i$guard 0',
+  );
+  boundary.prove(
+    'suffix extends by the inspected item',
+    'j==i-$at || j>=i',
+    given: '$inv && i$guard 0 && $after<=j && j<n',
+  );
+  boundary.prove(
+    'maximal at exit',
+    'i==0 || !isMatch',
+    given: '$inv && !(i$guard 0 && isMatch)',
+  );
+  for (final take in [true, false]) {
+    for (final trailing in [true, false]) {
+      final id =
+          'KtxList.${take ? "take" : "drop"}Last${trailing ? "While" : ""}';
+      final p = rule(
+        id,
+        '${take ? "Suffix" : "Complementary prefix"} of the ${trailing ? "maximal matching tail" : "clamped final k elements"}.',
+        [trailing ? 'KtxList._endOfPrefix' : 'countWithin'],
+      );
+      final bound = trailing
+          ? '_endOfPrefix(predicate)'
+          : 'length-countWithin(length,n)';
+      final [choice] = p.read(
+        '=>sublist(${take ? "" : "0,"}«$bound|0|length»);',
+      );
+      final split = switch (choice) {
+        'length' => 'n',
+        '0' => '0',
+        _ => trailing ? 'i' : 'n-(k<n?k:n)',
+      };
+      final pre = trailing
+          ? 'n>=0 && 0<=i && i<=n && tail==n-i'
+          : 'n>=0 && k>=0 && tail==(n<=k?n:k)';
+      p.prove('valid split', '0<=$split && $split<=n', given: pre);
+      final size = take ? 'n-($split)' : split;
+      p.equal('length', size, take ? 'tail' : 'n-tail', given: pre);
+      p.equal(
+        'arbitrary index',
+        take ? 'item(($split)+j)' : 'item(j)',
+        take ? 'item(n-tail+j)' : 'item(j)',
+        given: '$pre && j>=0 && j<$size',
+      );
+    }
+    final remove = rule(
+      'KtxList.remove${take ? "First" : "Last"}OrNull',
+      'Pop the ${take ? "first" : "last"} item, preserving remaining order, or null.',
+    );
+    final [branch] = remove.read('=>isEmpty?null:«removeAt(0)|removeLast()»;');
+    final first = branch == 'removeAt(0)';
+    remove.equal(
+      'popped item',
+      'n==0?nil:item(${first ? "0" : "n-1"})',
+      'n>0?item(${take ? "0" : "n-1"}):nil',
+      given: 'n>=0',
+    );
+    remove.equal(
+      'survivor',
+      'item(i+(${first ? "0" : "n-1"}<=i?1:0))',
+      'item(i+${take ? 1 : 0})',
+      given: 'i>=0 && i<n-1',
+    );
+    final keep = rule(
+      'KtxList.${take ? "retain" : "remove"}All',
+      'Keep ${take ? "members" : "non-members"} in order. Report change exactly when items were removed.',
+    );
+    final [which, op] = keep.read(
+      '''{final lookup=elements is Set<T>?elements:elements.toSet();
+      final before=length;«removeWhere|retainWhere»(lookup.contains);return length«!=|==»before;}''',
+    );
+    keep.emit(
+      'x',
+      'x',
+      take: which == 'removeWhere' ? '!isMember' : 'isMember',
+      keep: take ? 'isMember' : '!isMember',
+    );
+    keep.equal(
+      'mutation flag',
+      'remaining$op n',
+      'removed>0',
+      given: 'n==remaining+removed && removed>=0',
+    );
+  }
+  _random(b);
+  _windows(b);
+  _binary(b);
+}
+
+void _random(Book b) {
+  const prefix = 'KtxIterableRandom';
+  for (final nullable in [true, false]) {
+    final p = b.rule(
+      '$prefix.random${nullable ? "OrNull" : ""}',
+      'Choose an input occurrence, ${nullable ? "null" : "StateError"} on empty. No distribution claim.',
+      ['asHeld', 'defaultRandom', if (!nullable) 'noElement'],
+    );
+    final [test, bound] = p.read(
+      '''{final source=asHeld(this);if(source.«isEmpty|isNotEmpty»)
+     ${nullable ? "return null;" : "throw noElement();"}return source.elementAt((random??defaultRandom).nextInt(source.length«|-1|+1»));}''',
+    );
+    p.equal(
+      'empty case',
+      test == 'isEmpty' ? 'n==0' : 'n!=0',
+      'n==0',
+      given: 'n>=0',
+    );
+    p.prove(
+      'all and only legal choices',
+      '(i>=0 && i<n$bound)==(0<=i && i<n)',
+      given: 'n>0',
+    );
+  }
+  final p = b.rule(
+    '$prefix.shuffled',
+    'Fresh copy, same multiplicities under the SDK shuffle contract.',
+    ['copyOf'],
+  );
+  p.read('=>copyOf(this)..shuffle(random);');
+  // A permutation is a composition of swaps. Count contributions
+  // of the two affected positions for an arbitrary observed element.
+  p.equal(
+    'one transposition',
+    'rest+(a==q?1:0)+(c==q?1:0)',
+    '(c==q?1:0)+(a==q?1:0)+rest',
+  );
+}
+
+const _max = '9223372036854775807';
+const _half = '4611686018427387904';
+
+void _windows(Book b) {
+  final p = b.rule(
+    'windowsOf',
+    'Visit starts 0, step, ... below length. Drop incomplete windows unless partial, then truncate.',
+  );
+  final [size, step, threshold, partial, full, clip, sub] = p.read("""{
+  if(size«<=|<»0){throw ArgumentError.value(size,'size','Must be greater than zero');}
+  if(step«<=|<»0){throw ArgumentError.value(step,'step','Must be greater than zero');}
+  final int count;
+  if(partial){count=length«==|!=»0?0:(length-«1|0»)~/step+1;}
+  else{count=length«<|<=»size?0:(length-size)~/step+1;}
+  return List.generate(count,(index){final start=index*step;
+    return window(start,start+«min|max»(size,length«-|+»start));});}""");
+  const positive = 'size>0 && step>0';
+  p.equal('domain', '!(size$size 0 || step$step 0)', positive);
+  const inv = '$positive && 0<=i && i<n && n<=$_half && step<=$_max';
+  const limit = '(isPartial?n-1:n-size)';
+  p.equal(
+    'empty window range',
+    'isPartial?n$threshold 0:n$full size',
+    '$limit<0',
+    given: '$positive && n>=0',
+  );
+  p.equal(
+    'inclusive last start',
+    'isPartial?n-$partial:n-size',
+    limit,
+    given: '$positive && n>=0',
+  );
+  // For a nonnegative dividend, the last start is quotient * step.
+  // Eliminate the product with the Euclidean division identity.
+  p.prove(
+    'last start fits and the next is out of range',
+    '0<=last && last< n && last<=$limit && last+step>$limit',
+    given:
+        '$positive && $limit>=0 && last>=0 && last+rem==$limit && rem>=0 && rem<step',
+  );
+  p.prove(
+    'count fits the VM',
+    '1<=q+1 && q+1<=n && q+1<=$_max',
+    given: '$positive && 0<=q && q<=$limit && n<=$_max',
+  );
+  final left = '(n$sub i)';
+  final end = '(i+(size${clip == "min" ? "<" : ">"}$left?size:$left))';
+  const stop = 'i>$limit';
+  p.equal('include', '!($stop)', 'isPartial || size<=n-i', given: inv);
+  p.model("""
+ /// @requires i >= 0 && i < n && size > 0
+ /// @ensures result > i && result <= n
+ /// @ensures result - i == size || result == n
+ int windowEnd(int i, int n, int size) {
+   final left = n $sub i;
+   return i + (size ${clip == "min" ? "<" : ">"} left ? size : left);
+ }
+ """);
+  p.equal('clamped end', end, 'i+size<n?i+size:n', given: '$inv && !($stop)');
+  p.prove(
+    'every emitted interval is safe',
+    'i<$end && $end<=n && $end<=$_max',
+    given: '$inv && !($stop)',
+  );
+  p.prove(
+    'early exit skips no complete window',
+    'later+size>n',
+    given: '$inv && $stop && later>=i',
+  );
+  p.prove(
+    'VM maximum size regression',
+    '$end==2 && !($stop)',
+    given: 'i==1 && step==1 && size==$_max && n==2 && isPartial',
+  );
+  for (final owner in [transform, 'KtxString']) {
+    final list = owner == transform;
+    final api = b.rule(
+      '$owner.windowed',
+      'Project each windowsOf interval onto ${list ? "list elements" : "UTF-16 code units"}.',
+      ['windowsOf', if (list) 'asList'],
+    );
+    const args =
+        'size:«size|step»,step:«step|size»,partial:«partialWindows|!partialWindows»,';
+    final [s, d, f] = api.read(
+      list
+          ? '{final source=asList(this);return windowsOf(source.length,source.sublist,$args);}'
+          : '=>windowsOf(length,substring,$args);',
+    );
+    api.call(
+      'windowsOf',
+      [s, d, f.startsWith('!') ? '!isPartial' : 'isPartial'],
+      ['size', 'step', 'isPartial'],
+    );
+    final chunk = b.rule(
+      '$owner.chunked',
+      'Consecutive nonempty blocks cover every input occurrence exactly once.',
+      ['$owner.windowed'],
+    );
+    final [stride, keep] = chunk.read(
+      '=>windowed(size,step:«size|1»,partialWindows:«true|false»);',
+    );
+    const base =
+        'size>0 && size<=$_max && 0<=i && i<n && n<=$_half && (i==0 || size<n)';
+    chunk.prove(
+      'touching boundaries',
+      'i+$stride==i+size',
+      given: '$base && i+size<n',
+    );
+    chunk.prove(
+      'last block',
+      'i+size==n || $keep',
+      given: '$base && i+size>=n',
+    );
+  }
+}
+
+void _binary(Book b) {
+  const search = 'KtxListSearch';
+  final p = b.rule(
+    '$search._binarySearch',
+    'On a sorted range return an equal index or the negated insertion position minus one.',
+  );
+  final [initial, guard, shift, lt, advance, gt, retreat, offset] = p.read('''{
+    var low=fromIndex;var high=RangeError.checkValidRange(fromIndex,toIndex,length)-«1|0»;
+    while(low «<=|<» high){
+      final middle=(low+high)>>>«1|2»;final result=comparison(this[middle]);
+      if(result«<|<=»0){low=middle+«1|0»;}else if(result«>|>=»0){high=middle-«1|0»;}
+      else{return middle;}}
+    return -(low+«1|0»);}''');
+  // For an arbitrary index j, the sign of its comparison is monotone.
+  // The range [a,b) is fixed. The invariant excludes both discarded sides.
+  const range = '0<=a && a<=b && b<=4611686018427387904';
+  const inv = '$range && a<=lo && lo<=hi+1 && hi<b';
+  const left = '(j>=lo || v<0)';
+  const right = '(j<=hi || v>0)';
+  final entry = '$inv && lo$guard hi';
+  final mid = '$entry && mid==(lo+hi)~/${1 << int.parse(shift)}';
+  const order = '(j>mid || v<=c) && (j<mid || v>=c)';
+  p.prove(
+    'initial interval',
+    'hi+1==b && lo<=hi+1 && a<=lo && hi<b',
+    given: '$range && lo==a && hi==b-$initial',
+  );
+  p.prove(
+    'initial excluded sets empty',
+    'j>=lo && j<=hi',
+    given: '$range && lo==a && hi==b-$initial && a<=j && j<b',
+  );
+  p.prove('safe midpoint', 'lo<=mid && mid<=hi && lo+hi<=$_max', given: mid);
+  p.prove(
+    'hit',
+    'a<=mid && mid<b && c==0',
+    given: '$mid && !(c$lt 0) && !(c$gt 0)',
+  );
+  for (final lower in [true, false]) {
+    final branch = lower ? 'c$lt 0' : '!(c$lt 0) && c$gt 0';
+    final l = lower ? 'mid+$advance' : 'lo', h = lower ? 'hi' : 'mid-$retreat';
+    final pre = '$mid && $branch';
+    p.prove(
+      'strict shrink ${lower ? "right" : "left"}',
+      'a<=$l && $l<=$h+1 && $h<b && ($h)-($l)<hi-lo',
+      given: pre,
+    );
+    p.prove(
+      'preserve exclusions ${lower ? "right" : "left"}',
+      '(j>=$l || v<0) && (j<=$h || v>0)',
+      given: '$pre && $order && a<=j && j<b && $left && $right',
+    );
+  }
+  final stop = '$inv && !(lo$guard hi)';
+  p.model("""
+ /// @requires lo >= 0 && lo <= 4611686018427387904
+ /// @ensures result < 0 && -result - 1 == lo
+ int encodeMiss(int lo) => -(lo + $offset);
+ """);
+  p.prove(
+    'insertion encoding',
+    'lo==hi+1 && -(lo+$offset)<0 && -(-(lo+$offset))-1==lo',
+    given: stop,
+  );
+  p.prove(
+    'strict split',
+    '(j<lo && v<0) || (j>=lo && v>0)',
+    given: '$stop && a<=j && j<b && $left && $right',
+  );
+
+  for (final by in [true, false]) {
+    final api = b.rule(
+      '$search.binarySearch${by ? "By" : ""}',
+      'Search by ${by ? "projected nullable key" : "custom or natural order"} on the validated half-open range.',
+      ['$search._binarySearch', if (by) 'compareValues'],
+    );
+    final [l, r] = api.read(
+      by
+          ? '=>_binarySearch((candidate)=>compareValues(«selector(candidate)|key»,«key|selector(candidate)»),fromIndex,toIndex,);'
+          : '{if(comparator==null){if(this case final List<Comparable<Object?>> self){return self._binarySearch((candidate)=>candidate.compareTo(element),fromIndex,toIndex,);}}final compare=comparator??(T a,T b)=>(a as Comparable<Object?>).compareTo(b);return _binarySearch((candidate)=>compare(«candidate|element»,«element|candidate»),fromIndex,toIndex,);}',
+    );
+    api.equal(
+      'compare candidate against the target',
+      'cmp($l,$r)',
+      by ? 'cmp(selector(candidate),key)' : 'cmp(candidate,element)',
+    );
+    api.prove(
+      'validated range',
+      '0<=fromIndex && fromIndex<=end && end<=n',
+      given: '0<=fromIndex && fromIndex<=n && (hasEnd ? fromIndex<=toIndex && toIndex<=n : true) && end==(hasEnd?toIndex:n)',
+    );
+  }
+}
