@@ -156,8 +156,8 @@ extension KtxIterableAggregate<T> on Iterable<T> {
     if (self is List<T> &&
         (elements is List<T> || elements is Set<T>) &&
         elements.length <= self.length ~/ 2) {
-      // Make a set of the few elements instead of one of the whole list.
-      final missing = elements.toSet();
+      // Use the list's ==. A set's toSet() can preserve custom equality.
+      final missing = <Object?>{...elements};
       if (missing.isEmpty) return true;
       for (final element in self) {
         if (missing.remove(element) && missing.isEmpty) return true;
