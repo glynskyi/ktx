@@ -57,7 +57,7 @@ jobs:
       - name: Prove stable sorting and reject broken implementations
         run: dart run sort/check.dart --mutations --out="$RUNNER_TEMP/proofs/sort"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ktx-verification
           path: ${{ runner.temp }}/proofs
