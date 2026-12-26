@@ -12,6 +12,8 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ```dart
   /// ['pear', 'fig'].sortedWith(compareBy((e) => e.length)); // [fig, pear]
   /// ```
+  ///
+  /// @law stableSortOf(result, this, comparator) && fresh(result)
   @useResult
   List<T> sortedWith(Comparator<T> comparator) {
     final result = copyOf(this);
@@ -33,6 +35,9 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of sortedBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/sortedBy.svg)
+  ///
+  /// @law stableSortOf(result, this, byKey(selector, descending: false)) &&
+  ///   calls(selector) == length
   @useResult
   List<T> sortedBy<R extends Comparable<Object?>>(
     R? Function(T element) selector,
@@ -51,6 +56,9 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ```dart
   /// ['Xi', 'Alpha', 'Beta'].sortedByDescending((e) => e.length); // [Alpha, Beta, Xi]
   /// ```
+  ///
+  /// @law stableSortOf(result, this, byKey(selector, descending: true)) &&
+  ///   calls(selector) == length
   @useResult
   List<T> sortedByDescending<R extends Comparable<Object?>>(
     R? Function(T element) selector,
@@ -62,6 +70,9 @@ extension KtxIterableSort<T> on Iterable<T> {
 
   /// Appends the elements to [destination], sorts it with [comparator] and
   /// returns it.
+  ///
+  /// @law stableSortOf(destination, concat(old(destination), this),
+  ///   comparator) && identical(result, destination)
   @Deprecated('Use sortedWith instead. Will be removed in 3.0.0.')
   List<T> sortTo(List<T> destination, Comparator<T> comparator) {
     destination.addAll(this);
@@ -77,6 +88,8 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ```dart
   /// ['fig', 'apple'].isSortedWith(compareBy((e) => e.length)); // true
   /// ```
+  ///
+  /// @law result == ordered(this, order: comparator, descending: false)
   bool isSortedWith(Comparator<T> comparator) => isOrdered(this, comparator);
 
   /// Whether the values produced by [selector] are in ascending order.
@@ -87,6 +100,8 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ```dart
   /// ['fig', 'pear', 'apple'].isSortedBy((e) => e.length); // true
   /// ```
+  ///
+  /// @law result == ordered(this, by: selector, descending: false)
   bool isSortedBy<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) => isOrdered(map(selector), compareValues);
@@ -99,6 +114,8 @@ extension KtxIterableSort<T> on Iterable<T> {
   /// ```dart
   /// ['apple', 'pear', 'fig'].isSortedByDescending((e) => e.length); // true
   /// ```
+  ///
+  /// @law result == ordered(this, by: selector, descending: true)
   bool isSortedByDescending<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) => isOrdered(map(selector), (R? a, R? b) => compareValues(b, a));
@@ -130,6 +147,8 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```dart
   /// [3, 1, 2].sorted(); // [1, 2, 3]
   /// ```
+  ///
+  /// @law stableSortOf(result, this, comparator ?? naturalOrder())
   @useResult
   List<T> sorted([Comparator<T>? comparator]) =>
       sortedWith(comparator ?? naturalOrder());
@@ -139,6 +158,8 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```dart
   /// [3, 1, 2].sortedDescending(); // [3, 2, 1]
   /// ```
+  ///
+  /// @law stableSortOf(result, this, reverseOrder())
   @useResult
   List<T> sortedDescending() => sortedWith(reverseOrder());
 
@@ -151,6 +172,8 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```dart
   /// [1, 2, 2, 5].isSorted(); // true
   /// ```
+  ///
+  /// @law result == ordered(this, order: comparator, descending: false)
   bool isSorted([Comparator<T>? comparator]) =>
       isOrdered(this, comparator ?? naturalOrder());
 
@@ -162,6 +185,8 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```dart
   /// [5, 2, 2, 1].isSortedDescending(); // true
   /// ```
+  ///
+  /// @law result == ordered(this, by: natural, descending: true)
   bool isSortedDescending() => isOrdered(this, (T a, T b) => b.compareTo(a));
 
   /// The largest element.
@@ -171,6 +196,8 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```dart
   /// [3, 9, 2].max; // 9
   /// ```
+  ///
+  /// @law result == firstBest(this, largest: true, empty: StateError)
   T get max {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
@@ -182,6 +209,8 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```dart
   /// <int>[].maxOrNull; // null
   /// ```
+  ///
+  /// @law result == firstBest(this, largest: true, empty: null)
   T? get maxOrNull {
     final iterator = this.iterator;
     return iterator.moveNext() ? bestOf(iterator, largest: true) : null;
@@ -194,6 +223,8 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```dart
   /// [3, 9, 2].min; // 2
   /// ```
+  ///
+  /// @law result == firstBest(this, largest: false, empty: StateError)
   T get min {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
@@ -205,6 +236,8 @@ extension KtxComparableIterable<T extends Comparable<Object>> on Iterable<T> {
   /// ```dart
   /// <int>[].minOrNull; // null
   /// ```
+  ///
+  /// @law result == firstBest(this, largest: false, empty: null)
   T? get minOrNull {
     final iterator = this.iterator;
     return iterator.moveNext() ? bestOf(iterator, largest: false) : null;

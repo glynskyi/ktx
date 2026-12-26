@@ -9,9 +9,12 @@ library meta;
 
 /// Marks a function that returns a changed copy, so that the analyzer reports
 /// a call that ignores the result.
+///
+/// @law identical(useResult, const UseResult._())
 const UseResult useResult = UseResult._();
 
 /// The type of [useResult].
 final class UseResult {
+  /// @law constantInstance(UseResult, fields: 0)
   const UseResult._();
 }

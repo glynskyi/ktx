@@ -9,7 +9,7 @@ void aggregate(Book b) {
   final rule = b.rule;
   final count = rule(
     'KtxIterableCount.count',
-    'Number of matches, or cardinality for an omitted predicate.',
+    'result == matches(this, predicate)',
   );
   final [base, op] = count.read(
     '{if(predicate==null)return length;var count=«0|1»;for($iterable){if(predicate(element))count«++|--»;}return count;}',
@@ -24,7 +24,7 @@ void aggregate(Book b) {
   count.equal('without predicate', 'n', 'allHits', given: 'allHits==n && n>=0');
   final none = rule(
     'KtxIterableCount.none',
-    'True iff the number of matches is zero.',
+    'result == (matches(this, predicate) == 0)',
   );
   final [any] = none.read(
     '=>predicate==null?isEmpty:«!any(predicate)|any(predicate)»;',
@@ -42,7 +42,7 @@ void aggregate(Book b) {
           : (last ? 'findLast' : 'find');
       final p = rule(
         '$_a.$id',
-        '${last ? "Last" : "First"} matching ${index ? "index or -1" : "element or null"}.',
+        'result == ${last ? "last" : "first"}${index ? "Index" : "Match"}(this, predicate, missing: ${index ? "-1" : "null"})',
       );
       final init = index ? 'var index=0;' : '';
       final advance = index ? 'index++;' : '';
@@ -107,7 +107,7 @@ void aggregate(Book b) {
   }
   final nullable = rule(
     '$_a.firstNotNullOfOrNull',
-    'First non-null transform result, otherwise null.',
+    'result == firstNonNull(this, transform, missing: null)',
   );
   final [value] = nullable.read(
     '{for($iterable){if(transform(element)case final result?)return «result|null»;}return null;}',
@@ -120,7 +120,7 @@ void aggregate(Book b) {
   );
   final throwing = rule(
     '$_a.firstNotNullOf',
-    'Return that first non-null result or throw StateError.',
+    'result == firstNonNull(this, transform, missing: StateError)',
     ['$_a.firstNotNullOfOrNull'],
   );
   throwing.read(
@@ -135,7 +135,7 @@ void aggregate(Book b) {
 
   final contains = rule(
     '$_a.containsAll',
-    'Every requested key belongs to the receiver, using the receiver’s equality.',
+    'result == elements._quantifier(this.contains)',
   );
   final [missing, done, test] = contains.read(
     '''{final self=this;
@@ -165,20 +165,21 @@ void aggregate(Book b) {
     'isRemoved && left==1',
     given: 'left>0',
   );
+  final every = contains.operand('_quantifier') == 'every';
   contains.fold(
     '${test == "every"}',
-    'true',
+    '$every',
     test == 'every' ? 'isOk && isMember' : 'isOk || isMember',
-    'misses+(isMember?0:1)==0',
-    given: 'misses>=0 && (isOk==(misses==0))',
+    every ? 'misses+(isMember?0:1)==0' : 'hits+(isMember?1:0)>0',
+    given: every
+        ? 'misses>=0 && (isOk==(misses==0))'
+        : 'hits>=0 && (isOk==(hits>0))',
   );
   for (final distinct in [true, false]) {
     final name = distinct ? 'allDistinct' : 'allEqual';
     final p = rule(
       '$_a.$name',
-      distinct
-          ? 'No key occurs twice.'
-          : 'Empty or every value equals the first.',
+      'result == ${distinct ? "pairwiseDistinct" : "equalToFirst"}(this)',
     );
     final [test] = p.read(
       distinct
@@ -196,9 +197,11 @@ void aggregate(Book b) {
       'priorBad+(($bad)?1:0)==0',
       given: 'priorBad>=0 && isOk==(priorBad==0) && occurs>=0 && (isSeen==(occurs>0))',
     );
-    final by = rule('$_a.${name}By', '$name on exactly the projected keys.', [
-      '$_a.$name',
-    ]);
+    final by = rule(
+      '$_a.${name}By',
+      'result == ${distinct ? "pairwiseDistinct" : "equalToFirst"}(map(selector))',
+      ['$_a.$name'],
+    );
     final [fn] = by.read('=>map(«selector|itself»).$name();');
     by.emit('$fn(x)', 'selector(x)');
   }
@@ -218,8 +221,8 @@ void _numbers(Book b) {
     final p = b.rule(
       id,
       avg
-          ? 'NaN on empty, otherwise a left-to-right double fold divided by count.'
-          : 'Dart left-add fold from typed zero. Mathematical integer sum when every partial result fits.',
+          ? 'result == meanLeft(this, empty: double.nan)'
+          : 'result == sumLeft(${selector ? "map(selector)" : "this"}, zero: typedZero)',
     );
     final values = p.read(
       avg
@@ -286,7 +289,11 @@ void _extrema(Book b) {
     final keyed = name == 'bestBy';
     final best = b.rule(
       name,
-      'First optimal occurrence under a total preorder${keyed ? ", with its cached key" : ""}.',
+      'result == firstBest(remaining(iterator), largest: largest${keyed
+          ? ", withKey: selector"
+          : name == "bestWith"
+          ? ", order: comparator"
+          : ""})',
     );
     final slots = best.read(
       '''{var best=iterator.current;${keyed ? "var bestKey=selector(best);" : ""}
@@ -341,7 +348,11 @@ void _extrema(Book b) {
         final mapped = suffix == 'OfWith';
         final p = b.rule(
           id,
-          'First ${max ? "maximum" : "minimum"} ${keyResult ? "projected key" : "element"}, ${nullable ? "null" : "StateError"} on empty.',
+          'result == firstBest(this, largest: _largest${suffix.isEmpty || suffix == "With"
+              ? ""
+              : keyResult
+              ? ", project: selector"
+              : ", by: selector"}${withCmp ? ", order: comparator" : ""}, empty: _empty)',
           [helper, if (!nullable) 'noElement'],
         );
         final type = withCmp && nullable ? (mapped ? '<R>' : '<T>') : '';
@@ -359,13 +370,14 @@ void _extrema(Book b) {
         p.equal(
           'preferred direction',
           slots.first == 'true' ? 'rank>oldRank' : 'rank<oldRank',
-          max ? 'rank>oldRank' : 'rank<oldRank',
+          p.operand('_largest') == 'true' ? 'rank>oldRank' : 'rank<oldRank',
         );
         final empty = nullable ? 'nil' : 'error';
+        final expectedEmpty = p.operand('_empty') == 'null' ? 'nil' : 'error';
         p.equal(
           'empty and projection',
           'n>0?${projection == "1" ? "winner" : "project(winner)"}:$empty',
-          'n==0?$empty:${keyResult ? "project(winner)" : "winner"}',
+          'n==0?$expectedEmpty:${keyResult ? "project(winner)" : "winner"}',
           given: 'n>=0',
         );
       }

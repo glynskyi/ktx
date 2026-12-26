@@ -32,6 +32,8 @@ above `buildList` includes
 
 ```text
 /// @ensures calls(builderAction) == 1
+///
+/// @law result == frozenSnapshot(emptyList(), builderAction)
 ```
 
 On any normal return, the builder ran exactly once. The result can still
@@ -49,25 +51,73 @@ builder.add(2);
 saved; // [1]
 ```
 
+## Read the law above a method
+
+Search for `/// @law` in `lib/` or follow a member in the
+[inventory](https://github.com/glynskyi/ktx/blob/master/verification/coverage.md).
+For `mapNotNull`, the comment is a Dart collection expression. The `?`
+skips nulls. The order and multiplicity of the remaining items matter.
+
+```text
+/// @law `result == [for (final x in this) ?transform(x)]`
+```
+
+For `containsAll`, the receiver decides equality. For `sortedBy`,
+`stableSortOf` means that the output contains every input occurrence
+in order by the selected key, preserving the original order of ties.
+
+```text
+/// @law result == elements.every(this.contains)
+
+/// @law stableSortOf(result, this, byKey(selector, descending: false)) &&
+///   calls(selector) == length
+```
+
+These expressions describe mathematical results. Collection equality
+compares contents and order, `identical` checks object identity, and
+`old(this)` takes a snapshot before a mutation. Model operations such as
+`stableSortOf` are defined by the KTX verification rules. They require
+the [project runner](https://github.com/glynskyi/ktx/tree/master/verification).
+
+## Inside the search loop
+
+The binary search works on a sorted range. At each iteration, a negative
+comparison has ruled out the left prefix and a positive comparison has
+ruled out the right suffix. The interval boundaries are half-open in
+`forall`. For the loop itself, `high` is inclusive.
+
+```text
+// @invariant fromIndex <= low && low <= high + 1 && high < (toIndex ?? length)
+// @invariant forall(fromIndex, low, (i) => comparison(this[i]) < 0)
+// @invariant forall(high + 1, toIndex ?? length, (i) => comparison(this[i]) > 0)
+// @decreases high - low + 1
+```
+
+The last line counts remaining candidates. Every iteration either returns
+a match or reduces this nonnegative count. When it reaches zero, `low`
+is the insertion point. The model checks both branches and the encoding
+`-(low + 1)` of an unsuccessful search.
+
 ## What runs in CI
 
-The [inventory for 2.2.2](https://github.com/glynskyi/ktx/blob/2.2.2/verification/coverage.md)
+The [current inventory](https://github.com/glynskyi/ktx/blob/master/verification/coverage.md)
 links each claim to the Dart source. The 242 public entries include
 methods, functions, properties, a constructor and compatibility adapters.
-The checker compares their names with Dartdoc and tracks 29 internal
-declarations as well. A new member or an unfamiliar implementation
+The checker compares their names and rendered laws with Dartdoc and
+tracks 29 internal declarations as well. A new member or an unfamiliar implementation
 requires review.
 
 | Check | What it establishes |
 | --- | --- |
-| Pur CLI | Seven source contracts on builders and callbacks. A lock file catches removed or changed clauses. |
+| Pur source checks | 271 `@law` declarations, seven `@ensures` clauses and four loop clauses. A lock file catches removals and changes. |
 | Pur and the KTX models | Pur translates 15 collection implementations from Dart syntax and checks 12 clauses on arithmetic fragments. The other rules use reviewed patterns for specific Dart operations. |
 | Z3 and cvc5 | Each checks 635 conditions across the models. 193 public entries have local solver checks. The other 49 reduce to operations such as record projection or calls to checked members. |
 | Dafny | The sorting model terminates and preserves order, occurrences and ties. It includes the path that sorts indices before retrieving records. |
 
 Both solvers must find the premises of each condition satisfiable and
 rule out a counterexample. CI also requires them to detect 60 deliberate
-changes. The sorting proof has seven separate negative tests, including
+implementation changes and 12 false contracts with the code unchanged.
+The sorting proof has seven separate negative tests, including
 taking the right-hand item first on a tie.
 
 One example came from the faster `containsAll` in 2.2.2. A list looking
@@ -96,7 +146,7 @@ real Dart code, including error paths and the examples in this guide.
 * String offsets count UTF-16 code units. Code-point reversal assumes
   well-formed UTF-16. Random choices are checked for valid positions only.
 
-[Run the checks from a checkout](https://github.com/glynskyi/ktx/tree/2.2.2/verification)
+[Run the checks from a checkout](https://github.com/glynskyi/ktx/tree/master/verification)
 or [inspect a CI run](https://github.com/glynskyi/ktx/actions/workflows/ci.yml).
 Pur and the solvers are development tools. Applications using KTX do not
 install them.

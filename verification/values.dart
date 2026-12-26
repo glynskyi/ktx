@@ -5,7 +5,7 @@ void values(Book book) {
   for (final take in [true, false]) {
     final p = rule(
       'KtxScope.take${take ? "If" : "Unless"}',
-      'Keep the receiver iff the predicate is ${take ? "true" : "false"}.',
+      'result == (predicate(this) ? _then : _else)',
     );
     final [yes, no] = p
         .read('=> predicate(this) ? «this|null» : «this|null»;')
@@ -14,13 +14,13 @@ void values(Book book) {
     p.equal(
       'nullable selection',
       'isMatch ? $yes : $no',
-      take ? '!isMatch ? nil : x' : '!isMatch ? x : nil',
+      '!isMatch ? ${p.operand("_else") == "this" ? "x" : "nil"} : ${p.operand("_then") == "this" ? "x" : "nil"}',
     );
   }
   for (final let in [true, false]) {
     final p = rule(
       'KtxScope.${let ? "let" : "also"}',
-      'Call once with the receiver and return ${let ? "the result" : "the receiver"}.',
+      'calls(block) == 1 && result == ${let ? "block(this)" : "this"}',
     );
     final [arg] = p.read(
       let ? '=> block(«this|null»);' : '{block(«this|null»);return this;}',
@@ -29,7 +29,7 @@ void values(Book book) {
     p.equal('call trace', 'event($receiver)', 'event(x)');
     p.equal('value', let ? 'block($receiver)' : 'x', let ? 'block(x)' : 'x');
   }
-  final repeat = rule('repeat', 'Call exactly on [0, max(0,times)) in order.');
+  final repeat = rule('repeat', 'trace(action) == range(0, max(0, times))');
   final [start, op, update] = repeat.read(
     '{for(var index=«0|1»;index «<|<=» times;index«++|--»){action(index);}}',
   );
@@ -52,20 +52,17 @@ void values(Book book) {
     final slot = '«${positions.join('|')}»';
     final literal = rule(
       'Ktx${kind}ToList.toList',
-      'List of $n fields in record order.',
+      'result == [${positions.join(", ")}]',
     );
     final fields = literal.read('=> [${List.filled(n, slot).join(',')}];');
-    for (final (i, field) in positions.indexed) {
+    for (final i in positions.asMap().keys) {
       final label = ['first', 'second', 'third'][i];
-      final p = rule(
-        'Ktx$kind.$label',
-        'Projection of record component ${i + 1}.',
-      );
+      final p = rule('Ktx$kind.$label', 'result == this._projection');
       final [got] = p.read('=> $slot;');
       p.equal(
         'projection',
         'component${got.substring(1)}',
-        'component${field.substring(1)}',
+        'component${p.operand("_projection").substring(1)}',
       );
       literal.equal(
         'index $i',
@@ -74,7 +71,7 @@ void values(Book book) {
       );
     }
   }
-  final pair = rule('KtxTo.to', 'Pair with receiver first, argument second.', [
+  final pair = rule('KtxTo.to', 'result == (this, that)', [
     'KtxPair.first',
     'KtxPair.second',
   ]);
@@ -95,7 +92,7 @@ void values(Book book) {
     final name = kind.toLowerCase();
     final p = rule(
       'build$kind',
-      'One builder call on an empty $name, followed by an unmodifiable snapshot.',
+      'result == frozenSnapshot(empty$kind(), builderAction)',
     );
     final frozen = kind == 'Map'
         ? 'UnmodifiableMapView({...map})'
@@ -121,7 +118,7 @@ void values(Book book) {
   ]) {
     final p = rule(
       'KtxNullable$kind.orEmpty',
-      'Preserve identity when present, otherwise supply an empty $kind.',
+      'result == (this ?? empty$kind())',
     );
     final [action] = p.read('=> this ?? «$empty|this»;');
     p.equal(
@@ -132,7 +129,7 @@ void values(Book book) {
     if (kind == 'Map' || kind == 'Iterable') {
       final test = rule(
         'KtxNullable$kind.isNullOrEmpty',
-        'True exactly for null or cardinality zero.',
+        'result == (this == null || isEmpty)',
       );
       final [fallback] = test.read('=> this?.isEmpty ?? «true|false»;');
       test.equal(
@@ -146,7 +143,7 @@ void values(Book book) {
   for (final kind in ['List', 'Set', 'IterableTransform', 'Map']) {
     final p = rule(
       'Ktx$kind.ifEmpty',
-      'Call the fallback exactly when empty and otherwise keep identity.',
+      'result == (isEmpty ? defaultValue() : this)',
     );
     final [guard] = p.read('=> «isEmpty|isNotEmpty» ? defaultValue() : this;');
     final test = guard == 'isEmpty' ? 'n==0' : 'n!=0';
@@ -158,34 +155,27 @@ void values(Book book) {
     );
     p.equal('calls', '$test ? 1 : 0', 'n>0?0:1', given: 'n>=0');
   }
-  rule('UseResult._', 'Zero-field constant constructor.')
+  rule('UseResult._', 'constantInstance(UseResult, fields: 0)')
     ..read('const UseResult . _ ( ) ;')
     ..equal('field cardinality', '0', '0');
-  rule(
-      'useResult',
-      'The constant annotation is the canonical zero-field instance.',
-      ['UseResult._'],
-    )
+  rule('useResult', 'identical(useResult, const UseResult._())', [
+      'UseResult._',
+    ])
     ..read('const UseResult useResult = UseResult . _ ( ) ;')
     ..equal('constant identity', 'canonical(tag)', 'canonical(tag)');
-  rule(
-      'defaultRandom',
-      'One shared random source on successful initialization.',
-    )
+  rule('defaultRandom', 'sharedInstance(defaultRandom)')
     ..read('final Random defaultRandom = Random ( ) ;')
     ..equal(
       'lazy final getter',
       'isReady ? stored : fresh',
       'isReady ? stored : fresh',
     );
-  rule('noElement', 'Construct StateError for the empty-input branch.')
+  rule('noElement', 'result is StateError')
     ..read("=> StateError('No element');")
     ..equal('error kind', 'stateError', 'stateError');
-  final list = rule(
-    'asList',
-    'Preserve iteration order and reuse an existing list.',
-    ['copyOf'],
-  );
+  final list = rule('asList', 'result == reuseListOrCopy(iterable)', [
+    'copyOf',
+  ]);
   final [branch] = list.read(
     '=> iterable is List<T> ? «iterable|iterable.toList()» : copyOf(iterable);',
   );
@@ -204,7 +194,11 @@ void comparisons(Book book) {
     final reverse = id == 'reverseOrder' || id.endsWith('.reversed');
     final p = rule(
       id,
-      '${reverse ? "Exchange" : "Preserve"} arguments of the underlying comparison.',
+      'result(a, b) == ${id.endsWith(".reversed")
+          ? "this(b, a)"
+          : reverse
+          ? "b.compareTo(a)"
+          : "a.compareTo(b)"}',
     );
     final [l, r] = p.read(
       id.endsWith('.reversed')
@@ -218,7 +212,7 @@ void comparisons(Book book) {
     final last = id == 'nullsLast';
     final p = rule(
       id,
-      'Nulls ${last ? "last" : "first"}, otherwise delegate to the comparison.',
+      '${direct ? "result" : "result(a, b)"} == compareNullable(a, b, nullsLast: $last${direct ? "" : ", order: comparator"})',
     );
     const branch =
         'if(a==null)return b==null?«0|1» : «-1|1»; if(b==null)return «1|-1»;';
@@ -244,7 +238,7 @@ void comparisons(Book book) {
   }
   final chain = rule(
     'compareValuesBy',
-    'First non-zero comparison among the present selectors, in priority order.',
+    'result == lexicographic(a, b, [selector, second, third, fourth, fifth])',
     ['compareValues'],
   );
   const names = ['selector', 'second', 'third', 'fourth', 'fifth'];
@@ -267,7 +261,7 @@ void comparisons(Book book) {
   }
   final factory = rule(
     'compareBy',
-    'Lift the five-selector lexicographic order.',
+    'result(a, b) == lexicographic(a, b, [selector, second, third, fourth, fifth])',
     ['compareValuesBy', 'compareValues'],
   );
   final params = ['a', 'b', ...names];
@@ -294,7 +288,7 @@ void comparisons(Book book) {
     final natural = by && id != 'compareByWith';
     final p = rule(
       then ? 'KtxComparator.$id' : id,
-      '${then ? "On ties use" : "Use"} ${desc ? "reverse" : "forward"} ${by ? "key" : "element"} comparison.',
+      'result(a, b) == ${then ? "onTie(this(a, b), " : ""}${by ? "keyOrder(selector, ${natural ? "compareValues" : "comparator"})" : "comparator"}(${desc ? "b, a" : "a, b"})${then ? ")" : ""}',
       natural ? ['compareValues'] : [],
     );
     final key = by ? 'selector(«a|b»)' : '«a|b»';

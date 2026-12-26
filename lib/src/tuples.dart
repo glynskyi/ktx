@@ -27,6 +27,8 @@ extension KtxPair<A, B> on (A, B) {
   /// ```dart
   /// ('age', 42).first; // age
   /// ```
+  ///
+  /// @law result == this.$1
   A get first => $1;
 
   /// The second value, the same as `$2`.
@@ -34,6 +36,8 @@ extension KtxPair<A, B> on (A, B) {
   /// ```dart
   /// ('age', 42).second; // 42
   /// ```
+  ///
+  /// @law result == this.$2
   B get second => $2;
 }
 
@@ -44,6 +48,8 @@ extension KtxTriple<A, B, C> on (A, B, C) {
   /// ```dart
   /// ('age', 42, true).first; // age
   /// ```
+  ///
+  /// @law result == this.$1
   A get first => $1;
 
   /// The second value, the same as `$2`.
@@ -51,6 +57,8 @@ extension KtxTriple<A, B, C> on (A, B, C) {
   /// ```dart
   /// ('age', 42, true).second; // 42
   /// ```
+  ///
+  /// @law result == this.$2
   B get second => $2;
 
   /// The third value, the same as `$3`.
@@ -58,6 +66,8 @@ extension KtxTriple<A, B, C> on (A, B, C) {
   /// ```dart
   /// ('age', 42, true).third; // true
   /// ```
+  ///
+  /// @law result == this.$3
   C get third => $3;
 }
 
@@ -68,6 +78,8 @@ extension KtxPairToList<T> on (T, T) {
   /// ```dart
   /// (1, 2).toList(); // [1, 2]
   /// ```
+  ///
+  /// @law `result == [$1, $2]`
   List<T> toList() => [$1, $2];
 }
 
@@ -78,6 +90,8 @@ extension KtxTripleToList<T> on (T, T, T) {
   /// ```dart
   /// (1, 2, 3).toList(); // [1, 2, 3]
   /// ```
+  ///
+  /// @law `result == [$1, $2, $3]`
   List<T> toList() => [$1, $2, $3];
 }
 
@@ -90,5 +104,7 @@ extension KtxTo<A> on A {
   /// ```dart
   /// 'age'.to(42); // (age, 42)
   /// ```
+  ///
+  /// @law result == (this, that)
   (A, B) to<B>(B that) => (this, that);
 }

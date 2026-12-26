@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 
+import 'package:pur/pur.dart';
 import 'package:pur/translation.dart';
 
 import 'source.dart';
@@ -78,9 +79,91 @@ extension type const _Check((String, String) pair) {
   String get expected => pair.$2;
 }
 
-class Proof(this.member, this.law, this.uses) {
+class Proof(this.member, this.pattern, this.uses) {
   final Member member;
-  final String law;
+
+  /// A fixed theorem conclusion, optionally with operands chosen in @law.
+  /// A null pattern means Pur translates the whole comment independently.
+  final String? pattern;
+  late final LawBinding binding = _bind();
+  String get law => binding.text;
+  int get lawLine => member.lineAt(binding.offset);
+  final _used = <String>{};
+  final _loops = <LoopLaw>[];
+
+  void whileLoop(List<String> invariants, {required String decreases}) {
+    final body = member.node as BlockFunctionBody;
+    final loop = body.block.statements.whereType<WhileStatement>().single;
+    _loops.add(LoopLaw(loop, invariants: invariants, decreases: decreases));
+  }
+
+  LawBinding _bind() {
+    try {
+      final node = member.declaration;
+      final template = pattern;
+      if (template == null) return LawBinding.collection(node);
+      final choices = <String, Set<String>>{
+        '_left': {'0', '1'},
+        '_right': {'0', '1'},
+        '_bias': {'0', '1'},
+        '_quantifier': {'any', 'every'},
+        '_direction': {'true', 'false'},
+        '_largest': {'true', 'false'},
+        '_empty': {'null', 'StateError'},
+        '_then': {'this', 'null'},
+        '_else': {'this', 'null'},
+        '_width': {'size', 'step'},
+        '_stride': {'size', 'step'},
+        '_partial': {'partialWindows', 'true', 'false'},
+        '_calls': {
+          member.id == 'stableSortBy' ? 'list.length' : 'length',
+          '0',
+          '1',
+        },
+        '_occurrence': {'first', 'last'},
+        '_projection': {
+          r'$1',
+          r'$2',
+          if (member.id.startsWith('KtxTriple.')) r'$3',
+        },
+      };
+      final patterns = [
+        template,
+        for (final loop in _loops) ...[...loop.invariants, loop.decreases],
+      ];
+      return LawBinding.bind(
+        node,
+        template,
+        loops: _loops,
+        parameters: {
+          for (final name in RegExp(
+            r'\b_\w+\b',
+          ).allMatches(patterns.join(' ')).map((m) => m[0]!).toSet())
+            name: ?choices[name],
+        },
+      );
+    } on FormatException catch (e) {
+      throw StateError('${member.location}: ${e.message}');
+    }
+  }
+
+  /// Terms substituted into the *specification* side of the proof.
+  String operand(String name) {
+    _used.add(name);
+    return binding.values[name]!;
+  }
+
+  void validateParameters() {
+    final unused = binding.values.keys.toSet().difference(_used);
+    if (unused.isNotEmpty) {
+      throw StateError('${member.id}: unused operands $unused');
+    }
+  }
+
+  late final CollectionEquation goal = collectionGoal(
+    binding,
+    member.node as FunctionBody,
+  );
   final List<String> uses;
   final conditions = <Condition>[];
   final reductions = <String>[];
@@ -90,8 +173,8 @@ class Proof(this.member, this.law, this.uses) {
   String? schema;
   CollectionEquation? equation;
 
-  /// Only the domain and output shape are part of the specification here.
-  /// The implementation's predicate, key and payload come from the AST.
+  /// Translate the implementation and its law independently. Validate their
+  /// shape before passing each side of the recurrence to the model.
   CollectionEquation derive(
     String input, {
     bool map = false,
@@ -101,7 +184,11 @@ class Proof(this.member, this.law, this.uses) {
     if (member.consumed) throw StateError('Duplicate proof of ${member.id}');
     try {
       final result = translateCollection(member.node as FunctionBody);
-      if (result.source != input ||
+      if (goal.source != input ||
+          (goal.key != null) != map ||
+          goal.spread != spread ||
+          goal.destination != destination ||
+          result.source != input ||
           (result.key != null) != map ||
           result.spread != spread ||
           result.destination != destination) {
@@ -174,13 +261,15 @@ class Proof(this.member, this.law, this.uses) {
 class Book(this.surface) {
   final Surface surface;
   final all = <String, Proof>{};
-  Proof rule(String id, String law, [List<String> uses = const []]) {
+  Proof rule(String id, String? law, [List<String> uses = const []]) {
     final member = surface.members[id];
     if (member == null || all.containsKey(id)) {
       throw StateError('Missing or duplicated declaration $id');
     }
     return all[id] = Proof(member, law, uses);
   }
+
+  Proof collection(String id) => rule(id, null);
 
   void close() {
     final missing = surface.members.keys.toSet().difference(all.keys.toSet());
@@ -196,6 +285,7 @@ class Book(this.surface) {
           p.law.isEmpty) {
         throw StateError('Incomplete proof: $id');
       }
+      p.validateParameters();
       p.uses.forEach(visit);
       active.remove(id);
       done.add(id);
@@ -220,7 +310,8 @@ class Batch {
     for (final c in p.conditions.where(
       (c) => refute == null || c.title == refute,
     )) {
-      final label = '${p.member.location} / ${c.title}';
+      final label =
+          '${p.member.path}:${p.lawLine} (${p.member.id}) / ${c.title}';
       final f = _Formula();
       try {
         final given = f.parse(c.when), goal = f.parse(c.goal);
@@ -234,12 +325,9 @@ class Batch {
           ..writeln('(assert (not $goal))')
           ..writeln('(check-sat)')
           ..writeln('(pop 1)');
-        _checks.add(_Check(('$label (inconsistent assumptions)', 'sat')));
+        _checks.add(_Check(('$label (assumptions)', 'sat')));
         _checks.add(
-          _Check((
-            '$label (negated conclusion)',
-            refute == null ? 'unsat' : 'sat',
-          )),
+          _Check(('$label\n  @law ${p.law}', refute == null ? 'unsat' : 'sat')),
         );
       } catch (e) {
         throw StateError('$label\n${c.when} |- ${c.goal}\n$e');
@@ -257,7 +345,12 @@ class Batch {
     final errors = <String>[];
     for (final (i, check) in _checks.indexed) {
       if (lines[i].trim() != check.expected) {
-        errors.add('${check.label}: ${lines[i]}');
+        final explanation = switch ((check.expected, lines[i].trim())) {
+          ('unsat', 'sat') => 'Counterexample found in the model.',
+          ('sat', 'unsat') => 'The expected witness does not exist.',
+          _ => 'Expected ${check.expected}, received ${lines[i]}.',
+        };
+        errors.add('${check.label}\n  $explanation');
       }
     }
     if (errors.isNotEmpty) throw StateError(errors.join('\n'));

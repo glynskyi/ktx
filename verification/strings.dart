@@ -10,7 +10,7 @@ void strings(Book b) {
   _lines(b);
   final build = b.rule(
     'buildString',
-    'Call builder once on a fresh buffer, return its string snapshot.',
+    'result == bufferSnapshot(builderAction) && calls(builderAction) == 1',
   );
   build.read(
     r"{final buffer=StringBuffer();builderAction(buffer);return '$buffer';}",
@@ -21,10 +21,7 @@ void strings(Book b) {
     'text(action(empty))',
     given: 'built==action(empty)',
   );
-  final blank = b.rule(
-    '$_s.isBlank',
-    'Exactly the strings whose SDK trim result is empty.',
-  );
+  final blank = b.rule('$_s.isBlank', 'result == trim().isEmpty');
   final [hi, cut] = blank.read('''{for(var index=0;index<length;index++){
     final unit=codeUnitAt(index);if(unit==0x20||unit>=0x09&&unit«<=|<»0x0D)continue;
     return unit«>=|>»0x80&&substring(index).trim().isEmpty;}return true;}''');
@@ -41,15 +38,12 @@ void strings(Book b) {
     'isTailBlank',
     given: '0<=u && u<=65535 && !$ascii && (u>=128 || !isTailBlank)',
   );
-  final notBlank = b.rule('$_s.isNotBlank', 'Complement of isBlank.', [
+  final notBlank = b.rule('$_s.isNotBlank', 'result == !isBlank()', [
     '$_s.isBlank',
   ]);
   final [op] = notBlank.read('=>«!|»isBlank();');
   notBlank.equal('complement', '$op(n==0)', 'n>0', given: 'n>=0');
-  final orEmpty = b.rule(
-    'KtxNullableString.orEmpty',
-    'Replace null by the empty string.',
-  );
+  final orEmpty = b.rule('KtxNullableString.orEmpty', 'result == (this ?? "")');
   orEmpty.read("=>this??'';");
   orEmpty.equal(
     'fallback',
@@ -62,7 +56,7 @@ void strings(Book b) {
     final needs = [if (!empty) '$_s.isBlank'];
     final fallback = b.rule(
       '$_s.if$name',
-      'Use the fallback exactly when $predicate holds.',
+      'result == ($predicate ? defaultValue() : this)',
       needs,
     );
     final [test] = fallback.read(
@@ -73,7 +67,7 @@ void strings(Book b) {
     fallback.equal('calls', '$guard?1:0', 'isMatch?1:0');
     final nil = b.rule(
       'KtxNullableString.isNullOr$name',
-      'Null or $predicate.',
+      'result == (this == null || $predicate)',
       needs,
     );
     final [result] = nil.read('=>this?.$predicate??«true|false»;');
@@ -89,7 +83,7 @@ void _cuts(Book b) {
             '${replace ? "replace" : "substring"}${before ? "Before" : "After"}${last ? "Last" : ""}';
         final p = b.rule(
           '$_s.$name',
-          '${replace ? "Replace" : "Extract"} text ${before ? "before" : "after"} the ${last ? "last" : "first"} delimiter, or return the fallback.',
+          'result == ${replace ? "replaceSide" : "extractSide"}(this, delimiter, ${replace ? "replacement, " : ""}side: ${before ? "before" : "after"}, occurrence: _occurrence, missing: missingDelimiterValue ?? this)',
         );
         const position = '«index+delimiter.length|index»';
         final result = replace
@@ -112,7 +106,7 @@ void _cuts(Book b) {
         p.equal(
           'selected occurrence',
           lookup == 'lastIndexOf' ? 'last' : 'first',
-          last ? 'last' : 'first',
+          p.operand('_occurrence'),
         );
         const pre = 'n>=0 && d>=0 && 0<=pos && pos+d<=n && r>=0';
         p.prove('cut fits', '0<=$cut && $cut<=n', given: pre);
@@ -154,7 +148,7 @@ void _cuts(Book b) {
     final id = left ? 'Prefix' : 'Suffix';
     final p = b.rule(
       '$_s.remove$id',
-      'Remove the matching $id once, otherwise keep the input.',
+      'result == stripOne(this, ${left ? "prefix: prefix" : "suffix: suffix"})',
     );
     final [guard] = p.read(
       left ? '=>«startsWith|endsWith»(prefix)?substring(prefix.length):this;' : '=>«endsWith|startsWith»(suffix)?substring(0,length-suffix.length):this;',
@@ -175,7 +169,7 @@ void _cuts(Book b) {
   }
   final both = b.rule(
     '$_s.removeSurrounding',
-    'Remove both matching affixes exactly when they do not overlap.',
+    'result == stripDisjoint(this, prefix, suffix ?? prefix)',
   );
   final [guard] = both.read(
     '''{final ending=suffix??prefix;final end=length-ending.length;
@@ -198,7 +192,7 @@ void _cuts(Book b) {
       final prefix = take != last;
       final p = b.rule(
         '$_s.${take ? "take" : "drop"}${last ? "Last" : ""}',
-        '${take ? "Keep" : "Drop"} up to n ${last ? "trailing" : "leading"} UTF-16 code units.',
+        'result == ${take ? "keepUnits" : "dropUnits"}(this, n, fromEnd: $last)',
         ['countWithin'],
       );
       final [cut] = p.read(
@@ -224,10 +218,7 @@ void _cuts(Book b) {
 }
 
 void _unicode(Book b) {
-  final pair = b.rule(
-    _pair,
-    'A cut is internal to a UTF-16 pair iff preceded by a high surrogate and followed by a low one.',
-  );
+  final pair = b.rule(_pair, 'result == splitsSurrogatePair(this, index)');
   final [lower, upper, hi, lo] = pair.read(
     '''=>index«>|>=»0 && index«<|<=»length &&
     codeUnitAt(index-1)&0xFC00==«0xD800|0xDC00» && codeUnitAt(index)&0xFC00==«0xDC00|0xD800»;''',
@@ -246,7 +237,7 @@ void _unicode(Book b) {
   );
   final replace = b.rule(
     '$_s.replaceFirstChar',
-    'Replace the first code point and retain the remaining units. Empty input makes no call.',
+    'result == mapFirstCodePoint(this, transform)',
     [_pair],
   );
   final [size] = replace.read(
@@ -264,11 +255,9 @@ void _unicode(Book b) {
     'j>=r?unit(j-r+end):replacement(j)',
     given: 'n>=end && end>=1 && r>=0 && j>=0 && j<n-end+r',
   );
-  final reverse = b.rule(
-    '$_s.reversed',
-    'Reverse code points of well-formed UTF-16. No grapheme segmentation.',
-    [_pair],
-  );
+  final reverse = b.rule('$_s.reversed', 'result == reverseCodePoints(this)', [
+    _pair,
+  ]);
   final [offset] = reverse.read(
     '''{final units=Uint16List(length);
     for(var start=0,end=length;start<length;start++){
@@ -301,7 +290,7 @@ void _unicode(Book b) {
   for (final front in [true, false]) {
     final p = b.rule(
       '$_s.common${front ? "Prefix" : "Suffix"}With',
-      'Longest shared ${front ? "prefix" : "suffix"} ending at a code-point boundary.',
+      'result == common${front ? "Prefix" : "Suffix"}(this, other, boundary: codePoint)',
       [_pair],
     );
     final [guard, dir, correction] = p.read(
@@ -358,10 +347,7 @@ void _unicode(Book b) {
 }
 
 void _lines(Book b) {
-  final newline = b.rule(
-    '_lineEnd',
-    'Consume CRLF as one delimiter, or a single CR or LF.',
-  );
+  final newline = b.rule('_lineEnd', 'delimiters(_lineEnd, crlf, cr, lf)');
   newline.read(r"final _lineEnd = RegExp ( r'\r\n|[\r\n]' ) ;");
   newline.equal(
     'match width',
@@ -370,7 +356,7 @@ void _lines(Book b) {
   );
   final lines = b.rule(
     '$_s.lines',
-    'Split on CRLF, CR and LF, retaining empty fields.',
+    'result == splitLines(this, keepEmpty: true)',
     ['_lineEnd'],
   );
   lines.read(r"""=>split(contains('\r')?_lineEnd:'\n');""");
@@ -383,7 +369,7 @@ void _lines(Book b) {
   lines.fold('1', '1', 'prior+1', 'breaks+2', given: 'prior==breaks+1');
   final join = b.rule(
     '_joinLines',
-    'Omit only blank boundary lines, change remaining lines in order and separate with LF.',
+    'result == joinLF(trimBlankEdges(lines).map(change))',
     ['$_s.isNotBlank'],
   );
   final [low, high] = join.read(
@@ -405,7 +391,7 @@ void _lines(Book b) {
   );
   final trim = b.rule(
     '$_s.trimIndent',
-    'Subtract the minimum nonblank indentation with clamping, then join retained lines.',
+    'result == dedent(this, by: minimumNonBlankIndent)',
     [
       '$_s.lines',
       '$_s.isNotBlank',
@@ -427,7 +413,7 @@ void _lines(Book b) {
   trim.equal('clamp', 'n-(n<d?n:d)', 'n>d?n-d:0', given: 'n>=0 && d>=0');
   final margin = b.rule(
     '$_s.trimMargin',
-    'Reject blank prefixes. Strip through the first non-space prefix when present.',
+    'result == stripMargins(this, marginPrefix, rejectBlank: true)',
     ['$_s.isBlank', '$_s.lines', '$_s.drop', '_joinLines'],
   );
   final [fallback] = margin.read(
@@ -442,7 +428,7 @@ void _lines(Book b) {
   );
   final indent = b.rule(
     '$_s.prependIndent',
-    'Prefix nonblank lines. Pad shorter blank lines to the indent width.',
+    'result == indentLines(this, indent, padBlank: true)',
     ['$_s.lines', '$_s.isNotBlank'],
   );
   final [op2] = indent.read(

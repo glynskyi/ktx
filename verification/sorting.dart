@@ -10,17 +10,16 @@ String _le(String x, String y) =>
 String _min(String x, String y) => '($x<$y?$x:$y)';
 
 void sorting(Book b) {
-  final run = b.rule(
-    '_runLength',
-    'A positive, bounded power-of-two insertion run.',
-  );
+  final run = b.rule('_runLength', 'powerOfTwo(_runLength) && _runLength > 0');
   final [width] = run.read(runPattern);
   run.prove('initial width', '$width==16 && $width>0');
-  final p = b.rule(
-    'stableSort',
-    'Stable permutation in place for a total preorder. Compare before committing the copy.',
-    ['_runLength', 'storesRecords', 'copyOf', '_indicesOf', 'elementsAt'],
-  );
+  final p = b.rule('stableSort', 'stableSortOf(list, old(list), comparator)', [
+    '_runLength',
+    'storesRecords',
+    'copyOf',
+    '_indicesOf',
+    'elementsAt',
+  ]);
   final [cut, inc, shift, doubleBy, stride, bypass, tie, head, tail, rest] = p
       .read(sortPattern);
   p.prove(
@@ -211,10 +210,15 @@ void _merge(
   );
 }
 
+String _calls(Proof p) => switch (p.operand('_calls')) {
+  'length' || 'list.length' => 'n',
+  final constant => constant,
+};
+
 void _keySort(Book b) {
   final p = b.rule(
     'stableSortBy',
-    'Stable ordering by cached keys. Exactly n selector calls.',
+    'stableSortOf(list, old(list), byKey(selector, descending: descending)) && calls(selector) == _calls',
     [
       'stableSort',
       'compareValues',
@@ -229,10 +233,11 @@ void _keySort(Book b) {
   final [cut, branch, x, y, u, v, idx] = p.read(byPattern);
   final early = branch == 'return;' ? '0' : '(n>0?1:0)';
   p.prove('a short list needs no permutation', 'n<=1', given: '0<=n && n<$cut');
-  p.equal('selector calls', 'n<$cut?$early:n', 'n', given: 'n>=0');
+  final expectedCalls = _calls(p);
+  p.equal('selector calls', 'n<$cut?$early:n', expectedCalls, given: 'n>=0');
   p.model("""
  /// @requires n >= 0
- /// @ensures result == n
+ /// @ensures result == $expectedCalls
  int selectorCalls(int n) => n < $cut ? $early : n;
  """);
   p.equal(
@@ -255,10 +260,7 @@ void _keySort(Book b) {
 }
 
 void _ordered(Book b) {
-  final p = b.rule(
-    'isOrdered',
-    'True exactly when every adjacent comparison is nonpositive.',
-  );
+  final p = b.rule('isOrdered', 'result == ordered(values, comparator)');
   final [test] = p.read(
     '''{final iterator=values.iterator;if(!iterator.moveNext())return true;var previous=iterator.current;
  while(iterator.moveNext()){final current=iterator.current;if(comparator(previous,current)«>|>=|<»0)return false;previous=current;}return true;}''',
@@ -305,7 +307,11 @@ void _ordered(Book b) {
   ]) {
     final api = b.rule(
       id,
-      'No adjacent inversion under the selected ${reverse ? "descending" : "ascending"} order.',
+      'result == ordered(this, ${id.contains("By")
+          ? "by: selector"
+          : id.endsWith("Descending")
+          ? "by: natural"
+          : "order: comparator"}, descending: _direction)',
       ['isOrdered', if (dep.isNotEmpty) dep],
     );
     final parts = api.read('=>isOrdered($source);');
@@ -313,7 +319,7 @@ void _ordered(Book b) {
     api.equal(
       'adjacent order',
       '$cmp<=0',
-      reverse ? 'ra>=rb' : 'ra<=rb',
+      api.operand('_direction') == 'true' ? 'ra>=rb' : 'ra<=rb',
       given: '((cmp(a,b)>0)==(ra>rb)) && ((cmp(b,a)>0)==(rb>ra))',
     );
   }
@@ -325,7 +331,7 @@ void _apis(Book b) {
     for (final descending in [true, false]) {
       final api = b.rule(
         '${inPlace ? "KtxListSort.sortBy" : "$owner.sortedBy"}${descending ? "Descending" : ""}',
-        'Stable ${descending ? "descending" : "ascending"} key order ${inPlace ? "in place" : "on a copy"}. One call per item.',
+        'stableSortOf(${inPlace ? "this, old(this)" : "result, this"}, byKey(selector, descending: _direction)) && calls(selector) == _calls',
         ['stableSortBy', if (!inPlace) 'copyOf'],
       );
       final call =
@@ -338,14 +344,19 @@ void _apis(Book b) {
       api.equal(
         'key orientation',
         '${flags.firstOrNull ?? "false"} ? cmp(b,a):cmp(a,b)',
-        descending ? 'cmp(b,a)' : 'cmp(a,b)',
+        api.operand('_direction') == 'true' ? 'cmp(b,a)' : 'cmp(a,b)',
       );
-      api.equal('number of calls', 'n<2?(n>0?1:0):n', 'n', given: 'n>=0');
+      api.equal(
+        'number of calls',
+        'n<2?(n>0?1:0):n',
+        _calls(api),
+        given: 'n>=0',
+      );
     }
   }
   final inPlace = b.rule(
     'KtxList.sortWith',
-    'Stable in-place ordering under the supplied comparison.',
+    'stableSortOf(this, old(this), comparator)',
     ['stableSort'],
   );
   final [arg] = inPlace.read('=>stableSort(«this|toList()»,comparator);');
@@ -357,7 +368,7 @@ void _apis(Book b) {
   );
   final custom = b.rule(
     '$owner.sortedWith',
-    'Stable copy under the supplied comparator.',
+    'stableSortOf(result, this, comparator) && fresh(result)',
     ['stableSort', 'copyOf'],
   );
   final [dest] = custom.read(
@@ -371,7 +382,7 @@ void _apis(Book b) {
   );
   final to = b.rule(
     '$owner.sortTo',
-    'Stable sort of destination followed by the source, preserving destination identity.',
+    'stableSortOf(destination, concat(old(destination), this), comparator) && identical(result, destination)',
     ['stableSort'],
   );
   to.read(
@@ -399,7 +410,7 @@ void _apis(Book b) {
     final desc = id.endsWith('Descending');
     final p = b.rule(
       id,
-      'Stable ${desc ? "reverse" : "custom or natural"} order ${id.contains("List") ? "in place" : "on a copy"}.',
+      'stableSortOf(${id.contains("List") ? "this, old(this)" : "result, this"}, ${desc ? "reverseOrder()" : "comparator ?? naturalOrder()"})',
       [dep, desc ? 'reverseOrder' : 'naturalOrder'],
     );
     final [order] = p.read(body);

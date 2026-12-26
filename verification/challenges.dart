@@ -235,10 +235,73 @@ const challenges = [
   ('KtxNullableString.isNullOrBlank', '?? true', '?? false', 'lift'),
 ];
 
-Surface altered(Directory root, Surface source) {
+/// These edits are confined to scanner comments. No executable token changes.
+/// A successful negative control needs an actual countermodel, so a failed
+/// pattern match or a changed lock file cannot satisfy it.
+const falseLaws = [
+  (
+    'KtxIterableTransform.mapNotNull',
+    '?transform(x)',
+    'transform(x)',
+    'output size',
+  ),
+  ('KtxIterableOfPairs.toMap', 'k: v', 'v: k', 'membership'),
+  (
+    'KtxIterableAggregate.containsAll',
+    'elements.every',
+    'elements.any',
+    'append one arbitrary item',
+  ),
+  (
+    'KtxIterableTransform.windowed',
+    'stride: step',
+    'stride: size',
+    'windowsOf argument 1',
+  ),
+  (
+    'KtxIterableSort.sortedBy',
+    'descending: false',
+    'descending: true',
+    'key orientation',
+  ),
+  (
+    'stableSortBy',
+    'calls(selector) == list.length',
+    'calls(selector) == 1',
+    'selector calls',
+  ),
+  (
+    'KtxListSearch._binarySearch',
+    '@decreases high - low + 1',
+    '@decreases high - low + 0',
+    'initial interval',
+  ),
+  ('KtxScope.takeIf', '? this : null', '? null : null', 'nullable selection'),
+  ('KtxPair.first', r'this.$1', r'this.$2', 'projection'),
+  (
+    'KtxString.substringBefore',
+    'occurrence: first',
+    'occurrence: last',
+    'selected occurrence',
+  ),
+  (
+    'KtxComparableIterable.max',
+    'largest: true',
+    'largest: false',
+    'preferred direction',
+  ),
+  (
+    'KtxComparableIterable.minOrNull',
+    'empty: null',
+    'empty: StateError',
+    'empty and projection',
+  ),
+];
+
+Surface altered(Directory root, Surface source, {bool comments = false}) {
   final edits = <String, String>{};
   // Disjoint edits in reverse offset order leave every earlier offset valid.
-  final plan = challenges.toList()
+  final plan = (comments ? falseLaws : challenges).toList()
     ..sort(
       (a, b) => source.members[b.$1]!.node.offset.compareTo(
         source.members[a.$1]!.node.offset,
@@ -248,13 +311,21 @@ Surface altered(Directory root, Surface source) {
     final m = source.members[id]!;
     final input =
         edits[m.path] ?? File(path.join(root.path, m.path)).readAsStringSync();
-    final body = input.substring(m.node.offset, m.node.end);
+    final start = comments
+        ? m.declaration.documentationComment!.offset
+        : m.node.offset;
+    final end = comments && old.startsWith('@decreases')
+        ? m.node.end
+        : comments
+        ? m.declaration.documentationComment!.end
+        : m.node.end;
+    final body = input.substring(start, end);
     if (old.allMatches(body).length != 1) {
       throw StateError('Review the $id mutant: $old');
     }
     edits[m.path] = input.replaceRange(
-      m.node.offset,
-      m.node.end,
+      start,
+      end,
       body.replaceFirst(old, change),
     );
   }

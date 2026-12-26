@@ -14,6 +14,8 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.mapToList((key, value) => '$key$value'); // [a1, b2]
   /// ```
+  ///
+  /// @law result == entries.map(onEntry(transform))
   List<R> mapToList<R>(R Function(K key, V value) transform) =>
       // `forEach` is faster than `entries`, but only a literal is fast for
       // records.
@@ -27,6 +29,8 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1}.mapToListTo(['x'], (key, value) => '$key$value'); // [x, a1]
   /// ```
+  ///
+  /// @law result == appendTo(destination, entries.map(onEntry(transform)))
   List<R> mapToListTo<R>(
     List<R> destination,
     R Function(K key, V value) transform,
@@ -46,6 +50,9 @@ extension KtxMap<K, V> on Map<K, V> {
   /// {'a': 1, 'b': 2}.mapNotNull((key, value) => value.isEven ? key : null);
   /// // [b]
   /// ```
+  ///
+  /// @law `result == [
+  ///   for (final MapEntry(:key, :value) in entries) ?transform(key, value)]`
   List<R> mapNotNull<R extends Object>(R? Function(K key, V value) transform) =>
       [for (final MapEntry(:key, :value) in entries) ?transform(key, value)];
 
@@ -56,6 +63,9 @@ extension KtxMap<K, V> on Map<K, V> {
   /// {'a': 2, 'b': 1}.flatMap((key, value) => List.filled(value, key));
   /// // [a, a, b]
   /// ```
+  ///
+  /// @law `result == [
+  ///   for (final MapEntry(:key, :value) in entries) ...transform(key, value)]`
   List<R> flatMap<R>(Iterable<R> Function(K key, V value) transform) => [
     for (final MapEntry(:key, :value) in entries) ...transform(key, value),
   ];
@@ -67,6 +77,9 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1}.mapKeys((key, _) => key.toUpperCase()); // {A: 1}
   /// ```
+  ///
+  /// @law result == {
+  ///   for (final MapEntry(:key, :value) in entries) transform(key, value): value}
   @useResult
   Map<R, V> mapKeys<R>(R Function(K key, V value) transform) => {
     for (final MapEntry(:key, :value) in entries) transform(key, value): value,
@@ -77,6 +90,9 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1}.mapValues((_, value) => value * 10); // {a: 10}
   /// ```
+  ///
+  /// @law result == {
+  ///   for (final MapEntry(:key, :value) in entries) key: transform(key, value)}
   @useResult
   Map<K, R> mapValues<R>(R Function(K key, V value) transform) => {
     for (final MapEntry(:key, :value) in entries) key: transform(key, value),
@@ -87,6 +103,9 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.filter((_, value) => value > 1); // {b: 2}
   /// ```
+  ///
+  /// @law result == {
+  ///   for (final MapEntry(:key, :value) in entries) if (predicate(key, value)) key: value}
   @useResult
   Map<K, V> filter(bool Function(K key, V value) predicate) => {
     for (final MapEntry(:key, :value) in entries)
@@ -98,6 +117,9 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.filterNot((_, value) => value > 1); // {a: 1}
   /// ```
+  ///
+  /// @law result == {
+  ///   for (final MapEntry(:key, :value) in entries) if (!predicate(key, value)) key: value}
   @useResult
   Map<K, V> filterNot(bool Function(K key, V value) predicate) => {
     for (final MapEntry(:key, :value) in entries)
@@ -109,6 +131,9 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.filterKeys((key) => key != 'a'); // {b: 2}
   /// ```
+  ///
+  /// @law result == {
+  ///   for (final MapEntry(:key, :value) in entries) if (predicate(key)) key: value}
   @useResult
   Map<K, V> filterKeys(bool Function(K key) predicate) => {
     for (final MapEntry(:key, :value) in entries)
@@ -120,6 +145,9 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.filterValues((value) => value.isOdd); // {a: 1}
   /// ```
+  ///
+  /// @law result == {
+  ///   for (final MapEntry(:key, :value) in entries) if (predicate(value)) key: value}
   @useResult
   Map<K, V> filterValues(bool Function(V value) predicate) => {
     for (final MapEntry(:key, :value) in entries)
@@ -134,6 +162,8 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1}.getValue('a'); // 1
   /// ```
+  ///
+  /// @law result == lookup(this, key, missing: StateError)
   V getValue(K key) {
     final value = this[key];
     if (value == null && !containsKey(key)) {
@@ -152,6 +182,8 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1}.getOrElseIfMissing('b', () => 0); // 0
   /// ```
+  ///
+  /// @law result == lookup(this, key, missing: defaultValue())
   V getOrElseIfMissing(K key, V Function() defaultValue) {
     final value = this[key];
     return value == null && !containsKey(key) ? defaultValue() : value as V;
@@ -162,6 +194,9 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// {'a': 1, 'b': 2}.toList(); // [(a, 1), (b, 2)]
   /// ```
+  ///
+  /// @law `result == [
+  ///   for (final MapEntry(:key, :value) in entries) (key, value)]`
   List<(K, V)> toList() => [
     for (final MapEntry(:key, :value) in entries) (key, value),
   ];
@@ -172,6 +207,8 @@ extension KtxMap<K, V> on Map<K, V> {
   /// const prices = {'tea': 3, 'cake': 4};
   /// prices.onEach((name, price) => print('$name: $price')); // tea: 3, cake: 4
   /// ```
+  ///
+  /// @law trace(action) == pairs(entries) && identical(result, this)
   Map<K, V> onEach(void Function(K key, V value) action) {
     forEach(action);
     return this;
@@ -184,6 +221,8 @@ extension KtxMap<K, V> on Map<K, V> {
   /// prices.onEachIndexed((index, name, _) => print('$index: $name'));
   /// // 0: tea, 1: cake
   /// ```
+  ///
+  /// @law trace(action) == indexedPairs(entries) && identical(result, this)
   Map<K, V> onEachIndexed(void Function(int index, K key, V value) action) {
     var index = 0;
     forEach((key, value) => action(index++, key, value));
@@ -195,6 +234,8 @@ extension KtxMap<K, V> on Map<K, V> {
   /// ```dart
   /// <String, int>{}.ifEmpty(() => {'none': 0}); // {none: 0}
   /// ```
+  ///
+  /// @law result == (isEmpty ? defaultValue() : this)
   Map<K, V> ifEmpty(Map<K, V> Function() defaultValue) =>
       isEmpty ? defaultValue() : this;
 }
@@ -207,6 +248,8 @@ extension KtxNullableMap<K, V> on Map<K, V>? {
   /// Map<String, int>? scores;
   /// scores.orEmpty().length; // 0
   /// ```
+  ///
+  /// @law result == (this ?? emptyMap())
   Map<K, V> orEmpty() => this ?? <K, V>{};
 
   /// Whether this map is `null` or has no entries.
@@ -215,5 +258,7 @@ extension KtxNullableMap<K, V> on Map<K, V>? {
   /// Map<String, int>? scores;
   /// scores.isNullOrEmpty(); // true
   /// ```
+  ///
+  /// @law result == (this == null || isEmpty)
   bool isNullOrEmpty() => this?.isEmpty ?? true;
 }

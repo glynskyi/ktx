@@ -9,6 +9,8 @@ extension KtxList<T> on List<T> {
   /// ```dart
   /// ['a', 'b', 'c'].lastIndex; // 2
   /// ```
+  ///
+  /// @law result == length - 1
   int get lastIndex => length - 1;
 
   /// Returns a list with the last [n] elements.
@@ -20,6 +22,8 @@ extension KtxList<T> on List<T> {
   /// ```
   ///
   /// ![Animated example of takeLast](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/takeLast.svg)
+  ///
+  /// @law result == suffix(this, count: n)
   @useResult
   List<T> takeLast(int n) => sublist(length - countWithin(length, n));
 
@@ -32,6 +36,8 @@ extension KtxList<T> on List<T> {
   /// ```
   ///
   /// ![Animated example of dropLast](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/dropLast.svg)
+  ///
+  /// @law result == withoutSuffix(this, count: n)
   @useResult
   List<T> dropLast(int n) => sublist(0, length - countWithin(length, n));
 
@@ -40,6 +46,8 @@ extension KtxList<T> on List<T> {
   /// ```dart
   /// [1, 2, 3, 4].takeLastWhile((e) => e > 2); // [3, 4]
   /// ```
+  ///
+  /// @law result == suffix(this, whileTrue: predicate)
   @useResult
   List<T> takeLastWhile(bool Function(T element) predicate) =>
       sublist(_endOfPrefix(predicate));
@@ -50,6 +58,8 @@ extension KtxList<T> on List<T> {
   /// ```dart
   /// [1, 2, 3, 4].dropLastWhile((e) => e > 2); // [1, 2]
   /// ```
+  ///
+  /// @law result == withoutSuffix(this, whileTrue: predicate)
   @useResult
   List<T> dropLastWhile(bool Function(T element) predicate) =>
       sublist(0, _endOfPrefix(predicate));
@@ -62,6 +72,9 @@ extension KtxList<T> on List<T> {
   /// numbers.removeAll([2, 5]); // true
   /// numbers; // [1, 3]
   /// ```
+  ///
+  /// @law this == nonMembers(old(this), elements) &&
+  ///   result == (length != old(length))
   bool removeAll(Iterable<T> elements) {
     final lookup = elements is Set<T> ? elements : elements.toSet();
     final before = length;
@@ -77,6 +90,9 @@ extension KtxList<T> on List<T> {
   /// numbers.retainAll([2, 5]); // true
   /// numbers; // [2, 2]
   /// ```
+  ///
+  /// @law this == members(old(this), elements) &&
+  ///   result == (length != old(length))
   bool retainAll(Iterable<T> elements) {
     final lookup = elements is Set<T> ? elements : elements.toSet();
     final before = length;
@@ -92,6 +108,8 @@ extension KtxList<T> on List<T> {
   /// queue.removeFirstOrNull(); // a
   /// queue; // [b]
   /// ```
+  ///
+  /// @law popFront(old(this), this, result, empty: null)
   T? removeFirstOrNull() => isEmpty ? null : removeAt(0);
 
   /// Removes the last element and returns it, or returns `null` when this list
@@ -102,6 +120,8 @@ extension KtxList<T> on List<T> {
   /// stack.removeLastOrNull(); // b
   /// stack; // [a]
   /// ```
+  ///
+  /// @law popBack(old(this), this, result, empty: null)
   T? removeLastOrNull() => isEmpty ? null : removeLast();
 
   /// Sorts this list in place in the order of [comparator].
@@ -115,6 +135,8 @@ extension KtxList<T> on List<T> {
   /// words.sortWith(compareBy((e) => e.length));
   /// // words is now [fig, pear, kiwi]
   /// ```
+  ///
+  /// @law stableSortOf(this, old(this), comparator)
   void sortWith(Comparator<T> comparator) => stableSort(this, comparator);
 
   /// Calls [action] on each element and returns this list.
@@ -124,6 +146,8 @@ extension KtxList<T> on List<T> {
   /// ```
   ///
   /// @ensures calls(action) == length
+  ///
+  /// @law trace(action) == items(this) && identical(result, this)
   List<T> onEach(void Function(T element) action) {
     forEach(action);
     return this;
@@ -137,6 +161,8 @@ extension KtxList<T> on List<T> {
   /// ```
   ///
   /// @ensures calls(action) == length
+  ///
+  /// @law trace(action) == indexed(this) && identical(result, this)
   List<T> onEachIndexed(void Function(int index, T element) action) {
     var index = 0;
     for (final element in this) {
@@ -150,10 +176,14 @@ extension KtxList<T> on List<T> {
   /// ```dart
   /// <String>[].ifEmpty(() => ['none']); // [none]
   /// ```
+  ///
+  /// @law result == (isEmpty ? defaultValue() : this)
   List<T> ifEmpty(List<T> Function() defaultValue) =>
       isEmpty ? defaultValue() : this;
 
   /// The index after the last element that does not satisfy [predicate].
+  ///
+  /// @law result == length - matchingSuffix(this, predicate).length
   int _endOfPrefix(bool Function(T element) predicate) {
     var end = length;
     while (end > 0 && predicate(this[end - 1])) {
@@ -174,6 +204,8 @@ extension KtxListSlice<T> on List<T> {
   /// ```
   ///
   /// ![Animated example of slice](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/slice.svg)
+  ///
+  /// @law result == gather(this, indices, invalid: RangeError)
   @useResult
   List<T> slice(Iterable<int> indices) => elementsAt(this, asList(indices));
 }
@@ -193,6 +225,9 @@ extension KtxListSort<T> on List<T> {
   /// final words = ['pear', 'fig'];
   /// words.sortBy((e) => e.length); // words is now [fig, pear]
   /// ```
+  ///
+  /// @law stableSortOf(this, old(this), byKey(selector, descending: false)) &&
+  ///   calls(selector) == length
   void sortBy<R extends Comparable<Object?>>(R? Function(T element) selector) =>
       stableSortBy(this, selector);
 
@@ -206,6 +241,9 @@ extension KtxListSort<T> on List<T> {
   /// final words = ['fig', 'pear'];
   /// words.sortByDescending((e) => e.length); // words is now [pear, fig]
   /// ```
+  ///
+  /// @law stableSortOf(this, old(this), byKey(selector, descending: true)) &&
+  ///   calls(selector) == length
   void sortByDescending<R extends Comparable<Object?>>(
     R? Function(T element) selector,
   ) => stableSortBy(this, selector, descending: true);
@@ -226,6 +264,9 @@ extension KtxListSearch<T> on List<T> {
   /// [1, 3, 5, 7].binarySearch(5); // 2
   /// [1, 3, 5, 7].binarySearch(4); // -3
   /// ```
+  ///
+  /// @law matchOrInsertion(result, this, byValue(comparator, element),
+  ///   fromIndex, toIndex)
   int binarySearch(
     T element, {
     Comparator<T>? comparator,
@@ -260,6 +301,9 @@ extension KtxListSearch<T> on List<T> {
   /// ```dart
   /// ['fig', 'pear', 'apple'].binarySearchBy(4, (e) => e.length); // 1
   /// ```
+  ///
+  /// @law matchOrInsertion(result, this, byKey(selector, key), fromIndex,
+  ///   toIndex)
   int binarySearchBy<K extends Comparable<Object?>>(
     K? key,
     K? Function(T element) selector, {
@@ -271,6 +315,7 @@ extension KtxListSearch<T> on List<T> {
     toIndex,
   );
 
+  /// @law matchOrInsertion(result, this, comparison, fromIndex, toIndex)
   int _binarySearch(
     int Function(T candidate) comparison,
     int fromIndex,
@@ -278,6 +323,10 @@ extension KtxListSearch<T> on List<T> {
   ) {
     var low = fromIndex;
     var high = RangeError.checkValidRange(fromIndex, toIndex, length) - 1;
+    // @invariant fromIndex <= low && low <= high + 1 && high < (toIndex ?? length)
+    // @invariant forall(fromIndex, low, (i) => comparison(this[i]) < 0)
+    // @invariant forall(high + 1, toIndex ?? length, (i) => comparison(this[i]) > 0)
+    // @decreases high - low + 1
     while (low <= high) {
       final middle = (low + high) >>> 1;
       final result = comparison(this[middle]);
@@ -303,6 +352,8 @@ extension KtxComparableList<T extends Comparable<Object>> on List<T> {
   /// final numbers = [1, 3, 2];
   /// numbers.sortDescending(); // numbers is now [3, 2, 1]
   /// ```
+  ///
+  /// @law stableSortOf(this, old(this), reverseOrder())
   void sortDescending() => stableSort(this, reverseOrder());
 }
 
@@ -314,5 +365,7 @@ extension KtxNullableList<T> on List<T>? {
   /// List<int>? ids;
   /// ids.orEmpty().length; // 0
   /// ```
+  ///
+  /// @law result == (this ?? emptyList())
   List<T> orEmpty() => this ?? <T>[];
 }

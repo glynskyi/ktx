@@ -29,19 +29,89 @@ void main() {
   });
 
   test('Pur rejects a missed or repeated builder call in the real source', () {
-    final path = src.members['buildList']!.path;
+    final path = src.members['buildMap']!.path;
     final source = File('${root.path}/$path').readAsStringSync();
-    final baseline = checkContracts(source, path: path);
+    final baseline = checkContracts(
+      source,
+      path: path,
+      proveLaw: (_, name, _) => book.all[name]?.binding,
+    );
     expect(baseline.issues, isEmpty);
-    expect(baseline.clauses, 3);
-    const call = 'builderAction(list);';
+    expect(baseline.clauses, 6);
+    const call = 'builderAction(map);';
     for (final change in ['', '$call $call']) {
       final result = checkContracts(
         source.replaceFirst(call, change),
         path: path,
+        proveLaw: (_, name, _) => book.all[name]?.binding,
       );
-      expect(result.issues.single.code, 'call_count_failed');
+      // The old proof cannot authorize a different builder. The independent
+      // callback contract still has to report the specific defect.
+      expect(
+        result.issues.map((e) => e.code),
+        unorderedEquals(['law_unproved', 'call_count_failed']),
+      );
     }
+  });
+
+  test('rendered laws retain brackets, symbols and wrapped lines', () {
+    const goal = 'result == [for (final x in this) x] && length > 0';
+    const html =
+        '<p>@law <code>result == [for (final x in this) x] &amp;&amp;\nlength &gt; 0</code></p>';
+    expect(case_study.rendersLaw(html, goal), isTrue);
+    expect(
+      case_study.rendersLaw(html.replaceAll(RegExp(r'[\[\]]'), ''), goal),
+      isFalse,
+    );
+    expect(case_study.rendersLaw('<pre>@law $goal</pre>', goal), isFalse);
+  });
+
+  test('each implementation needs its own attached law', () {
+    for (final replacement in ['/// Removed', '/// @law false']) {
+      final edits = <String, String>{};
+      for (final entry in src.sources.entries) {
+        edits[entry.key] = entry.value.replaceAll(
+          RegExp(r'/// @law .+(?:\n *///   .+)*'),
+          replacement,
+        );
+      }
+      final changed = Surface(root, edits: edits)..checkHeader(lock);
+      for (final MapEntry(key: id, value: original) in book.all.entries) {
+        final member = changed.members[id]!;
+        expect(member.body, original.member.body, reason: id);
+        expect(
+          () => Proof(member, original.pattern, original.uses).binding,
+          throwsStateError,
+          reason: id,
+        );
+      }
+    }
+  });
+
+  test('false laws change solver goals even with identical Dart bodies', () {
+    final alternative = altered(root, src, comments: true)..checkHeader(lock);
+    final edited = case_study.build(alternative);
+    for (final (id, _, _, title) in falseLaws) {
+      final proof = edited.all[id]!;
+      expect(proof.member.body, book.all[id]!.member.body, reason: id);
+      expect(
+        (Batch()..add(proof)).smt,
+        isNot((Batch()..add(book.all[id]!)).smt),
+        reason: id,
+      );
+      expect((Batch()..add(proof, refute: title)).count, 1, reason: id);
+    }
+    final calls = edited.all['stableSortBy']!.models.single;
+    expect(checkContracts(calls).issues.single.code, 'ensures_failed');
+    const id = 'KtxIterableTransform.mapNotNull';
+    final path = alternative.members[id]!.path;
+    final report = checkContracts(alternative.sources[path]!, path: path);
+    expect(
+      report.issues
+          .where((e) => e.code == 'law_unproved')
+          .map((e) => e.message),
+      unorderedEquals([startsWith(id), startsWith('KtxIterableOfPairs.toMap')]),
+    );
   });
 
   test('every declaration belongs to one closed derivation', () {
@@ -91,7 +161,11 @@ void main() {
             if (original.schema case final schema?) {
               other.read(schema);
             } else {
-              Proof(other, original.law, []).derive(original.equation!.source);
+              Proof(
+                other,
+                original.pattern,
+                [],
+              ).derive(original.equation!.source);
             }
           },
           throwsStateError,
@@ -108,6 +182,17 @@ void main() {
     expect(before.allMatches(text), hasLength(1));
     return Surface(root, edits: {m.path: text.replaceFirst(before, after)});
   }
+
+  test('an incomplete loop proof fails before any binding is accepted', () {
+    for (final changeText in ['// @decreases 1', '// no measure']) {
+      final edited = change(
+        'KtxListSearch._binarySearch',
+        '// @decreases high - low + 1',
+        changeText,
+      )..checkHeader(lock);
+      expect(() => case_study.build(edited), throwsStateError);
+    }
+  });
 
   test('added functions, missing declarations and changed defaults cannot silently pass', () {
     final extra = change(

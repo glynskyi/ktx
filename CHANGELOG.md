@@ -1,3 +1,13 @@
+## Unreleased
+
+* Read the contract directly above each public member in `lib/`. The
+  [inventory](https://github.com/glynskyi/ktx/blob/master/verification/coverage.md)
+  now links to the corresponding `@law`. The binary search also records
+  which indices are ruled out and how the remaining interval shrinks.
+* Check the inline laws with Pur 0.20.0 in CI. Both solvers must detect
+  12 deliberately false specifications with the implementations unchanged.
+  The runtime API, dependencies and minimum SDK are unchanged.
+
 ## 2.2.2
 
 ### Verification

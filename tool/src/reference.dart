@@ -377,11 +377,17 @@ ${_operatorDoc(member.doc)}
 }
 
 /// Link the source contracts to their interpretation in the guide.
-String _operatorDoc(String doc) => _withoutReferences(doc).replaceAllMapped(
-  RegExp(r'^@ensures .+$', multiLine: true),
-  (match) =>
-      '[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) '
-      '`${match[0]}`',
+String _operatorDoc(String doc) => _withoutReferences(
+  doc.replaceAllMapped(
+    RegExp(r'^@(?:ensures|law) .+(?:\n  .+)*', multiLine: true),
+    (match) {
+      final law = match[0]!
+          .replaceAll(RegExp(r'\n +'), ' ')
+          .replaceFirstMapped(RegExp(r'^@law `(.+)`$'), (m) => '@law ${m[1]}');
+      return '[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) '
+          '`$law`';
+    },
+  ).trimRight(),
 );
 
 /// Replaces the links of [doc] to other code, which work only in the API

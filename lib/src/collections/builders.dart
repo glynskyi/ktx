@@ -16,6 +16,8 @@ import 'dart:collection';
 /// ```
 ///
 /// @ensures calls(builderAction) == 1
+///
+/// @law result == frozenSnapshot(emptyList(), builderAction)
 List<E> buildList<E>(void Function(List<E> list) builderAction) {
   final list = <E>[];
   builderAction(list);
@@ -35,6 +37,8 @@ List<E> buildList<E>(void Function(List<E> list) builderAction) {
 /// ```
 ///
 /// @ensures calls(builderAction) == 1
+///
+/// @law result == frozenSnapshot(emptySet(), builderAction)
 Set<E> buildSet<E>(void Function(Set<E> set) builderAction) {
   final set = <E>{};
   builderAction(set);
@@ -55,6 +59,8 @@ Set<E> buildSet<E>(void Function(Set<E> set) builderAction) {
 /// ```
 ///
 /// @ensures calls(builderAction) == 1
+///
+/// @law result == frozenSnapshot(emptyMap(), builderAction)
 Map<K, V> buildMap<K, V>(void Function(Map<K, V> map) builderAction) {
   final map = <K, V>{};
   builderAction(map);

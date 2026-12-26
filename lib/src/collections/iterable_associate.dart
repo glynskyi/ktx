@@ -13,6 +13,8 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// ```dart
   /// ['fig', 'pear'].associate((e) => (e[0], e.length)); // {f: 3, p: 4}
   /// ```
+  ///
+  /// @law result == lastByKey(map(transform))
   Map<K, V> associate<K, V>((K, V) Function(T element) transform) => {
     for (final (key, value) in map(transform)) key: value,
   };
@@ -27,6 +29,8 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of associateBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/associateBy.svg)
+  ///
+  /// @law result == {for (final x in this) keySelector(x): x}
   Map<K, T> associateBy<K>(K Function(T element) keySelector) => {
     for (final element in this) keySelector(element): element,
   };
@@ -39,6 +43,9 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// ```dart
   /// ['fig'].associateByTo({4: 'pear'}, (e) => e.length); // {4: pear, 3: fig}
   /// ```
+  ///
+  /// @law writeLastByKey(destination, this, keySelector) &&
+  ///   identical(result, destination)
   Map<K, T> associateByTo<K>(
     Map<K, T> destination,
     K Function(T element) keySelector,
@@ -58,6 +65,8 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// ```dart
   /// ['fig', 'pear'].associateWith((e) => e.length); // {fig: 3, pear: 4}
   /// ```
+  ///
+  /// @law result == {for (final x in this) x: valueSelector(x)}
   Map<T, V> associateWith<V>(V Function(T element) valueSelector) => {
     for (final element in this) element: valueSelector(element),
   };
@@ -71,6 +80,8 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of groupBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/groupBy.svg)
+  ///
+  /// @law result == orderedGroups(this, keySelector)
   Map<K, List<T>> groupBy<K>(K Function(T element) keySelector) =>
       groupByTo({}, keySelector);
 
@@ -82,6 +93,9 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// ['pear', 'nut'].groupByTo(byLength, (e) => e.length);
   /// // {3: [fig, nut], 4: [pear]}
   /// ```
+  ///
+  /// @law appendGroups(destination, this, keySelector) &&
+  ///   identical(result, destination)
   Map<K, List<T>> groupByTo<K>(
     Map<K, List<T>> destination,
     K Function(T element) keySelector,
@@ -101,6 +115,8 @@ extension KtxIterableAssociate<T> on Iterable<T> {
   /// ['apple', 'avocado', 'banana'].groupingBy((e) => e[0]).eachCount();
   /// // {a: 2, b: 1}
   /// ```
+  ///
+  /// @law result == lazyGroups(this, keySelector)
   Grouping<T, K> groupingBy<K>(K Function(T element) keySelector) =>
       Grouping(this, keySelector);
 }

@@ -3,10 +3,7 @@ import 'sequences.dart';
 
 void bounds(Book b) {
   final rule = b.rule;
-  final last = rule(
-    'KtxList.lastIndex',
-    'Largest valid index, or -1 on empty input.',
-  );
+  final last = rule('KtxList.lastIndex', 'result == length - 1');
   final [offset] = last.read('=>length-«1|0»;');
   last.model("""
  /// @requires length >= 0
@@ -19,10 +16,7 @@ void bounds(Book b) {
     given: 'n>=0',
   );
 
-  final limit = rule(
-    'countWithin',
-    'Reject negative counts, otherwise clamp to the length.',
-  );
+  final limit = rule('countWithin', 'result == checkedCount(n, upper: length)');
   final [op, test] = limit.read(
     """{if(n«<|<=»0)throw ArgumentError.value(n,'n','Must not be negative');return «min|max»(n,length);}""",
   );
@@ -42,7 +36,7 @@ void bounds(Book b) {
 
   final boundary = rule(
     'KtxList._endOfPrefix',
-    'Cut before the maximal trailing run of matches.',
+    'result == length - matchingSuffix(this, predicate).length',
   );
   final [guard, at, move] = boundary.read(
     '{var end=length;while(end«>|>=»0&&predicate(this[end-«1|0»])){end«--|++»;}return end;}',
@@ -71,7 +65,7 @@ void bounds(Book b) {
           'KtxList.${take ? "take" : "drop"}Last${trailing ? "While" : ""}';
       final p = rule(
         id,
-        '${take ? "Suffix" : "Complementary prefix"} of the ${trailing ? "maximal matching tail" : "clamped final k elements"}.',
+        'result == ${take ? "suffix" : "withoutSuffix"}(this, ${trailing ? "whileTrue: predicate" : "count: n"})',
         [trailing ? 'KtxList._endOfPrefix' : 'countWithin'],
       );
       final bound = trailing
@@ -100,7 +94,7 @@ void bounds(Book b) {
     }
     final remove = rule(
       'KtxList.remove${take ? "First" : "Last"}OrNull',
-      'Pop the ${take ? "first" : "last"} item, preserving remaining order, or null.',
+      'pop${take ? "Front" : "Back"}(old(this), this, result, empty: null)',
     );
     final [branch] = remove.read('=>isEmpty?null:«removeAt(0)|removeLast()»;');
     final first = branch == 'removeAt(0)';
@@ -118,7 +112,7 @@ void bounds(Book b) {
     );
     final keep = rule(
       'KtxList.${take ? "retain" : "remove"}All',
-      'Keep ${take ? "members" : "non-members"} in order. Report change exactly when items were removed.',
+      'this == ${take ? "members" : "nonMembers"}(old(this), elements) && result == (length != old(length))',
     );
     final [which, op] = keep.read(
       '''{final lookup=elements is Set<T>?elements:elements.toSet();
@@ -147,7 +141,7 @@ void _random(Book b) {
   for (final nullable in [true, false]) {
     final p = b.rule(
       '$prefix.random${nullable ? "OrNull" : ""}',
-      'Choose an input occurrence, ${nullable ? "null" : "StateError"} on empty. No distribution claim.',
+      'occurrence(result, this, empty: ${nullable ? "null" : "StateError"})',
       ['asHeld', 'defaultRandom', if (!nullable) 'noElement'],
     );
     final [test, bound] = p.read(
@@ -168,7 +162,7 @@ void _random(Book b) {
   }
   final p = b.rule(
     '$prefix.shuffled',
-    'Fresh copy, same multiplicities under the SDK shuffle contract.',
+    'fresh(result) && permutation(result, this)',
     ['copyOf'],
   );
   p.read('=>copyOf(this)..shuffle(random);');
@@ -187,7 +181,7 @@ const _half = '4611686018427387904';
 void _windows(Book b) {
   final p = b.rule(
     'windowsOf',
-    'Visit starts 0, step, ... below length. Drop incomplete windows unless partial, then truncate.',
+    'result == intervals(length, size, step, partial).map(window)',
   );
   final [size, step, threshold, partial, full, clip, sub] = p.read("""{
   if(size«<=|<»0){throw ArgumentError.value(size,'size','Must be greater than zero');}
@@ -259,7 +253,7 @@ void _windows(Book b) {
     final list = owner == transform;
     final api = b.rule(
       '$owner.windowed',
-      'Project each windowsOf interval onto ${list ? "list elements" : "UTF-16 code units"}.',
+      'result == windows(this, width: _width, stride: _stride, partial: _partial)',
       ['windowsOf', if (list) 'asList'],
     );
     const args =
@@ -272,11 +266,18 @@ void _windows(Book b) {
     api.call(
       'windowsOf',
       [s, d, f.startsWith('!') ? '!isPartial' : 'isPartial'],
-      ['size', 'step', 'isPartial'],
+      [
+        api.operand('_width'),
+        api.operand('_stride'),
+        switch (api.operand('_partial')) {
+          'partialWindows' => 'isPartial',
+          final value => value,
+        },
+      ],
     );
     final chunk = b.rule(
       '$owner.chunked',
-      'Consecutive nonempty blocks cover every input occurrence exactly once.',
+      'result == windows(this, width: size, stride: size, partial: true)',
       ['$owner.windowed'],
     );
     final [stride, keep] = chunk.read(
@@ -301,8 +302,16 @@ void _binary(Book b) {
   const search = 'KtxListSearch';
   final p = b.rule(
     '$search._binarySearch',
-    'On a sorted range return an equal index or the negated insertion position minus one.',
+    'matchOrInsertion(result, this, comparison, fromIndex, toIndex)',
   );
+  p.whileLoop([
+    'fromIndex <= low && low <= high + 1 && high < (toIndex ?? length)',
+    'forall(fromIndex, low, (i) => comparison(this[i]) < _left)',
+    'forall(high + 1, toIndex ?? length, (i) => comparison(this[i]) > _right)',
+  ], decreases: 'high - low + _bias');
+  final ltLimit = p.operand('_left'),
+      gtLimit = p.operand('_right'),
+      bias = p.operand('_bias');
   final [initial, guard, shift, lt, advance, gt, retreat, offset] = p.read('''{
     var low=fromIndex;var high=RangeError.checkValidRange(fromIndex,toIndex,length)-«1|0»;
     while(low «<=|<» high){
@@ -314,14 +323,14 @@ void _binary(Book b) {
   // The range [a,b) is fixed. The invariant excludes both discarded sides.
   const range = '0<=a && a<=b && b<=4611686018427387904';
   const inv = '$range && a<=lo && lo<=hi+1 && hi<b';
-  const left = '(j>=lo || v<0)';
-  const right = '(j<=hi || v>0)';
+  final left = '(j>=lo || v<$ltLimit)';
+  final right = '(j<=hi || v>$gtLimit)';
   final entry = '$inv && lo$guard hi';
   final mid = '$entry && mid==(lo+hi)~/${1 << int.parse(shift)}';
   const order = '(j>mid || v<=c) && (j<mid || v>=c)';
   p.prove(
     'initial interval',
-    'hi+1==b && lo<=hi+1 && a<=lo && hi<b',
+    'hi+1==b && lo<=hi+1 && a<=lo && hi<b && hi-lo+$bias>=0',
     given: '$range && lo==a && hi==b-$initial',
   );
   p.prove(
@@ -341,12 +350,12 @@ void _binary(Book b) {
     final pre = '$mid && $branch';
     p.prove(
       'strict shrink ${lower ? "right" : "left"}',
-      'a<=$l && $l<=$h+1 && $h<b && ($h)-($l)<hi-lo',
+      'a<=$l && $l<=$h+1 && $h<b && ($h)-($l)+$bias>=0 && ($h)-($l)+$bias<hi-lo+$bias',
       given: pre,
     );
     p.prove(
       'preserve exclusions ${lower ? "right" : "left"}',
-      '(j>=$l || v<0) && (j<=$h || v>0)',
+      '(j>=$l || v<$ltLimit) && (j<=$h || v>$gtLimit)',
       given: '$pre && $order && a<=j && j<b && $left && $right',
     );
   }
@@ -370,7 +379,7 @@ void _binary(Book b) {
   for (final by in [true, false]) {
     final api = b.rule(
       '$search.binarySearch${by ? "By" : ""}',
-      'Search by ${by ? "projected nullable key" : "custom or natural order"} on the validated half-open range.',
+      'matchOrInsertion(result, this, ${by ? "byKey(selector, key)" : "byValue(comparator, element)"}, fromIndex, toIndex)',
       ['$search._binarySearch', if (by) 'compareValues'],
     );
     final [l, r] = api.read(
