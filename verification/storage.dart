@@ -5,15 +5,12 @@ import 'sequences.dart';
 /// The optimization flag can take either value. Both implementations have
 /// to satisfy the same observable contract, independent of the platform.
 void storage(Book b) {
-  b.rule(
-      'storesRecords',
-      'Choose a storage strategy without observing any input values.',
-    )
+  b.rule('storesRecords', 'result == needsRecordStorage(T)')
     ..read('=> !identical(0,0.0) && <T>[] is List<Record?>;')
     ..equal('strategy', '!isWeb && isRecord', '!(isWeb || !isRecord)');
   final copy = b.rule(
     'copyOf',
-    'Fresh list with the same occurrences in order.',
+    'fresh(result) && sameOrder(result, iterable)',
     ['storesRecords'],
   );
   copy.read(
@@ -26,10 +23,7 @@ void storage(Book b) {
     'item(i)',
     given: 'sdkItem(i)==item(i) && literalItem(i)==item(i)',
   );
-  final indices = b.rule(
-    '_indicesOf',
-    'Identity permutation of the input positions.',
-  );
+  final indices = b.rule('_indicesOf', 'result == range(0, list.length)');
   final [index] = indices.read(
     '=>List.generate(list.length,(index)=>«index|0»,growable:false);',
   );
@@ -37,7 +31,7 @@ void storage(Book b) {
 
   final gather = b.rule(
     'elementsAt',
-    'Gather in index order on both storage paths.',
+    'result == gather(source, indices, invalid: RangeError)',
     ['storesRecords'],
   );
   final [item, slot] = gather.read(
@@ -56,10 +50,7 @@ void storage(Book b) {
     given: 'n>=0',
   );
 
-  final append = b.rule(
-    'push',
-    'Append one value at the end of the given list.',
-  );
+  final append = b.rule('push', 'list == append(old(list), element)');
   final [added] = append.read(
     '{if(records){list.addAll([«element|element,element»]);}else{list.add(element);}}',
   );
@@ -72,7 +63,7 @@ void storage(Book b) {
 
   final write = b.rule(
     'put',
-    'Insert or replace a single entry, retaining first-key order.',
+    'map == write(old(map), key, value, preserveKeyOrder: true)',
   );
   final [k, v] = write.read(
     '{if(records){map.addEntries([MapEntry(«key|value»,«key|value»)]);}else{map[key]=value;}}',

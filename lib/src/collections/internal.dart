@@ -4,17 +4,25 @@ import 'dart:math';
 import '../comparisons.dart';
 
 /// Generator shared by `random` and `randomOrNull` when none is supplied.
+///
+/// @law sharedInstance(defaultRandom)
 final Random defaultRandom = Random();
 
 /// The error thrown when an element is requested from an empty collection.
+///
+/// @law result is StateError
 StateError noElement() => StateError('No element');
 
 /// Returns [iterable] itself when it is already a list, or a copy otherwise.
+///
+/// @law result == reuseListOrCopy(iterable)
 List<T> asList<T>(Iterable<T> iterable) =>
     iterable is List<T> ? iterable : copyOf(iterable);
 
 /// Returns [iterable] itself when it holds its elements, or a list of them when
 /// it may compute them again each time it is read.
+///
+/// @law result == holdOrCopy(iterable)
 Iterable<T> asHeld<T>(Iterable<T> iterable) =>
     iterable is List<T> || iterable is Set<T> || iterable is Queue<T>
     ? iterable
@@ -23,6 +31,8 @@ Iterable<T> asHeld<T>(Iterable<T> iterable) =>
 /// Returns [n], or [length] when [n] is larger.
 ///
 /// Throws an [ArgumentError] when [n] is negative.
+///
+/// @law result == checkedCount(n, upper: length)
 int countWithin(int length, int n) {
   if (n < 0) throw ArgumentError.value(n, 'n', 'Must not be negative');
   return min(n, length);
@@ -33,6 +43,8 @@ int countWithin(int length, int n) {
 ///
 /// The windows at the end that have fewer elements count only when [partial]
 /// is `true`. Throws an [ArgumentError] when [size] or [step] is not positive.
+///
+/// @law result == intervals(length, size, step, partial).map(window)
 List<R> windowsOf<R>(
   int length,
   R Function(int start, int end) window, {
@@ -71,6 +83,8 @@ List<R> windowsOf<R>(
 /// For other types `List.generate` is several times faster than a literal.
 /// Write its function in the call itself: a web build then compiles it to a
 /// loop.
+///
+/// @law result == needsRecordStorage(T)
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 bool storesRecords<T>() => !identical(0, 0.0) && <T>[] is List<Record?>;
@@ -78,18 +92,24 @@ bool storesRecords<T>() => !identical(0, 0.0) && <T>[] is List<Record?>;
 /// Returns a new list with the elements of [iterable].
 ///
 /// Only the `toList` of a lazy iterable is slow for records.
+///
+/// @law fresh(result) && sameOrder(result, iterable)
 List<T> copyOf<T>(Iterable<T> iterable) =>
     iterable is List<T> || iterable is Set<T> || !storesRecords<T>()
     ? iterable.toList()
     : [for (final element in iterable) element];
 
 /// Returns a new list with the elements of [source] at [indices].
+///
+/// @law result == gather(source, indices, invalid: RangeError)
 List<T> elementsAt<T>(List<T> source, List<int> indices) => storesRecords<T>()
     ? [for (final index in indices) source[index]]
     : List.generate(indices.length, (index) => source[indices[index]]);
 
 /// Adds [element] to [list]. Set [records] to the result of [storesRecords] for
 /// the elements.
+///
+/// @law list == append(old(list), element)
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 void push<T>(List<T> list, T element, {required bool records}) {
@@ -102,6 +122,8 @@ void push<T>(List<T> list, T element, {required bool records}) {
 
 /// Sets the [value] of [key] in [map]. Set [records] to the result of
 /// [storesRecords] for the keys or the values.
+///
+/// @law map == write(old(map), key, value, preserveKeyOrder: true)
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 void put<K, V>(Map<K, V> map, K key, V value, {required bool records}) {
@@ -113,6 +135,8 @@ void put<K, V>(Map<K, V> map, K key, V value, {required bool records}) {
 }
 
 /// The length of the runs that [stableSort] sorts by insertion.
+///
+/// @law powerOfTwo(_runLength) && _runLength > 0
 const _runLength = 16;
 
 /// Sorts [list] in place and keeps equal elements in their original order,
@@ -125,6 +149,8 @@ const _runLength = 16;
 /// It is one long function that swaps its two lists through a third variable on
 /// purpose. Splitting it up, or swapping with a record, made the compiled code
 /// up to 40% slower.
+///
+/// @law stableSortOf(list, old(list), comparator)
 void stableSort<T>(List<T> list, Comparator<T> comparator) {
   final length = list.length;
   if (length < 2) return;
@@ -187,6 +213,9 @@ void stableSort<T>(List<T> list, Comparator<T> comparator) {
 /// Sorts [list] in place by the value of [selector], as [stableSort] does.
 ///
 /// [selector] is called once for each element, in order.
+///
+/// @law stableSortOf(list, old(list),
+///   byKey(selector, descending: descending)) && calls(selector) == list.length
 void stableSortBy<T, R extends Comparable<Object?>>(
   List<T> list,
   R? Function(T element) selector, {
@@ -215,6 +244,7 @@ void stableSortBy<T, R extends Comparable<Object?>>(
   }
 }
 
+/// @law result == range(0, list.length)
 List<int> _indicesOf(List<Object?> list) =>
     List.generate(list.length, (index) => index, growable: false);
 
@@ -224,6 +254,8 @@ List<int> _indicesOf(List<Object?> list) =>
 /// The first of several equally good elements wins, here and in the two
 /// functions below. Each has its own loop, because calling [selector] or a
 /// comparator that is not needed takes longer than the comparison.
+///
+/// @law result == firstBest(remaining(iterator), largest: largest)
 T bestOf<T extends Comparable<Object?>>(
   Iterator<T> iterator, {
   required bool largest,
@@ -239,6 +271,9 @@ T bestOf<T extends Comparable<Object?>>(
 
 /// Like [bestOf], for the element with the best value of [selector]. Returns
 /// the element together with that value.
+///
+/// @law result == firstBest(remaining(iterator), largest: largest,
+///   withKey: selector)
 (T, R) bestBy<T, R extends Comparable<Object?>>(
   Iterator<T> iterator,
   R Function(T element) selector, {
@@ -259,6 +294,9 @@ T bestOf<T extends Comparable<Object?>>(
 }
 
 /// Like [bestOf], for the element that [comparator] orders last or first.
+///
+/// @law result == firstBest(remaining(iterator), largest: largest,
+///   order: comparator)
 T bestWith<T>(
   Iterator<T> iterator,
   Comparator<T> comparator, {
@@ -275,6 +313,8 @@ T bestWith<T>(
 
 /// Whether each of [values] is not greater than the next one according to
 /// [comparator].
+///
+/// @law result == ordered(values, comparator)
 bool isOrdered<T>(Iterable<T> values, Comparator<T> comparator) {
   final iterator = values.iterator;
   if (!iterator.moveNext()) return true;

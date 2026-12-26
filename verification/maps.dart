@@ -5,6 +5,18 @@ import 'sequences.dart';
 /// stored null is not absence), value, and insertion ordinal. Updating a
 /// present key must not move it to the back.
 extension Dictionaries on Proof {
+  void checkWrites(String domain) {
+    final actual = derive(domain, map: true);
+    put(
+      actual.key!,
+      actual.value,
+      goal.key!,
+      goal.value,
+      guard: actual.guard,
+      keep: goal.guard,
+    );
+  }
+
   void put(
     String actualKey,
     String actualValue,
@@ -52,47 +64,28 @@ extension Dictionaries on Proof {
 void dictionaries(Book b) {
   final rule = b.rule;
   const a = 'KtxIterableAssociate';
-  final pairs = rule(
-    'KtxIterableOfPairs.toMap',
-    'Last value and first insertion order for each pair key.',
-  );
-  final fields = pairs.derive('self', map: true);
-  pairs.put(fields.key!, fields.value, 'first', 'second', guard: fields.guard);
+  final pairs = b.collection('KtxIterableOfPairs.toMap');
+  pairs.checkWrites('self');
   final fromEntries = rule(
     'KtxIterableOfEntries.toMap',
-    'Entry iteration with last value per key, by Map.fromEntries.',
+    'result == lastByKey(this)',
   );
   fromEntries.read('=>Map.fromEntries(this);');
   fromEntries.put('key', 'value', 'key', 'value');
-  final assoc = rule(
-    '$a.associate',
-    'Map transformed pairs, retaining the last value for each key.',
-  );
+  final assoc = rule('$a.associate', 'result == lastByKey(map(transform))');
   final [k, v] = assoc.read(
     '=>{for(final(key,value)in map(transform))«key|value»:«key|value»,};',
   );
   assoc.put(k, v, 'key', 'value');
-  final withValue = rule(
-    '$a.associateWith',
-    'Element keys with the last projected value.',
-  );
-  final entry = withValue.derive('self', map: true);
-  withValue.put(
-    entry.key!,
-    entry.value,
-    'element',
-    'fn0(element)',
-    guard: entry.guard,
-  );
+  final withValue = b.collection('$a.associateWith');
+  withValue.checkWrites('self');
   for (final group in [true, false]) {
     final name = group ? 'groupBy' : 'associateBy';
-    final claim = group
-        ? 'Append each element in iteration order to its key bucket.'
-        : 'Keep the last element per key in first-key order.';
-    final to = rule('$a.${name}To', '$claim Reuse the destination.', [
-      'storesRecords',
-      group ? 'push' : 'put',
-    ]);
+    final to = rule(
+      '$a.${name}To',
+      '${group ? "appendGroups" : "writeLastByKey"}(destination, this, keySelector) && identical(result, destination)',
+      ['storesRecords', group ? 'push' : 'put'],
+    );
     final [input] = to.read(
       group
           ? '{final records=storesRecords<T>();for($iterable){final group=destination[keySelector(«element|null»)]??=[];push(group,element,records:records);}return destination;}'
@@ -117,18 +110,15 @@ void dictionaries(Book b) {
       );
     }
     if (!group) {
-      final assoc = rule('$a.$name', claim);
-      final step = assoc.derive('self', map: true);
-      assoc.put(
-        step.key!,
-        step.value,
-        'fn0(element)',
-        'element',
-        guard: step.guard,
-      );
+      final assoc = b.collection('$a.$name');
+      assoc.checkWrites('self');
       continue;
     }
-    final fresh = rule('$a.$name', claim, ['$a.${name}To']);
+    final fresh = rule(
+      '$a.$name',
+      'result == orderedGroups(this, keySelector)',
+      ['$a.${name}To'],
+    );
     final [base] = fresh.read('=>${name}To(«{}|destination»,keySelector);');
     fresh.equal(
       'initial membership',
@@ -138,47 +128,28 @@ void dictionaries(Book b) {
     fresh.put('selector(element)', rhs, 'selector(element)', rhs);
   }
 
-  for (final keys in [true, false]) {
-    final p = rule(
-      'KtxMap.map${keys ? "Keys" : "Values"}',
-      'Transform ${keys ? "keys" : "values"} in entry order with last-write wins.',
-    );
-    final step = p.derive('self.entries', map: true);
-    p.put(
-      step.key!,
-      step.value,
-      keys ? 'fn0(key,value)' : 'key',
-      keys ? 'value' : 'fn0(key,value)',
-      guard: step.guard,
-    );
+  for (final id in [
+    'mapKeys',
+    'mapValues',
+    'filter',
+    'filterNot',
+    'filterKeys',
+    'filterValues',
+  ]) {
+    b.collection('KtxMap.$id').checkWrites('self.entries');
   }
-  for (final id in ['filter', 'filterNot', 'filterKeys', 'filterValues']) {
-    final arg = switch (id) {
-      'filterKeys' => 'key',
-      'filterValues' => 'value',
-      _ => 'key,value',
-    };
-    final p = rule(
-      'KtxMap.$id',
-      'Retain the ordered entries satisfying ${id == "filterNot" ? "!" : ""}predicate($arg).',
-    );
-    final step = p.derive('self.entries', map: true);
-    p.put(
-      step.key!,
-      step.value,
-      'key',
-      'value',
-      guard: step.guard,
-      keep: 'isFn0($arg)==${id != "filterNot"}',
-    );
-  }
-  final list = rule('KtxMap.toList', 'One pair per entry in iteration order.');
+  final list = b.collection('KtxMap.toList');
   final parts = list.derive('self.entries');
-  list.emit(parts.value, 'pair(key,value)', take: parts.guard);
+  list.emit(
+    parts.value,
+    list.goal.value,
+    take: parts.guard,
+    keep: list.goal.guard,
+  );
   for (final throws in [true, false]) {
     final p = rule(
       'KtxMap.${throws ? "getValue" : "getOrElseIfMissing"}',
-      'Return the stored value including null. Only absence ${throws ? "throws StateError" : "invokes the fallback"}.',
+      'result == lookup(this, key, missing: ${throws ? "StateError" : "defaultValue()"})',
     );
     const guard = 'value==null && «!containsKey(key)|containsKey(key)»';
     final [member] = p.read(
@@ -201,18 +172,16 @@ void _grouping(Book b) {
   final rule = b.rule;
   final ctor = rule(
     'Grouping.new',
-    'Capture both arguments in order without consuming the iterable.',
+    'captures(_source, keyOf) && lazySource(_source)',
   );
   final [fst, snd] = ctor.read(
     'Grouping ( this . «_source|keyOf» , this . «_source|keyOf» ) ;',
   );
   ctor.equal('stored pair', 'pair($fst,$snd)', 'pair(_source,keyOf)');
   for (final field in ['_source', 'keyOf']) {
-    final p = rule(
-      'Grouping.$field',
-      'Preserve the constructor argument across reads.',
-      ['Grouping.new'],
-    );
+    final p = rule('Grouping.$field', 'identical(result, initial($field))', [
+      'Grouping.new',
+    ]);
     p.read(
       field == '_source'
           ? 'final Iterable < T > _source ;'
@@ -222,7 +191,7 @@ void _grouping(Book b) {
   }
   final grouping = rule(
     'KtxIterableAssociate.groupingBy',
-    'Bind source and key selector without iteration.',
+    'result == lazyGroups(this, keySelector)',
     ['Grouping.new'],
   );
   final args = grouping.read(
@@ -235,7 +204,7 @@ void _grouping(Book b) {
   );
   final aggregate = rule(
     'Grouping.aggregate',
-    'Fold independently at each key, first exactly once even after a null result.',
+    'result == aggregateBy(_source, keyOf, operation, first: absentKey)',
     ['Grouping._source', 'Grouping.keyOf', 'storesRecords', 'put'],
   );
   final [missing] = aggregate.read(
@@ -258,7 +227,7 @@ void _grouping(Book b) {
   for (final fold in [true, false]) {
     final p = rule(
       'Grouping.${fold ? "fold" : "reduce"}',
-      'Per-key left ${fold ? "fold from initialValue" : "reduction seeded by the first value"}.',
+      'result == ${fold ? "foldBy(_source, keyOf, initialValue, operation)" : "reduceBy(_source, keyOf, operation)"}',
       ['Grouping.aggregate'],
     );
     final [guard] = p.read(
@@ -276,7 +245,7 @@ void _grouping(Book b) {
   }
   final count = rule(
     'Grouping.eachCount',
-    'For every present key store its occurrence count.',
+    'result == frequencies(_source, keyOf)',
     ['Grouping._source', 'Grouping.keyOf', 'storesRecords', 'put'],
   );
   final [zero, delta] = count.read(

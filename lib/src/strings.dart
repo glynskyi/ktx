@@ -21,6 +21,9 @@ extension KtxString on String {
   /// 'ann'.substringBefore('@'); // ann
   /// 'ann'.substringBefore('@', 'nobody'); // nobody
   /// ```
+  ///
+  /// @law result == extractSide(this, delimiter, side: before,
+  ///   occurrence: first, missing: missingDelimiterValue ?? this)
   @useResult
   String substringBefore(String delimiter, [String? missingDelimiterValue]) =>
       switch (indexOf(delimiter)) {
@@ -37,6 +40,9 @@ extension KtxString on String {
   /// 'ann@example.com'.substringAfter('@'); // example.com
   /// 'ann'.substringAfter('@', 'no domain'); // no domain
   /// ```
+  ///
+  /// @law result == extractSide(this, delimiter, side: after,
+  ///   occurrence: first, missing: missingDelimiterValue ?? this)
   @useResult
   String substringAfter(String delimiter, [String? missingDelimiterValue]) =>
       switch (indexOf(delimiter)) {
@@ -52,6 +58,9 @@ extension KtxString on String {
   /// ```dart
   /// 'photos/2026/cat.png'.substringBeforeLast('/'); // photos/2026
   /// ```
+  ///
+  /// @law result == extractSide(this, delimiter, side: before,
+  ///   occurrence: last, missing: missingDelimiterValue ?? this)
   @useResult
   String substringBeforeLast(
     String delimiter, [
@@ -70,6 +79,9 @@ extension KtxString on String {
   /// 'photos/2026/cat.png'.substringAfterLast('/'); // cat.png
   /// 'README'.substringAfterLast('.', 'no extension'); // no extension
   /// ```
+  ///
+  /// @law result == extractSide(this, delimiter, side: after, occurrence: last,
+  ///   missing: missingDelimiterValue ?? this)
   @useResult
   String substringAfterLast(
     String delimiter, [
@@ -88,6 +100,9 @@ extension KtxString on String {
   /// ```dart
   /// 'http://dart.dev'.replaceBefore(':', 'https'); // https://dart.dev
   /// ```
+  ///
+  /// @law result == replaceSide(this, delimiter, replacement, side: before,
+  ///   occurrence: first, missing: missingDelimiterValue ?? this)
   @useResult
   String replaceBefore(
     String delimiter,
@@ -107,6 +122,9 @@ extension KtxString on String {
   /// ```dart
   /// 'token=a1b2'.replaceAfter('=', '***'); // token=***
   /// ```
+  ///
+  /// @law result == replaceSide(this, delimiter, replacement, side: after,
+  ///   occurrence: first, missing: missingDelimiterValue ?? this)
   @useResult
   String replaceAfter(
     String delimiter,
@@ -126,6 +144,9 @@ extension KtxString on String {
   /// ```dart
   /// 'photos/2026/cat.png'.replaceBeforeLast('/', 'pets'); // pets/cat.png
   /// ```
+  ///
+  /// @law result == replaceSide(this, delimiter, replacement, side: before,
+  ///   occurrence: last, missing: missingDelimiterValue ?? this)
   @useResult
   String replaceBeforeLast(
     String delimiter,
@@ -145,6 +166,9 @@ extension KtxString on String {
   /// ```dart
   /// 'cat.small.png'.replaceAfterLast('.', 'webp'); // cat.small.webp
   /// ```
+  ///
+  /// @law result == replaceSide(this, delimiter, replacement, side: after,
+  ///   occurrence: last, missing: missingDelimiterValue ?? this)
   @useResult
   String replaceAfterLast(
     String delimiter,
@@ -161,6 +185,8 @@ extension KtxString on String {
   /// ```dart
   /// 'www.dart.dev'.removePrefix('www.'); // dart.dev
   /// ```
+  ///
+  /// @law result == stripOne(this, prefix: prefix)
   @useResult
   String removePrefix(String prefix) =>
       startsWith(prefix) ? substring(prefix.length) : this;
@@ -171,6 +197,8 @@ extension KtxString on String {
   /// ```dart
   /// 'cat.png'.removeSuffix('.png'); // cat
   /// ```
+  ///
+  /// @law result == stripOne(this, suffix: suffix)
   @useResult
   String removeSuffix(String suffix) =>
       endsWith(suffix) ? substring(0, length - suffix.length) : this;
@@ -185,6 +213,8 @@ extension KtxString on String {
   /// '[1, 2]'.removeSurrounding('[', ']'); // 1, 2
   /// '[1, 2'.removeSurrounding('[', ']'); // [1, 2
   /// ```
+  ///
+  /// @law result == stripDisjoint(this, prefix, suffix ?? prefix)
   @useResult
   String removeSurrounding(String prefix, [String? suffix]) {
     final ending = suffix ?? prefix;
@@ -204,6 +234,8 @@ extension KtxString on String {
   /// '2026-12-24'.take(4); // 2026
   /// 'fig'.take(9); // fig
   /// ```
+  ///
+  /// @law result == keepUnits(this, n, fromEnd: false)
   @useResult
   String take(int n) => substring(0, countWithin(length, n));
 
@@ -215,6 +247,8 @@ extension KtxString on String {
   /// ```dart
   /// '2026-12-24'.drop(5); // 12-24
   /// ```
+  ///
+  /// @law result == dropUnits(this, n, fromEnd: false)
   @useResult
   String drop(int n) => substring(countWithin(length, n));
 
@@ -226,6 +260,8 @@ extension KtxString on String {
   /// ```dart
   /// '4000 1234 5678 9010'.takeLast(4); // 9010
   /// ```
+  ///
+  /// @law result == keepUnits(this, n, fromEnd: true)
   @useResult
   String takeLast(int n) => substring(length - countWithin(length, n));
 
@@ -237,6 +273,8 @@ extension KtxString on String {
   /// ```dart
   /// '2026-12-24'.dropLast(3); // 2026-12
   /// ```
+  ///
+  /// @law result == dropUnits(this, n, fromEnd: true)
   @useResult
   String dropLast(int n) => substring(0, length - countWithin(length, n));
 
@@ -249,6 +287,8 @@ extension KtxString on String {
   /// ```dart
   /// '4000123456789010'.chunked(4).join(' '); // 4000 1234 5678 9010
   /// ```
+  ///
+  /// @law result == windows(this, width: size, stride: size, partial: true)
   List<String> chunked(int size) =>
       windowed(size, step: size, partialWindows: true);
 
@@ -264,6 +304,9 @@ extension KtxString on String {
   /// 'abcd'.windowed(2); // [ab, bc, cd]
   /// 'abcd'.windowed(3, step: 2, partialWindows: true); // [abc, cd]
   /// ```
+  ///
+  /// @law result == windows(this, width: size, stride: step,
+  ///   partial: partialWindows)
   List<String> windowed(
     int size, {
     int step = 1,
@@ -285,6 +328,8 @@ extension KtxString on String {
   /// 'one\ntwo\r\nthree'.lines(); // [one, two, three]
   /// 'one\n'.lines().length; // 2
   /// ```
+  ///
+  /// @law result == splitLines(this, keepEmpty: true)
   List<String> lines() => split(contains('\r') ? _lineEnd : '\n');
 
   /// Returns the longest text that both this string and [other] start with.
@@ -292,6 +337,8 @@ extension KtxString on String {
   /// ```dart
   /// 'photos/cat.png'.commonPrefixWith('photos/dog.png'); // photos/
   /// ```
+  ///
+  /// @law result == commonPrefix(this, other, boundary: codePoint)
   String commonPrefixWith(String other) {
     final shortest = min(length, other.length);
     var end = 0;
@@ -307,6 +354,8 @@ extension KtxString on String {
   /// ```dart
   /// 'photos/cat.png'.commonSuffixWith('icons/dog.png'); // .png
   /// ```
+  ///
+  /// @law result == commonSuffix(this, other, boundary: codePoint)
   String commonSuffixWith(String other) {
     // An index in this string plus `shift` is the matching index in `other`.
     final shift = other.length - length;
@@ -328,6 +377,8 @@ extension KtxString on String {
   /// ```dart
   /// 'kotlin'.replaceFirstChar((c) => c.toUpperCase()); // Kotlin
   /// ```
+  ///
+  /// @law result == mapFirstCodePoint(this, transform)
   @useResult
   String replaceFirstChar(String Function(String char) transform) {
     if (isEmpty) return this;
@@ -343,6 +394,8 @@ extension KtxString on String {
   /// ```dart
   /// 'stressed'.reversed(); // desserts
   /// ```
+  ///
+  /// @law result == reverseCodePoints(this)
   @useResult
   String reversed() {
     final units = Uint16List(length);
@@ -364,6 +417,8 @@ extension KtxString on String {
   /// '  \n'.isBlank(); // true
   /// ' a '.isBlank(); // false
   /// ```
+  ///
+  /// @law result == trim().isEmpty
   bool isBlank() {
     // Stop at the first letter; `trim` would copy a long text.
     for (var index = 0; index < length; index++) {
@@ -380,6 +435,8 @@ extension KtxString on String {
   /// ```dart
   /// ' a '.isNotBlank(); // true
   /// ```
+  ///
+  /// @law result == !isBlank()
   bool isNotBlank() => !isBlank();
 
   /// Returns this string, or the result of [defaultValue] when it is empty or
@@ -388,6 +445,8 @@ extension KtxString on String {
   /// ```dart
   /// '  '.ifBlank(() => 'untitled'); // untitled
   /// ```
+  ///
+  /// @law result == (isBlank() ? defaultValue() : this)
   String ifBlank(String Function() defaultValue) =>
       isBlank() ? defaultValue() : this;
 
@@ -396,6 +455,8 @@ extension KtxString on String {
   /// ```dart
   /// ''.ifEmpty(() => 'untitled'); // untitled
   /// ```
+  ///
+  /// @law result == (isEmpty ? defaultValue() : this)
   String ifEmpty(String Function() defaultValue) =>
       isEmpty ? defaultValue() : this;
 
@@ -412,6 +473,8 @@ extension KtxString on String {
   ///     ''';
   /// query.trimIndent().lines(); // [select name,   from fruits]
   /// ```
+  ///
+  /// @law result == dedent(this, by: minimumNonBlankIndent)
   @useResult
   String trimIndent() {
     final lines = this.lines();
@@ -435,6 +498,8 @@ extension KtxString on String {
   ///     ''';
   /// list.trimMargin().lines(); // [fruits,   fig]
   /// ```
+  ///
+  /// @law result == stripMargins(this, marginPrefix, rejectBlank: true)
   @useResult
   String trimMargin([String marginPrefix = '|']) {
     if (marginPrefix.isBlank()) {
@@ -460,6 +525,8 @@ extension KtxString on String {
   /// ```dart
   /// 'one\ntwo'.prependIndent('- ').lines(); // [- one, - two]
   /// ```
+  ///
+  /// @law result == indentLines(this, indent, padBlank: true)
   @useResult
   String prependIndent([String indent = '    ']) => [
     for (final line in lines())
@@ -473,6 +540,8 @@ extension KtxString on String {
 
   /// Whether [index] is between the two halves of a surrogate pair, the two
   /// code units that make up a character such as an emoji.
+  ///
+  /// @law result == splitsSurrogatePair(this, index)
   bool _splitsPair(int index) =>
       index > 0 &&
       index < length &&
@@ -488,6 +557,8 @@ extension KtxNullableString on String? {
   /// String? name;
   /// name.orEmpty().length; // 0
   /// ```
+  ///
+  /// @law result == (this ?? "")
   String orEmpty() => this ?? '';
 
   /// Whether this string is `null` or empty.
@@ -497,6 +568,8 @@ extension KtxNullableString on String? {
   /// name.isNullOrEmpty(); // true
   /// ' '.isNullOrEmpty(); // false
   /// ```
+  ///
+  /// @law result == (this == null || isEmpty)
   bool isNullOrEmpty() => this?.isEmpty ?? true;
 
   /// Whether this string is `null`, empty or has only whitespace.
@@ -506,6 +579,8 @@ extension KtxNullableString on String? {
   /// name.isNullOrBlank(); // true
   /// ' '.isNullOrBlank(); // true
   /// ```
+  ///
+  /// @law result == (this == null || isBlank())
   bool isNullOrBlank() => this?.isBlank() ?? true;
 }
 
@@ -521,16 +596,21 @@ extension KtxNullableString on String? {
 /// ```
 ///
 /// @ensures calls(builderAction) == 1
+///
+/// @law result == bufferSnapshot(builderAction) && calls(builderAction) == 1
 String buildString(void Function(StringBuffer buffer) builderAction) {
   final buffer = StringBuffer();
   builderAction(buffer);
   return '$buffer';
 }
 
+/// @law delimiters(_lineEnd, crlf, cr, lf)
 final _lineEnd = RegExp(r'\r\n|[\r\n]');
 
 /// Joins the results of [change] for each of [lines], and leaves out the first
 /// and the last line when they are blank.
+///
+/// @law result == joinLF(trimBlankEdges(lines).map(change))
 String _joinLines(List<String> lines, String Function(String line) change) => [
   for (final (index, line) in lines.indexed)
     if (index > 0 && index < lines.length - 1 || line.isNotBlank())

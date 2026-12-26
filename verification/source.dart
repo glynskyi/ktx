@@ -11,6 +11,7 @@ import 'package:yaml/yaml.dart';
 /// from executable tokens. Bodies must go through a rule, even for helpers.
 class Surface {
   final String version;
+  final sources = <String, String>{};
   final members = <String, Member>{};
   final _headers = <String>[];
   String get header => '${_headers.join('\n')}\n'.replaceAll('… ', '…\n');
@@ -45,7 +46,7 @@ class Surface {
     for (final file in files) {
       final path = p.relative(file.path, from: root.path);
       final unit = parseString(
-        content: edits[path] ?? file.readAsStringSync(),
+        content: sources[path] = edits[path] ?? file.readAsStringSync(),
         path: path,
       ).unit;
       final excluded = <int, int>{};
@@ -150,6 +151,9 @@ class Member(this.id, this.path, this.line, this.node, this.internal) {
   final int line;
   final AstNode node;
   final bool internal;
+  AnnotatedNode get declaration => node.thisOrAncestorOfType<AnnotatedNode>()!;
+  int lineAt(int offset) =>
+      (node.root as CompilationUnit).lineInfo.getLocation(offset).lineNumber;
   String get location => '$path:$line ($id)';
   late final body = tokens(node).join(' ');
   late final compact = body.replaceAll(RegExp(r'\s+'), '');

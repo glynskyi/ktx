@@ -5,6 +5,17 @@ import 'proof.dart';
 /// For destinations m initially includes their existing contents. The same
 /// construction works for the trace of calls to a void callback.
 extension Prefix on Proof {
+  void checkItems(String input, {bool spread = false}) {
+    final actual = derive(input, spread: spread);
+    emit(
+      actual.value,
+      goal.value,
+      take: actual.guard,
+      keep: goal.guard,
+      spread: spread,
+    );
+  }
+
   void emit(
     String value,
     String spec, {
@@ -88,13 +99,11 @@ void _indexed(Book b) {
         spread = id.startsWith('flat');
     final p = b.rule(
       '$indices.$id',
-      filter
-          ? 'Keep the ordered subsequence matching the zero-based predicate.'
-          : '${dest ? "Append" : "Emit"} ${nullable
-                ? "non-null "
+      'result == ${dest ? "appendTo(destination, " : ""}${filter ? "selectIndexed(this, predicate)" : "transformIndexed(this, transform${nullable
+                ? ", skipNull: true"
                 : spread
-                ? "all items of "
-                : ""}transform(index, element) results in order.',
+                ? ", flatten: true"
+                : ""})"}${dest ? ")" : ""}',
       [if (dest || id == 'mapIndexed') 'storesRecords', if (dest) 'push'],
     );
     final args = p.read('{$body}');
@@ -135,20 +144,11 @@ void _indexed(Book b) {
 void sequences(Book b) {
   final rule = b.rule;
   _indexed(b);
-  final map = rule(
-    '$transform.mapNotNull',
-    'Non-null transform results in order.',
-  );
-  final mapped = map.derive('self');
-  map.emit(
-    mapped.value,
-    'fn0(element)',
-    take: mapped.guard,
-    keep: 'fn0(element)!=nil',
-  );
+  final map = b.collection('$transform.mapNotNull');
+  map.checkItems('self');
   final dest = rule(
     '$transform.mapNotNullTo',
-    'Append non-null transform results in order.',
+    'result == appendTo(destination, nonNull(map(transform)))',
     ['storesRecords'],
   );
   dest.read(
@@ -163,20 +163,11 @@ void sequences(Book b) {
     keep: 'f(x)!=nil',
     given: 'result==f(x)',
   );
-  final filter = rule(
-    '$transform.filterNot',
-    'Keep the ordered subsequence where the predicate is false.',
-  );
-  final filtered = filter.derive('self');
-  filter.emit(
-    filtered.value,
-    'element',
-    take: filtered.guard,
-    keep: '!isFn0(element)',
-  );
+  final filter = b.collection('$transform.filterNot');
+  filter.checkItems('self');
   final toList = rule(
     'KtxMap.mapToListTo',
-    'Append one result per entry in iteration order.',
+    'result == appendTo(destination, entries.map(onEntry(transform)))',
     ['push', 'storesRecords'],
   );
   final [args] = toList.read(
@@ -185,7 +176,7 @@ void sequences(Book b) {
   toList.emit('f($args)', 'f(key,value)', destination: true);
   final fresh = rule(
     'KtxMap.mapToList',
-    'One result per entry in iteration order.',
+    'result == entries.map(onEntry(transform))',
     ['KtxMap.mapToListTo', 'storesRecords'],
   );
   final [keys] = fresh.read(
@@ -193,26 +184,10 @@ void sequences(Book b) {
   );
   fresh.emit('f($keys)', 'f(key,value)');
   for (final spread in [true, false]) {
-    final p = rule(
-      spread ? 'KtxMap.flatMap' : 'KtxMap.mapNotNull',
-      spread
-          ? 'Concatenate transform results in entry order.'
-          : 'Non-null transform results in entry order.',
-    );
-    final step = p.derive('self.entries', spread: spread);
-    p.emit(
-      step.value,
-      'fn0(key,value)',
-      take: step.guard,
-      keep: spread ? 'true' : 'fn0(key,value)!=nil',
-      spread: spread,
-    );
+    final p = b.collection(spread ? 'KtxMap.flatMap' : 'KtxMap.mapNotNull');
+    p.checkItems('self.entries', spread: spread);
   }
-  final held = rule(
-    'asHeld',
-    'Reuse lists, sets and queues. Otherwise materialize the iteration once.',
-    ['copyOf'],
-  );
+  final held = rule('asHeld', 'result == holdOrCopy(iterable)', ['copyOf']);
   held.read(
     '=>iterable is List<T> || iterable is Set<T> || iterable is Queue<T>?iterable:copyOf(iterable);',
   );
@@ -238,14 +213,13 @@ void sequences(Book b) {
       final hold = owner == transform && mode != 'forEachIndexed';
       final init = hold ? 'final elements=asHeld(this);' : '';
       final name = hold ? 'elements' : 'this';
-      final description = mode == 'forEachIndexed'
-          ? '.'
-          : hold
-          ? ', returning the held sequence.'
-          : ', returning the receiver.';
       final p = rule(
         '${byIndex && owner == transform ? indices : owner}.$mode',
-        'One ordered callback per element$description',
+        'trace(action) == ${byIndex ? "indexed" : "items"}(this)${mode == "forEachIndexed"
+            ? ""
+            : hold
+            ? " && result == holdOrCopy(this)"
+            : " && identical(result, this)"}',
         [if (hold) 'asHeld'],
       );
       if (!byIndex) {
@@ -267,15 +241,11 @@ void sequences(Book b) {
       }
     }
   }
-  final flat = rule(
-    'KtxIterableOfIterables.flatten',
-    'Concatenation in outer and inner iteration order.',
-  );
-  final flatten = flat.derive('self', spread: true);
-  flat.emit(flatten.value, 'element', take: flatten.guard, spread: true);
+  final flat = b.collection('KtxIterableOfIterables.flatten');
+  flat.checkItems('self', spread: true);
   final slice = rule(
     'KtxListSlice.slice',
-    'Gather in index order, preserving repeated indices. The first invalid access raises RangeError.',
+    'result == gather(this, indices, invalid: RangeError)',
     ['elementsAt', 'asList'],
   );
   slice.read('=>elementsAt(this,asList(indices));');
@@ -283,7 +253,7 @@ void sequences(Book b) {
 
   final unzip = rule(
     'KtxIterableOfPairs.unzip',
-    'Both projections have the input length and preserve order.',
+    'result == (firsts(this), seconds(this))',
     ['asList', 'storesRecords'],
   );
   final [left, right] = unzip.read(r'''{final pairs=asList(this);
@@ -295,7 +265,7 @@ void sequences(Book b) {
   unzip.emit('isRecord?slot2:slot$right', 'slot2', label: 'right');
   final part = rule(
     '$transform.partition',
-    'Stable disjoint partition of occurrences, with matching items first.',
+    'result == (matching(this, predicate), rejected(this, predicate))',
     ['storesRecords', 'push'],
   );
   final [yes, no] = part.read(
@@ -313,7 +283,7 @@ void sequences(Book b) {
   part.prove('conservation', 'a+($lhs?1:0)+b+($lhs?0:1)==n+1', given: 'a+b==n');
   final distinct = rule(
     '$transform.distinctBy',
-    'Emit exactly the first occurrence of each selector key.',
+    'result == firstByKey(this, selector)',
   );
   final [guard] = distinct.read(
     '{final seen=<Object?>{};return[for($iterable)if(«seen.add(selector(element))|!seen.add(selector(element))»)element,];}',
@@ -338,7 +308,7 @@ void sequences(Book b) {
 void _zip(Book b) {
   final zip = b.rule(
     '$transform.zipWith',
-    'Transform corresponding positions through the shorter input.',
+    'result == pairwise(this, other, transform, length: shorter)',
     ['storesRecords'],
   );
   final [bound, left, right] = zip.read(
@@ -367,14 +337,14 @@ void _zip(Book b) {
   );
   final pair = b.rule(
     '$transform.zip',
-    'At each common index pair left then right.',
+    'result == pairwise(this, other, pair, length: shorter)',
     ['$transform.zipWith'],
   );
   final [a, d] = pair.read('=>zipWith(other,(a,b)=>(«a|b»,«a|b»));');
   pair.equal('pair order', 'pair($a,$d)', 'pair(a,b)');
   final next = b.rule(
     '$transform.zipWithNext',
-    'Emit exactly max(n-1,0) adjacent pairs.',
+    'result == adjacentPairs(this)',
     ['asList'],
   );
   final [start, delta] = next.read(
@@ -404,7 +374,7 @@ void _fold(Book b) {
       final id = '${running ? 'runningFold' : 'fold'}$suffix';
       final p = b.rule(
         '$prefix.$id',
-        'Left fold ${running ? "emitting the seed and every prefix" : "returning the final accumulator"}${ix ? " with zero-based indices" : ""}.',
+        'result == ${running ? "prefixFolds" : "foldLeft"}$suffix(this, initial, operation)',
       );
       final update = step.replaceFirst('«index|index+1»', 'index++');
       final args = p.read(
@@ -431,7 +401,7 @@ void _fold(Book b) {
     }
     final scan = b.rule(
       '$prefix.scan$suffix',
-      'Same prefix values and seed as runningFold$suffix.',
+      'result == prefixFolds$suffix(this, initial, operation)',
       ['$prefix.runningFold$suffix'],
     );
     final args = scan.read('=>runningFold$suffix(«initial|null»,operation);');
@@ -446,11 +416,11 @@ void _fold(Book b) {
       final helper = ix && !running;
       final p = b.rule(
         helper ? '_reduceIndexed' : '$prefix.$id',
-        'Left reduction seeded with element zero${ix ? ", first callback index one" : ""}.${helper
-            ? " Input is nonempty."
+        'result == ${running ? "prefixReductions" : "reduceLeft"}$suffix(${helper ? "remaining(iterator)" : "this"}, operation${helper
+            ? ""
             : running
-            ? " Empty returns []."
-            : " Empty returns null."}',
+            ? ", empty: []"
+            : ", empty: null"})',
       );
       final init = helper
           ? ''
@@ -486,7 +456,7 @@ void _fold(Book b) {
   for (final nullable in [true, false]) {
     final p = b.rule(
       '$indices.reduceIndexed${nullable ? "OrNull" : ""}',
-      'One pass. On empty ${nullable ? "return null" : "throw StateError"}, otherwise reduce from index one.',
+      'result == reduceLeftIndexed(this, operation, empty: ${nullable ? "null" : "StateError"})',
       ['_reduceIndexed', if (!nullable) 'noElement'],
     );
     final [test] = p.read(

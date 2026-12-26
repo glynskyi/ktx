@@ -26,12 +26,11 @@ jobs:
           dart pub get
           dart doc --output "$RUNNER_TEMP/ktx-api"
 
-      - name: Check source contracts with Pur
+      - name: Test Pur translation and KTX proof rules
         run: |
           dart pub get --enforce-lockfile
           dart format --output=none --set-exit-if-changed .
           dart analyze --fatal-infos
-          dart run pur --require-contracts --check-lock ../lib
           dart test verification_test.dart sort/sort_test.dart
 
       - name: Install Z3, cvc5 and Dafny
@@ -51,7 +50,7 @@ jobs:
 
       - name: Check every public name, the model and its negative controls
         run: |
-          dart run verify.dart --dartdoc="$RUNNER_TEMP/ktx-api/index.json" --out="$RUNNER_TEMP/proofs"
+          dart run verify.dart --check-lock --dartdoc="$RUNNER_TEMP/ktx-api/index.json" --out="$RUNNER_TEMP/proofs"
           diff -u coverage.md "$RUNNER_TEMP/proofs/coverage.md"
 
       - name: Prove stable sorting and reject broken implementations

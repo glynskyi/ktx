@@ -10,7 +10,7 @@ void adapters(Book b) {
   const family = 'KtxMapAggregate';
   final entry = b.rule(
     '_forEntry',
-    'Supply entry.key and entry.value to the callback, in that order.',
+    'result(entry) == callback(entry.key, entry.value)',
   );
   final [a, d] = entry.read(
     '=>(entry)=>callback(entry.«key|value»,entry.«key|value»);',
@@ -18,13 +18,13 @@ void adapters(Book b) {
   entry.equal('argument order', 'callback($a,$d)', 'callback(key,value)');
   final each = b.rule(
     'KtxMap.onEach',
-    'One key/value callback per entry. Return the receiver.',
+    'trace(action) == pairs(entries) && identical(result, this)',
   );
   each.read('{forEach(action);return this;}');
   each.emit('pair(key,value)', 'pair(key,value)', label: 'calls');
   final ix = b.rule(
     'KtxMap.onEachIndexed',
-    'Call once per entry with its zero-based index. Return the receiver.',
+    'trace(action) == indexedPairs(entries) && identical(result, this)',
   );
   final [base, advance, args] = ix.read(
     '{var index=«0|1»;forEach((key,value)=>action(«index++|++index»,«key,value|value,key»));return this;}',
@@ -39,23 +39,22 @@ void adapters(Book b) {
   for (final any in [true, false]) {
     final p = b.rule(
       '$family.${any ? "any" : "all"}',
-      any
-          ? 'Some entry passes.'
-          : 'Every entry passes, including vacuous truth.',
+      'result == entries._quantifier(onEntry(predicate))',
       ['_forEntry'],
     );
     final [which] = p.read('=>entries.«any|every»(_forEntry(predicate));');
+    final some = p.operand('_quantifier') == 'any';
     p.fold(
       '${which == "every"}',
-      '${!any}',
+      '${!some}',
       which == 'any' ? 'isOk||isMatch' : 'isOk&&isMatch',
-      any ? 'hits+(isMatch?1:0)>0' : 'hits+(isMatch?1:0)==n+1',
-      given: 'hits>=0 && hits<=n && isOk==(${any ? "hits>0" : "hits==n"})',
+      some ? 'hits+(isMatch?1:0)>0' : 'hits+(isMatch?1:0)==n+1',
+      given: 'hits>=0 && hits<=n && isOk==(${some ? "hits>0" : "hits==n"})',
     );
   }
   final none = b.rule(
     '$family.none',
-    'No matching key/value pairs, or an empty map for omitted predicate.',
+    'result == (matchingEntries(this, predicate) == 0)',
     ['$family.any'],
   );
   final [guard] = none.read(
@@ -69,7 +68,7 @@ void adapters(Book b) {
   );
   final count = b.rule(
     '$family.count',
-    'Number of matching entries or the map size.',
+    'result == matchingEntries(this, predicate)',
   );
   final [test, seed, op] = count.read(
     '{if(predicate«==|!=»null)return length;var count=«0|1»;forEach((key,value){if(predicate(key,value))count«++|--»;});return count;}',
@@ -98,7 +97,10 @@ void adapters(Book b) {
       final bare = withCmp && !name.endsWith('OfWith');
       final p = b.rule(
         '$family.$method',
-        'Apply $target to entries in iteration order. ${b.all[target]!.law}',
+        b.all[target]!.law
+            .replaceAll('this', 'entries')
+            .replaceAll('selector', 'onEntry(selector)')
+            .replaceAll('transform', 'onEntry(transform)'),
         [target, if (!bare) '_forEntry'],
       );
       final mapper = name.startsWith('first') ? 'transform' : 'selector';
@@ -151,9 +153,7 @@ void adapters(Book b) {
       final id =
           '${target == "KtxListSort" ? "KtxList" : "KtxIterable"}WithCollection.$name';
       final callee = '$target.$name';
-      final p = b.rule(id, 'Delegate to $callee. ${b.all[callee]!.law}', [
-        callee,
-      ]);
+      final p = b.rule(id, b.all[callee]!.law, [callee]);
       final m = p.member.node.parent! as MethodDeclaration;
       final params = m.parameters!.parameters
           .map((e) => e.name!.lexeme)

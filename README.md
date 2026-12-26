@@ -115,12 +115,21 @@ final sorted = [42].sortedBy((item) {
 ```
 
 Inspired by [Rattle's contracts](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#contracts),
-KTX uses [Pur](https://pub.dev/packages/pur) to check promises about the
-code. The sorting model checks one selector call per item, preservation of
+Look for `/// @law` above a method in `lib/`. For example, the
+[`sortedBy` contract](https://github.com/glynskyi/ktx/blob/master/lib/src/collections/iterable_sort.dart)
+specifies the direction, the order of ties and how often the selector runs.
+
+```text
+/// @law stableSortOf(result, this, byKey(selector, descending: false)) &&
+///   calls(selector) == length
+```
+
+KTX uses [Pur](https://pub.dev/packages/pur) to check these contracts in CI.
+The sorting model checks one selector call per item, preservation of
 every input occurrence and the original order of ties. CI also puts the
 old bug back in memory and requires the checker to catch it.
 
-The [contract inventory](https://github.com/glynskyi/ktx/blob/2.2.2/verification/coverage.md)
+The [contract inventory](https://github.com/glynskyi/ktx/blob/master/verification/coverage.md)
 lists the property checked for each member. These checks cover stated
 properties under [explicit assumptions](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html).
 They run alongside the Dart tests. Using KTX requires no verifier or solver.

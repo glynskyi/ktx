@@ -42,6 +42,8 @@ each element.
 
 ![Animated example of mapNotNull](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/mapNotNull.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == [for (final x in this) ?transform(x)]`
+
 [`mapNotNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/mapNotNull.html)
 
 ### mapNotNullTo
@@ -52,6 +54,8 @@ to `destination`, which is returned.
 ```dart
 ['2', 'x'].mapNotNullTo([1], int.tryParse); // [1, 2]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == appendTo(destination, nonNull(map(transform)))`
 
 [`mapNotNullTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/mapNotNullTo.html)
 
@@ -66,6 +70,8 @@ and its index.
 
 ![Animated example of mapIndexed](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/mapIndexed.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == transformIndexed(this, transform)`
+
 [`mapIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/mapIndexed.html)
 
 ### mapIndexedTo
@@ -76,6 +82,8 @@ to `destination`, which is returned.
 ```dart
 ['b', 'c'].mapIndexedTo(['a'], (index, e) => '$index$e'); // [a, 0b, 1c]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == appendTo(destination, transformIndexed(this, transform))`
 
 [`mapIndexedTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/mapIndexedTo.html)
 
@@ -88,6 +96,8 @@ each element and its index.
 ['a', 'b', 'c'].mapIndexedNotNull((i, e) => i.isEven ? e : null); // [a, c]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == transformIndexed(this, transform, skipNull: true)`
+
 [`mapIndexedNotNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/mapIndexedNotNull.html)
 
 ### flatMapIndexed
@@ -98,6 +108,8 @@ to each element and its index.
 ```dart
 ['a', 'b'].flatMapIndexed((i, e) => List.filled(i + 1, e)); // [a, b, b]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == transformIndexed(this, transform, flatten: true)`
 
 [`flatMapIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/flatMapIndexed.html)
 
@@ -111,6 +123,8 @@ Returns a single list with all elements of all nested collections.
 
 ![Animated example of flatten](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/flatten.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == [for (final row in this) ...row]`
+
 [`flatten` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableOfIterables/flatten.html)
 
 ### onEach
@@ -123,6 +137,8 @@ the result of `Iterable.map`, is computed once and returned as a list.
 ```dart
 [1, 2].map((e) => e * 2).onEach(print).toList(); // 2, 4
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law trace(action) == items(this) && result == holdOrCopy(this)`
 
 [`onEach` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/onEach.html)
 
@@ -138,6 +154,8 @@ the result of `Iterable.map`, is computed once and returned as a list.
 ['a', 'b'].onEachIndexed((index, e) => print('$index: $e')); // 0: a, 1: b
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law trace(action) == indexed(this) && result == holdOrCopy(this)`
+
 [`onEachIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/onEachIndexed.html)
 
 ### forEachIndexed
@@ -149,6 +167,8 @@ Calls `action` on each element together with its index.
 ```
 
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@ensures calls(action) == length`
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law trace(action) == indexed(this)`
 
 [`forEachIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/forEachIndexed.html)
 
@@ -164,6 +184,8 @@ Returns a list with the elements that do not satisfy `predicate`.
 
 ![Animated example of filterNot](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/filterNot.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == [for (final x in this) if (!predicate(x)) x]`
+
 [`filterNot` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/filterNot.html)
 
 ### filterIndexed
@@ -174,6 +196,8 @@ receives the index of each element.
 ```dart
 ['a', 'b', 'c'].filterIndexed((index, _) => index != 1); // [a, c]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == selectIndexed(this, predicate)`
 
 [`filterIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/filterIndexed.html)
 
@@ -188,6 +212,8 @@ by `selector`.
 
 ![Animated example of distinctBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/distinctBy.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstByKey(this, selector)`
+
 [`distinctBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/distinctBy.html)
 
 ### partition
@@ -201,6 +227,8 @@ final (even, odd) = [1, 2, 3, 4].partition((e) => e.isEven);
 ```
 
 ![Animated example of partition](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/partition.svg)
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (matching(this, predicate), rejected(this, predicate))`
 
 [`partition` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/partition.html)
 
@@ -219,6 +247,8 @@ The last list may have fewer elements than `size`. Throws an
 
 ![Animated example of chunked](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/chunked.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == windows(this, width: size, stride: size, partial: true)`
+
 [`chunked` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/chunked.html)
 
 ### windowed
@@ -236,6 +266,8 @@ Trailing windows with fewer than `size` elements are dropped unless
 ```
 
 ![Animated example of windowed](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/windowed.svg)
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == windows(this, width: size, stride: step, partial: partialWindows)`
 
 [`windowed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/windowed.html)
 
@@ -256,6 +288,8 @@ for (final (name, age) in ['Ann', 'Bob'].zip([31, 27])) {
 
 ![Animated example of zip](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/zip.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == pairwise(this, other, pair, length: shorter)`
+
 [`zip` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/zip.html)
 
 ### zipWith
@@ -268,6 +302,8 @@ The result has the length of the shorter collection.
 ```dart
 [1, 2, 3].zipWith([10, 20], (a, b) => a + b); // [11, 22]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == pairwise(this, other, transform, length: shorter)`
 
 [`zipWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/zipWith.html)
 
@@ -283,6 +319,8 @@ The result is empty when this collection has fewer than two elements.
 
 ![Animated example of zipWithNext](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/zipWithNext.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == adjacentPairs(this)`
+
 [`zipWithNext` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/zipWithNext.html)
 
 ### unzip
@@ -297,6 +335,8 @@ final (names, ages) = [('Ann', 31), ('Bob', 27)].unzip();
 
 ![Animated example of unzip](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/unzip.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (firsts(this), seconds(this))`
+
 [`unzip` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableOfPairs/unzip.html)
 
 ## Accumulate
@@ -309,6 +349,8 @@ collection is empty.
 ```dart
 <int>[].reduceOrNull((a, b) => a + b); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == reduceLeft(this, operation, empty: null)`
 
 [`reduceOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/reduceOrNull.html)
 
@@ -324,6 +366,8 @@ Throws a `StateError` when this collection is empty.
 [1, 2, 3].reduceIndexed((index, sum, e) => sum + index * e); // 9
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == reduceLeftIndexed(this, operation, empty: StateError)`
+
 [`reduceIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/reduceIndexed.html)
 
 ### reduceIndexedOrNull
@@ -335,6 +379,8 @@ collection is empty.
 <int>[].reduceIndexedOrNull((index, sum, e) => sum + index * e); // null
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == reduceLeftIndexed(this, operation, empty: null)`
+
 [`reduceIndexedOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/reduceIndexedOrNull.html)
 
 ### foldIndexed
@@ -345,6 +391,8 @@ left to right to the current accumulator, each element and its index.
 ```dart
 [10, 20].foldIndexed(0, (index, sum, e) => sum + index * e); // 20
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == foldLeftIndexed(this, initial, operation)`
 
 [`foldIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/foldIndexed.html)
 
@@ -361,6 +409,8 @@ The result always has one more element than this collection.
 
 ![Animated example of runningFold](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/runningFold.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == prefixFolds(this, initial, operation)`
+
 [`runningFold` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/runningFold.html)
 
 ### runningFoldIndexed
@@ -375,6 +425,8 @@ The result always has one more element than this collection.
 // [, 0a, 0a1b]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == prefixFoldsIndexed(this, initial, operation)`
+
 [`runningFoldIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/runningFoldIndexed.html)
 
 ### runningReduce
@@ -387,6 +439,8 @@ The result has as many elements as this collection.
 ```dart
 [1, 2, 3].runningReduce((sum, e) => sum + e); // [1, 3, 6]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == prefixReductions(this, operation, empty: [])`
 
 [`runningReduce` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/runningReduce.html)
 
@@ -402,6 +456,8 @@ The result has as many elements as this collection.
 [1, 2, 3].runningReduceIndexed((index, sum, e) => sum + index * e); // [1, 3, 9]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == prefixReductionsIndexed(this, operation, empty: [])`
+
 [`runningReduceIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/runningReduceIndexed.html)
 
 ### scan
@@ -412,6 +468,8 @@ The same as `runningFold`.
 [1, 2, 3].scan(0, (sum, e) => sum + e); // [0, 1, 3, 6]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == prefixFolds(this, initial, operation)`
+
 [`scan` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/scan.html)
 
 ### scanIndexed
@@ -421,6 +479,8 @@ The same as `runningFoldIndexed`.
 ```dart
 [5, 5, 5].scanIndexed(0, (index, sum, e) => sum + index * e); // [0, 0, 5, 15]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == prefixFoldsIndexed(this, initial, operation)`
 
 [`scanIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableIndexed/scanIndexed.html)
 
@@ -435,6 +495,8 @@ all elements when no predicate is given.
 [1, 2, 3, 4].count((e) => e.isEven); // 2
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == matches(this, predicate)`
+
 [`count` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableCount/count.html)
 
 ### none
@@ -445,6 +507,8 @@ empty when no predicate is given.
 ```dart
 [1, 3, 5].none((e) => e.isEven); // true
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (matches(this, predicate) == 0)`
 
 [`none` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableCount/none.html)
 
@@ -462,6 +526,8 @@ it returns doubles; an empty collection gives zero of that type.
 
 ![Animated example of sumOf](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/sumOf.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == sumLeft(map(selector), zero: typedZero)`
+
 [`sumOf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/sumOf.html)
 
 ### sum
@@ -476,6 +542,8 @@ empty collection gives zero.
 [0.5, 1.5].sum; // 2.0
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == sumLeft(this, zero: typedZero)`
+
 [`sum` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNumIterable/sum.html)
 
 ### average
@@ -485,6 +553,8 @@ The average of all elements, or `NaN` when this collection is empty.
 ```dart
 [1, 2, 4].average; // 2.3333333333333335
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == meanLeft(this, empty: double.nan)`
 
 [`average` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNumIterable/average.html)
 
@@ -496,6 +566,8 @@ Whether this collection contains every one of `elements`.
 [1, 2, 3].containsAll([3, 1]); // true
 [1, 2, 3].containsAll([3, 4]); // false
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == elements.every(this.contains)`
 
 [`containsAll` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/containsAll.html)
 
@@ -511,6 +583,8 @@ elements. Experimental in Kotlin 2.5, so it may still change upstream.
 [1, 2, 1].allDistinct(); // false
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == pairwiseDistinct(this)`
+
 [`allDistinct` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/allDistinct.html)
 
 ### allDistinctBy
@@ -523,6 +597,8 @@ still change upstream.
 ```dart
 ['fig', 'pear', 'kiwi'].allDistinctBy((e) => e.length); // false
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == pairwiseDistinct(map(selector))`
 
 [`allDistinctBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/allDistinctBy.html)
 
@@ -538,6 +614,8 @@ still change upstream.
 [7, 7, 7].allEqual(); // true
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == equalToFirst(this)`
+
 [`allEqual` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/allEqual.html)
 
 ### allEqualBy
@@ -550,6 +628,8 @@ still change upstream.
 ```dart
 ['pear', 'kiwi'].allEqualBy((e) => e.length); // true
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == equalToFirst(map(selector))`
 
 [`allEqualBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/allEqualBy.html)
 
@@ -565,6 +645,8 @@ Throws a `StateError` when this collection is empty.
 [3, 9, 2].max; // 9
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: true, empty: StateError)`
+
 [`max` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparableIterable/max.html)
 
 ### maxOrNull
@@ -574,6 +656,8 @@ The largest element, or `null` when this collection is empty.
 ```dart
 <int>[].maxOrNull; // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: true, empty: null)`
 
 [`maxOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparableIterable/maxOrNull.html)
 
@@ -589,6 +673,8 @@ Throws a `StateError` when this collection is empty.
 
 ![Animated example of maxBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/maxBy.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: true, by: selector, empty: StateError)`
+
 [`maxBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/maxBy.html)
 
 ### maxByOrNull
@@ -599,6 +685,8 @@ when this collection is empty.
 ```dart
 <String>[].maxByOrNull((e) => e.length); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: true, by: selector, empty: null)`
 
 [`maxByOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/maxByOrNull.html)
 
@@ -612,6 +700,8 @@ Throws a `StateError` when this collection is empty.
 ['fig', 'apple'].maxOf((e) => e.length); // 5
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: true, project: selector, empty: StateError)`
+
 [`maxOf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/maxOf.html)
 
 ### maxOfOrNull
@@ -622,6 +712,8 @@ collection is empty.
 ```dart
 <String>[].maxOfOrNull((e) => e.length); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: true, project: selector, empty: null)`
 
 [`maxOfOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/maxOfOrNull.html)
 
@@ -635,6 +727,8 @@ Throws a `StateError` when this collection is empty.
 ['fig', 'apple'].maxWith(compareBy((e) => e.length)); // apple
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: true, order: comparator, empty: StateError)`
+
 [`maxWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/maxWith.html)
 
 ### maxWithOrNull
@@ -645,6 +739,8 @@ this collection is empty.
 ```dart
 <String>[].maxWithOrNull(compareBy((e) => e.length)); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: true, order: comparator, empty: null)`
 
 [`maxWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/maxWithOrNull.html)
 
@@ -658,6 +754,8 @@ Throws a `StateError` when this collection is empty.
 ['fig', 'apple'].maxOfWith(reverseOrder(), (e) => e.length); // 3
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: true, project: selector, order: comparator, empty: StateError)`
+
 [`maxOfWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/maxOfWith.html)
 
 ### maxOfWithOrNull
@@ -668,6 +766,8 @@ when this collection is empty.
 ```dart
 <String>[].maxOfWithOrNull(reverseOrder(), (e) => e.length); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: true, project: selector, order: comparator, empty: null)`
 
 [`maxOfWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/maxOfWithOrNull.html)
 
@@ -681,6 +781,8 @@ Throws a `StateError` when this collection is empty.
 [3, 9, 2].min; // 2
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: false, empty: StateError)`
+
 [`min` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparableIterable/min.html)
 
 ### minOrNull
@@ -690,6 +792,8 @@ The smallest element, or `null` when this collection is empty.
 ```dart
 <int>[].minOrNull; // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: false, empty: null)`
 
 [`minOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparableIterable/minOrNull.html)
 
@@ -703,6 +807,8 @@ Throws a `StateError` when this collection is empty.
 ['apple', 'fig', 'pear'].minBy((e) => e.length); // fig
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: false, by: selector, empty: StateError)`
+
 [`minBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/minBy.html)
 
 ### minByOrNull
@@ -713,6 +819,8 @@ Returns the first element with the smallest value of `selector`, or
 ```dart
 <String>[].minByOrNull((e) => e.length); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: false, by: selector, empty: null)`
 
 [`minByOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/minByOrNull.html)
 
@@ -726,6 +834,8 @@ Throws a `StateError` when this collection is empty.
 ['fig', 'apple'].minOf((e) => e.length); // 3
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: false, project: selector, empty: StateError)`
+
 [`minOf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/minOf.html)
 
 ### minOfOrNull
@@ -736,6 +846,8 @@ collection is empty.
 ```dart
 <String>[].minOfOrNull((e) => e.length); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: false, project: selector, empty: null)`
 
 [`minOfOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/minOfOrNull.html)
 
@@ -749,6 +861,8 @@ Throws a `StateError` when this collection is empty.
 ['apple', 'fig'].minWith(compareBy((e) => e.length)); // fig
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: false, order: comparator, empty: StateError)`
+
 [`minWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/minWith.html)
 
 ### minWithOrNull
@@ -759,6 +873,8 @@ this collection is empty.
 ```dart
 <String>[].minWithOrNull(compareBy((e) => e.length)); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: false, order: comparator, empty: null)`
 
 [`minWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/minWithOrNull.html)
 
@@ -772,6 +888,8 @@ Throws a `StateError` when this collection is empty.
 ['fig', 'apple'].minOfWith(reverseOrder(), (e) => e.length); // 5
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: false, project: selector, order: comparator, empty: StateError)`
+
 [`minOfWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/minOfWith.html)
 
 ### minOfWithOrNull
@@ -782,6 +900,8 @@ when this collection is empty.
 ```dart
 <String>[].minOfWithOrNull(reverseOrder(), (e) => e.length); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(this, largest: false, project: selector, order: comparator, empty: null)`
 
 [`minOfWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/minOfWithOrNull.html)
 
@@ -796,6 +916,8 @@ there is none.
 [1, 2, 3, 4].find((e) => e.isEven); // 2
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstMatch(this, predicate, missing: null)`
+
 [`find` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/find.html)
 
 ### findLast
@@ -806,6 +928,8 @@ is none.
 ```dart
 [1, 2, 3, 4].findLast((e) => e.isEven); // 4
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == lastMatch(this, predicate, missing: null)`
 
 [`findLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/findLast.html)
 
@@ -819,6 +943,8 @@ Throws a `StateError` when `transform` returns `null` for every element.
 ['x', '7', '9'].firstNotNullOf(int.tryParse); // 7
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstNonNull(this, transform, missing: StateError)`
+
 [`firstNotNullOf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/firstNotNullOf.html)
 
 ### firstNotNullOfOrNull
@@ -829,6 +955,8 @@ it returns `null` for every element.
 ```dart
 ['x', 'y'].firstNotNullOfOrNull(int.tryParse); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstNonNull(this, transform, missing: null)`
 
 [`firstNotNullOfOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/firstNotNullOfOrNull.html)
 
@@ -841,6 +969,8 @@ Returns the index of the first element that satisfies `predicate`, or
 [1, 2, 3, 4].indexOfFirst((e) => e.isEven); // 1
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstIndex(this, predicate, missing: -1)`
+
 [`indexOfFirst` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/indexOfFirst.html)
 
 ### indexOfLast
@@ -851,6 +981,8 @@ when there is none.
 ```dart
 [1, 2, 3, 4].indexOfLast((e) => e.isEven); // 3
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == lastIndex(this, predicate, missing: -1)`
 
 [`indexOfLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAggregate/indexOfLast.html)
 
@@ -870,6 +1002,8 @@ keep the list sorted.
 [1, 3, 5, 7].binarySearch(4); // -3
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law matchOrInsertion(result, this, byValue(comparator, element), fromIndex, toIndex)`
+
 [`binarySearch` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxListSearch/binarySearch.html)
 
 ### binarySearchBy
@@ -883,6 +1017,8 @@ the element when it is found; otherwise returns `-(insertion point) - 1`.
 ```dart
 ['fig', 'pear', 'apple'].binarySearchBy(4, (e) => e.length); // 1
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law matchOrInsertion(result, this, byKey(selector, key), fromIndex, toIndex)`
 
 [`binarySearchBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxListSearch/binarySearchBy.html)
 
@@ -899,6 +1035,8 @@ is the same as `sortedWith`.
 [3, 1, 2].sorted(); // [1, 2, 3]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law stableSortOf(result, this, comparator ?? naturalOrder())`
+
 [`sorted` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparableIterable/sorted.html)
 
 ### sortedDescending
@@ -908,6 +1046,8 @@ Returns a new list with the elements in descending natural order.
 ```dart
 [3, 1, 2].sortedDescending(); // [3, 2, 1]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law stableSortOf(result, this, reverseOrder())`
 
 [`sortedDescending` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparableIterable/sortedDescending.html)
 
@@ -928,6 +1068,8 @@ A `bool` or an enum value cannot be compared in Dart: use `? 1 : 0` or its
 
 ![Animated example of sortedBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/sortedBy.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law stableSortOf(result, this, byKey(selector, descending: false)) && calls(selector) == length`
+
 [`sortedBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableSort/sortedBy.html)
 
 ### sortedByDescending
@@ -942,6 +1084,8 @@ element.
 ['Xi', 'Alpha', 'Beta'].sortedByDescending((e) => e.length); // [Alpha, Beta, Xi]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law stableSortOf(result, this, byKey(selector, descending: true)) && calls(selector) == length`
+
 [`sortedByDescending` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableSort/sortedByDescending.html)
 
 ### sortedWith
@@ -951,6 +1095,8 @@ Returns a new list with the elements ordered by `comparator`.
 ```dart
 ['pear', 'fig'].sortedWith(compareBy((e) => e.length)); // [fig, pear]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law stableSortOf(result, this, comparator) && fresh(result)`
 
 [`sortedWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableSort/sortedWith.html)
 
@@ -967,6 +1113,8 @@ final words = ['pear', 'fig'];
 words.sortBy((e) => e.length); // words is now [fig, pear]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law stableSortOf(this, old(this), byKey(selector, descending: false)) && calls(selector) == length`
+
 [`sortBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxListSort/sortBy.html)
 
 ### sortByDescending
@@ -981,6 +1129,8 @@ copy instead.
 final words = ['fig', 'pear'];
 words.sortByDescending((e) => e.length); // words is now [pear, fig]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law stableSortOf(this, old(this), byKey(selector, descending: true)) && calls(selector) == length`
 
 [`sortByDescending` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxListSort/sortByDescending.html)
 
@@ -998,6 +1148,8 @@ words.sortWith(compareBy((e) => e.length));
 // words is now [fig, pear, kiwi]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law stableSortOf(this, old(this), comparator)`
+
 [`sortWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/sortWith.html)
 
 ### sortDescending
@@ -1010,6 +1162,8 @@ The sort is stable.
 final numbers = [1, 3, 2];
 numbers.sortDescending(); // numbers is now [3, 2, 1]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law stableSortOf(this, old(this), reverseOrder())`
 
 [`sortDescending` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparableList/sortDescending.html)
 
@@ -1025,6 +1179,8 @@ order, which is the same as `isSortedWith`. Added to Kotlin in 2.4.
 [1, 2, 2, 5].isSorted(); // true
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == ordered(this, order: comparator, descending: false)`
+
 [`isSorted` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparableIterable/isSorted.html)
 
 ### isSortedDescending
@@ -1037,6 +1193,8 @@ sorted. Added to Kotlin in 2.4.
 ```dart
 [5, 2, 2, 1].isSortedDescending(); // true
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == ordered(this, by: natural, descending: true)`
 
 [`isSortedDescending` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparableIterable/isSortedDescending.html)
 
@@ -1051,6 +1209,8 @@ than any other. An empty collection is sorted. Added to Kotlin in 2.4.
 ['fig', 'pear', 'apple'].isSortedBy((e) => e.length); // true
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == ordered(this, by: selector, descending: false)`
+
 [`isSortedBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableSort/isSortedBy.html)
 
 ### isSortedByDescending
@@ -1064,6 +1224,8 @@ than any other. An empty collection is sorted. Added to Kotlin in 2.4.
 ['apple', 'pear', 'fig'].isSortedByDescending((e) => e.length); // true
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == ordered(this, by: selector, descending: true)`
+
 [`isSortedByDescending` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableSort/isSortedByDescending.html)
 
 ### isSortedWith
@@ -1076,6 +1238,8 @@ is sorted. Added to Kotlin in 2.4.
 ```dart
 ['fig', 'apple'].isSortedWith(compareBy((e) => e.length)); // true
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == ordered(this, order: comparator, descending: false)`
 
 [`isSortedWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableSort/isSortedWith.html)
 
@@ -1097,6 +1261,8 @@ final byLengthThenName = compareBy<String>((w) => w.length, (w) => w);
 ['pear', 'kiwi', 'fig'].sortedWith(byLengthThenName); // [fig, kiwi, pear]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == lexicographic(a, b, [selector, second, third, fourth, fifth])`
+
 [`compareBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/compareBy.html)
 
 ### compareByDescending
@@ -1108,6 +1274,8 @@ largest first.
 final longestFirst = compareByDescending<String>((word) => word.length);
 ['fig', 'pear'].sortedWith(longestFirst); // [pear, fig]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == keyOrder(selector, compareValues)(b, a)`
 
 [`compareByDescending` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/compareByDescending.html)
 
@@ -1126,6 +1294,8 @@ menu.sortedWith(compareByWith(nullsLast(), (item) => item.$2));
 // [(cake, 2), (tea, 3), (soup, null)]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == keyOrder(selector, comparator)(a, b)`
+
 [`compareByWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/compareByWith.html)
 
 ### thenBy
@@ -1137,6 +1307,8 @@ two values as equal, orders them by the result of `selector`.
 final order = compareBy<String>((w) => w.length).thenBy((w) => w);
 ['pear', 'kiwi', 'fig'].sortedWith(order); // [fig, kiwi, pear]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == onTie(this(a, b), keyOrder(selector, compareValues)(a, b))`
 
 [`thenBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparator/thenBy.html)
 
@@ -1151,6 +1323,8 @@ final order = compareBy<String>((w) => w.length)
     .thenByDescending((w) => w);
 ['kiwi', 'pear', 'fig'].sortedWith(order); // [fig, pear, kiwi]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == onTie(this(a, b), keyOrder(selector, compareValues)(b, a))`
 
 [`thenByDescending` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparator/thenByDescending.html)
 
@@ -1168,6 +1342,8 @@ final order = compareBy<String>((w) => w.length)
 ['pear', 'kiwi', 'fig'].sortedWith(order); // [fig, kiwi, pear]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == onTie(this(a, b), comparator(a, b))`
+
 [`thenComparator` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparator/thenComparator.html)
 
 ### thenDescending
@@ -1181,6 +1357,8 @@ final order = compareBy<String>((w) => w.length)
 ['kiwi', 'pear', 'fig'].sortedWith(order); // [fig, pear, kiwi]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == onTie(this(a, b), comparator(b, a))`
+
 [`thenDescending` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparator/thenDescending.html)
 
 ### reversed
@@ -1192,6 +1370,8 @@ final longestFirst = compareBy<String>((w) => w.length).reversed();
 ['fig', 'pear'].sortedWith(longestFirst); // [pear, fig]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == this(b, a)`
+
 [`reversed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxComparator/reversed.html)
 
 ### naturalOrder
@@ -1202,6 +1382,8 @@ Returns a comparator that uses the natural order of `T`.
 [3, 1, 2].sortedWith(naturalOrder()); // [1, 2, 3]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == a.compareTo(b)`
+
 [`naturalOrder` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/naturalOrder.html)
 
 ### reverseOrder
@@ -1211,6 +1393,8 @@ Returns a comparator that uses the reverse of the natural order of `T`.
 ```dart
 [3, 1, 2].sortedWith(reverseOrder()); // [3, 2, 1]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == b.compareTo(a)`
 
 [`reverseOrder` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/reverseOrder.html)
 
@@ -1227,6 +1411,8 @@ must be `Comparable`.
 <int?>[3, null, 1].sortedWith(nullsFirst(reverseOrder())); // [null, 3, 1]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == compareNullable(a, b, nullsLast: false, order: comparator)`
+
 [`nullsFirst` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/nullsFirst.html)
 
 ### nullsLast
@@ -1242,6 +1428,8 @@ must be `Comparable`.
 <int?>[3, null, 1].sortedWith(nullsLast(reverseOrder())); // [3, 1, null]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result(a, b) == compareNullable(a, b, nullsLast: true, order: comparator)`
+
 [`nullsLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/nullsLast.html)
 
 ### compareValues
@@ -1255,6 +1443,8 @@ Compares two nullable `Comparable` values.
 compareValues(1, 2); // -1
 compareValues<num>(null, 2); // -1
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == compareNullable(a, b, nullsLast: false)`
 
 [`compareValues` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/compareValues.html)
 
@@ -1271,6 +1461,8 @@ final a = (major: 1, minor: 4), b = (major: 1, minor: 2);
 compareValuesBy(a, b, (v) => v.major, (v) => v.minor); // 1
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == lexicographic(a, b, [selector, second, third, fourth, fifth])`
+
 [`compareValuesBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/compareValuesBy.html)
 
 ## Group and build maps
@@ -1285,6 +1477,8 @@ When several elements produce the same key, the last one wins.
 ```dart
 ['fig', 'pear'].associate((e) => (e[0], e.length)); // {f: 3, p: 4}
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == lastByKey(map(transform))`
 
 [`associate` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/associate.html)
 
@@ -1301,6 +1495,8 @@ When several elements have the same key, the last one wins.
 
 ![Animated example of associateBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/associateBy.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == {for (final x in this) keySelector(x): x}`
+
 [`associateBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/associateBy.html)
 
 ### associateByTo
@@ -1313,6 +1509,8 @@ When several elements have the same key, the last one wins.
 ```dart
 ['fig'].associateByTo({4: 'pear'}, (e) => e.length); // {4: pear, 3: fig}
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law writeLastByKey(destination, this, keySelector) && identical(result, destination)`
 
 [`associateByTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/associateByTo.html)
 
@@ -1327,6 +1525,8 @@ When several elements are equal, the last one wins.
 ['fig', 'pear'].associateWith((e) => e.length); // {fig: 3, pear: 4}
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == {for (final x in this) x: valueSelector(x)}`
+
 [`associateWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/associateWith.html)
 
 ### toMap
@@ -1339,6 +1539,8 @@ When several pairs share a key, the last one wins.
 ```dart
 [('a', 1), ('b', 2)].toMap(); // {a: 1, b: 2}
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == {for (final (k, v) in this) k: v}`
 
 [`toMap` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableOfPairs/toMap.html)
 
@@ -1354,6 +1556,8 @@ them.
 
 ![Animated example of groupBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/groupBy.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == orderedGroups(this, keySelector)`
+
 [`groupBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/groupBy.html)
 
 ### groupByTo
@@ -1367,6 +1571,8 @@ final byLength = {3: ['fig']};
 // {3: [fig, nut], 4: [pear]}
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law appendGroups(destination, this, keySelector) && identical(result, destination)`
+
 [`groupByTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/groupByTo.html)
 
 ### groupingBy
@@ -1378,6 +1584,8 @@ returns for each of them, to be folded later without building the groups.
 ['apple', 'avocado', 'banana'].groupingBy((e) => e[0]).eachCount();
 // {a: 2, b: 1}
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == lazyGroups(this, keySelector)`
 
 [`groupingBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/groupingBy.html)
 
@@ -1392,6 +1600,8 @@ Groups the elements by key and counts the elements of each group.
 
 ![Animated example of eachCount](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/eachCount.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == frequencies(_source, keyOf)`
+
 [`eachCount` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/eachCount.html)
 
 ### fold (Grouping)
@@ -1404,6 +1614,8 @@ Groups the elements by key and folds each group, starting with
     .groupingBy((e) => e[0])
     .fold(0, (total, e) => total + e.length); // {f: 3, a: 12}
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == foldBy(_source, keyOf, initialValue, operation)`
 
 [`fold` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/fold.html)
 
@@ -1418,6 +1630,8 @@ first element.
     .reduce((_, longest, e) => e.length > longest.length ? e : longest);
 // {f: fig, a: avocado}
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == reduceBy(_source, keyOf, operation)`
 
 [`reduce` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/reduce.html)
 
@@ -1435,6 +1649,8 @@ For the first element of a group, `accumulator` is `null` and `first` is
 ); // {false: 1+3, true: 2+4}
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == aggregateBy(_source, keyOf, operation, first: absentKey)`
+
 [`aggregate` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/aggregate.html)
 
 ## Maps
@@ -1449,6 +1665,8 @@ When several entries produce the same key, the last one wins.
 {'a': 1}.mapKeys((key, _) => key.toUpperCase()); // {A: 1}
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == { for (final MapEntry(:key, :value) in entries) transform(key, value): value}`
+
 [`mapKeys` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/mapKeys.html)
 
 ### mapValues
@@ -1458,6 +1676,8 @@ Returns a map with the same keys and the values produced by `transform`.
 ```dart
 {'a': 1}.mapValues((_, value) => value * 10); // {a: 10}
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == { for (final MapEntry(:key, :value) in entries) key: transform(key, value)}`
 
 [`mapValues` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/mapValues.html)
 
@@ -1472,6 +1692,8 @@ This is Kotlin's `Map.map`; the name differs because Dart's own
 {'a': 1, 'b': 2}.mapToList((key, value) => '$key$value'); // [a1, b2]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == entries.map(onEntry(transform))`
+
 [`mapToList` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/mapToList.html)
 
 ### mapToListTo
@@ -1482,6 +1704,8 @@ Applies `transform` to each entry and appends the results to
 ```dart
 {'a': 1}.mapToListTo(['x'], (key, value) => '$key$value'); // [x, a1]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == appendTo(destination, entries.map(onEntry(transform)))`
 
 [`mapToListTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/mapToListTo.html)
 
@@ -1495,6 +1719,8 @@ each entry.
 // [b]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == [ for (final MapEntry(:key, :value) in entries) ?transform(key, value)]`
+
 [`mapNotNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/mapNotNull.html)
 
 ### flatMap (Map)
@@ -1507,6 +1733,8 @@ to each entry.
 // [a, a, b]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == [ for (final MapEntry(:key, :value) in entries) ...transform(key, value)]`
+
 [`flatMap` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/flatMap.html)
 
 ### filter (Map)
@@ -1516,6 +1744,8 @@ Returns a map with the entries that satisfy `predicate`.
 ```dart
 {'a': 1, 'b': 2}.filter((_, value) => value > 1); // {b: 2}
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == { for (final MapEntry(:key, :value) in entries) if (predicate(key, value)) key: value}`
 
 [`filter` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/filter.html)
 
@@ -1527,6 +1757,8 @@ Returns a map with the entries that do not satisfy `predicate`.
 {'a': 1, 'b': 2}.filterNot((_, value) => value > 1); // {a: 1}
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == { for (final MapEntry(:key, :value) in entries) if (!predicate(key, value)) key: value}`
+
 [`filterNot` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/filterNot.html)
 
 ### filterKeys
@@ -1537,6 +1769,8 @@ Returns a map with the entries whose key satisfies `predicate`.
 {'a': 1, 'b': 2}.filterKeys((key) => key != 'a'); // {b: 2}
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == { for (final MapEntry(:key, :value) in entries) if (predicate(key)) key: value}`
+
 [`filterKeys` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/filterKeys.html)
 
 ### filterValues
@@ -1546,6 +1780,8 @@ Returns a map with the entries whose value satisfies `predicate`.
 ```dart
 {'a': 1, 'b': 2}.filterValues((value) => value.isOdd); // {a: 1}
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == { for (final MapEntry(:key, :value) in entries) if (predicate(value)) key: value}`
 
 [`filterValues` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/filterValues.html)
 
@@ -1559,6 +1795,8 @@ with a `null` value returns `null`.
 ```dart
 {'a': 1}.getValue('a'); // 1
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == lookup(this, key, missing: StateError)`
 
 [`getValue` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/getValue.html)
 
@@ -1575,6 +1813,8 @@ upstream.
 {'a': 1}.getOrElseIfMissing('b', () => 0); // 0
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == lookup(this, key, missing: defaultValue())`
+
 [`getOrElseIfMissing` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/getOrElseIfMissing.html)
 
 ### onEach (Map)
@@ -1585,6 +1825,8 @@ Calls `action` on each entry and returns this map.
 const prices = {'tea': 3, 'cake': 4};
 prices.onEach((name, price) => print('$name: $price')); // tea: 3, cake: 4
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law trace(action) == pairs(entries) && identical(result, this)`
 
 [`onEach` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/onEach.html)
 
@@ -1598,6 +1840,8 @@ prices.onEachIndexed((index, name, _) => print('$index: $name'));
 // 0: tea, 1: cake
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law trace(action) == indexedPairs(entries) && identical(result, this)`
+
 [`onEachIndexed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/onEachIndexed.html)
 
 ### toList (Map)
@@ -1607,6 +1851,8 @@ Returns a list with one key-value pair for each entry.
 ```dart
 {'a': 1, 'b': 2}.toList(); // [(a, 1), (b, 2)]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == [ for (final MapEntry(:key, :value) in entries) (key, value)]`
 
 [`toList` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMap/toList.html)
 
@@ -1620,6 +1866,8 @@ Whether at least one entry satisfies `predicate`.
 {'ann': 3, 'bob': 8}.any((_, score) => score > 5); // true
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == entries.any(onEntry(predicate))`
+
 [`any` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/any.html)
 
 ### all (Map)
@@ -1632,6 +1880,8 @@ An empty map gives `true`.
 {'ann': 3, 'bob': 8}.all((_, score) => score > 5); // false
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == entries.every(onEntry(predicate))`
+
 [`all` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/all.html)
 
 ### none (Map)
@@ -1643,6 +1893,8 @@ no predicate is given.
 {'ann': 3, 'bob': 8}.none((_, score) => score > 9); // true
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (matchingEntries(this, predicate) == 0)`
+
 [`none` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/none.html)
 
 ### count (Map)
@@ -1653,6 +1905,8 @@ all entries when no predicate is given.
 ```dart
 {'ann': 3, 'bob': 8, 'cid': 9}.count((_, score) => score > 5); // 2
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == matchingEntries(this, predicate)`
 
 [`count` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/count.html)
 
@@ -1667,6 +1921,8 @@ const settings = {'theme': 'dark', 'size': '12'};
 settings.firstNotNullOf((_, value) => int.tryParse(value)); // 12
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstNonNull(entries, onEntry(transform), missing: StateError)`
+
 [`firstNotNullOf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/firstNotNullOf.html)
 
 ### firstNotNullOfOrNull (Map)
@@ -1678,6 +1934,8 @@ it returns `null` for every entry.
 {'theme': 'dark'}.firstNotNullOfOrNull((_, value) => int.tryParse(value));
 // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstNonNull(entries, onEntry(transform), missing: null)`
 
 [`firstNotNullOfOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/firstNotNullOfOrNull.html)
 
@@ -1691,6 +1949,8 @@ Throws a `StateError` when this map is empty.
 {'ann': 3, 'bob': 8}.maxBy((_, score) => score).key; // bob
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: true, by: onEntry(selector), empty: StateError)`
+
 [`maxBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxBy.html)
 
 ### maxByOrNull (Map)
@@ -1701,6 +1961,8 @@ when this map is empty.
 ```dart
 <String, int>{}.maxByOrNull((_, score) => score)?.key; // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: true, by: onEntry(selector), empty: null)`
 
 [`maxByOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxByOrNull.html)
 
@@ -1714,6 +1976,8 @@ Throws a `StateError` when this map is empty.
 {'ann': 3, 'bob': 8}.maxOf((_, score) => score); // 8
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: true, project: onEntry(selector), empty: StateError)`
+
 [`maxOf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxOf.html)
 
 ### maxOfOrNull (Map)
@@ -1724,6 +1988,8 @@ is empty.
 ```dart
 <String, int>{}.maxOfOrNull((_, score) => score); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: true, project: onEntry(selector), empty: null)`
 
 [`maxOfOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxOfOrNull.html)
 
@@ -1738,6 +2004,8 @@ empty.
 {'ann': 3, 'bob': 8}.maxWith(compareBy((e) => e.value)).key; // bob
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: true, order: comparator, empty: StateError)`
+
 [`maxWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxWith.html)
 
 ### maxWithOrNull (Map)
@@ -1748,6 +2016,8 @@ map is empty.
 ```dart
 <String, int>{}.maxWithOrNull(compareBy((e) => e.value))?.key; // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: true, order: comparator, empty: null)`
 
 [`maxWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxWithOrNull.html)
 
@@ -1761,6 +2031,8 @@ Throws a `StateError` when this map is empty.
 {'ann': 3, 'bob': 8}.maxOfWith(reverseOrder(), (_, score) => score); // 3
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: true, project: onEntry(selector), order: comparator, empty: StateError)`
+
 [`maxOfWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxOfWith.html)
 
 ### maxOfWithOrNull (Map)
@@ -1772,6 +2044,8 @@ when this map is empty.
 <String, int>{}.maxOfWithOrNull(reverseOrder(), (_, score) => score);
 // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: true, project: onEntry(selector), order: comparator, empty: null)`
 
 [`maxOfWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/maxOfWithOrNull.html)
 
@@ -1785,6 +2059,8 @@ Throws a `StateError` when this map is empty.
 {'ann': 3, 'bob': 8}.minBy((_, score) => score).key; // ann
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: false, by: onEntry(selector), empty: StateError)`
+
 [`minBy` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minBy.html)
 
 ### minByOrNull (Map)
@@ -1795,6 +2071,8 @@ when this map is empty.
 ```dart
 <String, int>{}.minByOrNull((_, score) => score)?.key; // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: false, by: onEntry(selector), empty: null)`
 
 [`minByOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minByOrNull.html)
 
@@ -1808,6 +2086,8 @@ Throws a `StateError` when this map is empty.
 {'ann': 3, 'bob': 8}.minOf((_, score) => score); // 3
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: false, project: onEntry(selector), empty: StateError)`
+
 [`minOf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minOf.html)
 
 ### minOfOrNull (Map)
@@ -1818,6 +2098,8 @@ is empty.
 ```dart
 <String, int>{}.minOfOrNull((_, score) => score); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: false, project: onEntry(selector), empty: null)`
 
 [`minOfOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minOfOrNull.html)
 
@@ -1832,6 +2114,8 @@ empty.
 {'ann': 3, 'bob': 8}.minWith(compareBy((e) => e.value)).key; // ann
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: false, order: comparator, empty: StateError)`
+
 [`minWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minWith.html)
 
 ### minWithOrNull (Map)
@@ -1842,6 +2126,8 @@ this map is empty.
 ```dart
 <String, int>{}.minWithOrNull(compareBy((e) => e.value))?.key; // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: false, order: comparator, empty: null)`
 
 [`minWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minWithOrNull.html)
 
@@ -1855,6 +2141,8 @@ Throws a `StateError` when this map is empty.
 {'ann': 3, 'bob': 8}.minOfWith(reverseOrder(), (_, score) => score); // 8
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: false, project: onEntry(selector), order: comparator, empty: StateError)`
+
 [`minOfWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minOfWith.html)
 
 ### minOfWithOrNull (Map)
@@ -1867,6 +2155,8 @@ when this map is empty.
 // null
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == firstBest(entries, largest: false, project: onEntry(selector), order: comparator, empty: null)`
+
 [`minOfWithOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxMapAggregate/minOfWithOrNull.html)
 
 ## Lists
@@ -1878,6 +2168,8 @@ The index of the last element, or `-1` when this list is empty.
 ```dart
 ['a', 'b', 'c'].lastIndex; // 2
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == length - 1`
 
 [`lastIndex` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/lastIndex.html)
 
@@ -1893,6 +2185,8 @@ Throws an `ArgumentError` when `n` is negative.
 
 ![Animated example of takeLast](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/takeLast.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == suffix(this, count: n)`
+
 [`takeLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/takeLast.html)
 
 ### dropLast
@@ -1907,6 +2201,8 @@ Throws an `ArgumentError` when `n` is negative.
 
 ![Animated example of dropLast](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/dropLast.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == withoutSuffix(this, count: n)`
+
 [`dropLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/dropLast.html)
 
 ### takeLastWhile
@@ -1916,6 +2212,8 @@ Returns a list with the trailing elements that satisfy `predicate`.
 ```dart
 [1, 2, 3, 4].takeLastWhile((e) => e > 2); // [3, 4]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == suffix(this, whileTrue: predicate)`
 
 [`takeLastWhile` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/takeLastWhile.html)
 
@@ -1927,6 +2225,8 @@ Returns a list with all elements except the trailing ones that satisfy
 ```dart
 [1, 2, 3, 4].dropLastWhile((e) => e > 2); // [1, 2]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == withoutSuffix(this, whileTrue: predicate)`
 
 [`dropLastWhile` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/dropLastWhile.html)
 
@@ -1942,6 +2242,8 @@ Throws a `RangeError` when an index is out of bounds.
 
 ![Animated example of slice](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/slice.svg)
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == gather(this, indices, invalid: RangeError)`
+
 [`slice` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxListSlice/slice.html)
 
 ### removeAll
@@ -1954,6 +2256,8 @@ final numbers = [1, 2, 3, 2];
 numbers.removeAll([2, 5]); // true
 numbers; // [1, 3]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law this == nonMembers(old(this), elements) && result == (length != old(length))`
 
 [`removeAll` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/removeAll.html)
 
@@ -1968,6 +2272,8 @@ numbers.retainAll([2, 5]); // true
 numbers; // [2, 2]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law this == members(old(this), elements) && result == (length != old(length))`
+
 [`retainAll` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/retainAll.html)
 
 ### removeFirstOrNull
@@ -1980,6 +2286,8 @@ final queue = ['a', 'b'];
 queue.removeFirstOrNull(); // a
 queue; // [b]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law popFront(old(this), this, result, empty: null)`
 
 [`removeFirstOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/removeFirstOrNull.html)
 
@@ -1994,6 +2302,8 @@ stack.removeLastOrNull(); // b
 stack; // [a]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law popBack(old(this), this, result, empty: null)`
+
 [`removeLastOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxList/removeLastOrNull.html)
 
 ## Random elements
@@ -2005,6 +2315,8 @@ Returns a new list with the elements of this collection in random order.
 ```dart
 [1, 2, 3].shuffled(Random(42));
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law fresh(result) && permutation(result, this)`
 
 [`shuffled` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableRandom/shuffled.html)
 
@@ -2018,6 +2330,8 @@ Throws a `StateError` when this collection is empty.
 ['heads', 'tails'].random();
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law occurrence(result, this, empty: StateError)`
+
 [`random` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableRandom/random.html)
 
 ### randomOrNull
@@ -2027,6 +2341,8 @@ Returns a random element, or `null` when this collection is empty.
 ```dart
 <String>[].randomOrNull(); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law occurrence(result, this, empty: null)`
 
 [`randomOrNull` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableRandom/randomOrNull.html)
 
@@ -2043,6 +2359,8 @@ A list or a set takes and returns its own type.
 <String>[].ifEmpty(() => ['none']); // [none]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (isEmpty ? defaultValue() : this)`
+
 [`ifEmpty` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/ifEmpty.html)
 
 ### orEmpty
@@ -2054,6 +2372,8 @@ Iterable<int>? ids;
 ids.orEmpty().length; // 0
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (this ?? emptyIterable())`
+
 [`orEmpty` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNullableIterable/orEmpty.html)
 
 ### isNullOrEmpty
@@ -2064,6 +2384,8 @@ Whether this collection is `null` or has no elements.
 List<int>? ids;
 ids.isNullOrEmpty(); // true
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (this == null || isEmpty)`
 
 [`isNullOrEmpty` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNullableIterable/isNullOrEmpty.html)
 
@@ -2082,6 +2404,8 @@ Without a `delimiter` in this string the result is
 'ann'.substringBefore('@', 'nobody'); // nobody
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == extractSide(this, delimiter, side: before, occurrence: first, missing: missingDelimiterValue ?? this)`
+
 [`substringBefore` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/substringBefore.html)
 
 ### substringAfter
@@ -2096,6 +2420,8 @@ Without a `delimiter` in this string the result is
 'ann'.substringAfter('@', 'no domain'); // no domain
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == extractSide(this, delimiter, side: after, occurrence: first, missing: missingDelimiterValue ?? this)`
+
 [`substringAfter` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/substringAfter.html)
 
 ### substringBeforeLast
@@ -2108,6 +2434,8 @@ Without a `delimiter` in this string the result is
 ```dart
 'photos/2026/cat.png'.substringBeforeLast('/'); // photos/2026
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == extractSide(this, delimiter, side: before, occurrence: last, missing: missingDelimiterValue ?? this)`
 
 [`substringBeforeLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/substringBeforeLast.html)
 
@@ -2123,6 +2451,8 @@ Without a `delimiter` in this string the result is
 'README'.substringAfterLast('.', 'no extension'); // no extension
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == extractSide(this, delimiter, side: after, occurrence: last, missing: missingDelimiterValue ?? this)`
+
 [`substringAfterLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/substringAfterLast.html)
 
 ### removePrefix
@@ -2134,6 +2464,8 @@ with `prefix`.
 'www.dart.dev'.removePrefix('www.'); // dart.dev
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == stripOne(this, prefix: prefix)`
+
 [`removePrefix` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/removePrefix.html)
 
 ### removeSuffix
@@ -2144,6 +2476,8 @@ Returns a copy without `suffix`, or this string when it does not end with
 ```dart
 'cat.png'.removeSuffix('.png'); // cat
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == stripOne(this, suffix: suffix)`
 
 [`removeSuffix` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/removeSuffix.html)
 
@@ -2160,6 +2494,8 @@ not have both.
 '[1, 2'.removeSurrounding('[', ']'); // [1, 2
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == stripDisjoint(this, prefix, suffix ?? prefix)`
+
 [`removeSurrounding` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/removeSurrounding.html)
 
 ### take (String)
@@ -2175,6 +2511,8 @@ Throws an `ArgumentError` when `n` is negative.
 'fig'.take(9); // fig
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == keepUnits(this, n, fromEnd: false)`
+
 [`take` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/take.html)
 
 ### drop (String)
@@ -2187,6 +2525,8 @@ They are counted as `String.length` counts them. Throws an
 ```dart
 '2026-12-24'.drop(5); // 12-24
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == dropUnits(this, n, fromEnd: false)`
 
 [`drop` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/drop.html)
 
@@ -2201,6 +2541,8 @@ They are counted as `String.length` counts them. Throws an
 '4000 1234 5678 9010'.takeLast(4); // 9010
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == keepUnits(this, n, fromEnd: true)`
+
 [`takeLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/takeLast.html)
 
 ### dropLast (String)
@@ -2213,6 +2555,8 @@ They are counted as `String.length` counts them. Throws an
 ```dart
 '2026-12-24'.dropLast(3); // 2026-12
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == dropUnits(this, n, fromEnd: true)`
 
 [`dropLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/dropLast.html)
 
@@ -2229,6 +2573,8 @@ Characters are counted as `String.length` counts them. Throws an
 ```dart
 '4000123456789010'.chunked(4).join(' '); // 4000 1234 5678 9010
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == windows(this, width: size, stride: size, partial: true)`
 
 [`chunked` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/chunked.html)
 
@@ -2247,6 +2593,8 @@ positive.
 'abcd'.windowed(3, step: 2, partialWindows: true); // [abc, cd]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == windows(this, width: size, stride: step, partial: partialWindows)`
+
 [`windowed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/windowed.html)
 
 ### lines
@@ -2261,6 +2609,8 @@ has an empty last line, unlike with the `LineSplitter` of `dart:convert`.
 'one\n'.lines().length; // 2
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == splitLines(this, keepEmpty: true)`
+
 [`lines` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/lines.html)
 
 ### commonPrefixWith
@@ -2271,6 +2621,8 @@ Returns the longest text that both this string and `other` start with.
 'photos/cat.png'.commonPrefixWith('photos/dog.png'); // photos/
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == commonPrefix(this, other, boundary: codePoint)`
+
 [`commonPrefixWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/commonPrefixWith.html)
 
 ### commonSuffixWith
@@ -2280,6 +2632,8 @@ Returns the longest text that both this string and `other` end with.
 ```dart
 'photos/cat.png'.commonSuffixWith('icons/dog.png'); // .png
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == commonSuffix(this, other, boundary: codePoint)`
 
 [`commonSuffixWith` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/commonSuffixWith.html)
 
@@ -2297,6 +2651,8 @@ Without a `delimiter` in this string the result is
 'http://dart.dev'.replaceBefore(':', 'https'); // https://dart.dev
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == replaceSide(this, delimiter, replacement, side: before, occurrence: first, missing: missingDelimiterValue ?? this)`
+
 [`replaceBefore` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/replaceBefore.html)
 
 ### replaceAfter
@@ -2310,6 +2666,8 @@ Without a `delimiter` in this string the result is
 ```dart
 'token=a1b2'.replaceAfter('=', '***'); // token=***
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == replaceSide(this, delimiter, replacement, side: after, occurrence: first, missing: missingDelimiterValue ?? this)`
 
 [`replaceAfter` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/replaceAfter.html)
 
@@ -2325,6 +2683,8 @@ Without a `delimiter` in this string the result is
 'photos/2026/cat.png'.replaceBeforeLast('/', 'pets'); // pets/cat.png
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == replaceSide(this, delimiter, replacement, side: before, occurrence: last, missing: missingDelimiterValue ?? this)`
+
 [`replaceBeforeLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/replaceBeforeLast.html)
 
 ### replaceAfterLast
@@ -2339,6 +2699,8 @@ Without a `delimiter` in this string the result is
 'cat.small.png'.replaceAfterLast('.', 'webp'); // cat.small.webp
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == replaceSide(this, delimiter, replacement, side: after, occurrence: last, missing: missingDelimiterValue ?? this)`
+
 [`replaceAfterLast` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/replaceAfterLast.html)
 
 ### replaceFirstChar
@@ -2352,6 +2714,8 @@ An empty string stays empty. This is how Kotlin capitalizes a word.
 'kotlin'.replaceFirstChar((c) => c.toUpperCase()); // Kotlin
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == mapFirstCodePoint(this, transform)`
+
 [`replaceFirstChar` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/replaceFirstChar.html)
 
 ### reversed (String)
@@ -2364,6 +2728,8 @@ several code points, such as a flag, does not.
 ```dart
 'stressed'.reversed(); // desserts
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == reverseCodePoints(this)`
 
 [`reversed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/reversed.html)
 
@@ -2382,6 +2748,8 @@ const query = '''
     ''';
 query.trimIndent().lines(); // [select name,   from fruits]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == dedent(this, by: minimumNonBlankIndent)`
 
 [`trimIndent` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/trimIndent.html)
 
@@ -2402,6 +2770,8 @@ const list = '''
 list.trimMargin().lines(); // [fruits,   fig]
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == stripMargins(this, marginPrefix, rejectBlank: true)`
+
 [`trimMargin` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/trimMargin.html)
 
 ### prependIndent
@@ -2414,6 +2784,8 @@ one stays as it is. The result joins the lines with `\n`.
 ```dart
 'one\ntwo'.prependIndent('- ').lines(); // [- one, - two]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == indentLines(this, indent, padBlank: true)`
 
 [`prependIndent` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/prependIndent.html)
 
@@ -2429,6 +2801,8 @@ Whether this string is empty or has only whitespace, which is what
 ' a '.isBlank(); // false
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == trim().isEmpty`
+
 [`isBlank` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/isBlank.html)
 
 ### isNotBlank
@@ -2438,6 +2812,8 @@ Whether this string has something other than whitespace.
 ```dart
 ' a '.isNotBlank(); // true
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == !isBlank()`
 
 [`isNotBlank` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/isNotBlank.html)
 
@@ -2449,6 +2825,8 @@ has only whitespace.
 ```dart
 '  '.ifBlank(() => 'untitled'); // untitled
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (isBlank() ? defaultValue() : this)`
 
 [`ifBlank` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/ifBlank.html)
 
@@ -2462,6 +2840,8 @@ name.isNullOrBlank(); // true
 ' '.isNullOrBlank(); // true
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (this == null || isBlank())`
+
 [`isNullOrBlank` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNullableString/isNullOrBlank.html)
 
 ### ifEmpty (String)
@@ -2471,6 +2851,8 @@ Returns this string, or the result of `defaultValue` when it is empty.
 ```dart
 ''.ifEmpty(() => 'untitled'); // untitled
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (isEmpty ? defaultValue() : this)`
 
 [`ifEmpty` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/ifEmpty.html)
 
@@ -2484,6 +2866,8 @@ name.isNullOrEmpty(); // true
 ' '.isNullOrEmpty(); // false
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (this == null || isEmpty)`
+
 [`isNullOrEmpty` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNullableString/isNullOrEmpty.html)
 
 ### orEmpty (String)
@@ -2494,6 +2878,8 @@ Returns this string, or an empty one when it is `null`.
 String? name;
 name.orEmpty().length; // 0
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (this ?? "")`
 
 [`orEmpty` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxNullableString/orEmpty.html)
 
@@ -2518,6 +2904,8 @@ final List<int> fibonacci = buildList((list) {
 
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@ensures calls(builderAction) == 1`
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == frozenSnapshot(emptyList(), builderAction)`
+
 [`buildList` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/buildList.html)
 
 ### buildSet
@@ -2535,6 +2923,8 @@ final Set<String> tags = buildSet((set) {
 ```
 
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@ensures calls(builderAction) == 1`
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == frozenSnapshot(emptySet(), builderAction)`
 
 [`buildSet` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/buildSet.html)
 
@@ -2555,6 +2945,8 @@ final Map<String, int> lengths = buildMap((map) {
 
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@ensures calls(builderAction) == 1`
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == frozenSnapshot(emptyMap(), builderAction)`
+
 [`buildMap` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/buildMap.html)
 
 ### buildString
@@ -2572,6 +2964,8 @@ final countdown = buildString((buffer) {
 
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@ensures calls(builderAction) == 1`
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == bufferSnapshot(builderAction) && calls(builderAction) == 1`
+
 [`buildString` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/buildString.html)
 
 ## Scope functions
@@ -2585,6 +2979,8 @@ int.tryParse('42')?.let((it) => 'The answer is $it'); // The answer is 42
 int.tryParse('?')?.let((it) => 'The answer is $it'); // null
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law calls(block) == 1 && result == block(this)`
+
 [`let` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxScope/let.html)
 
 ### also
@@ -2594,6 +2990,8 @@ Calls `block` with this value as its argument and returns this value.
 ```dart
 final total = [1, 2, 3].sum.also((it) => print('total: $it')); // 6
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law calls(block) == 1 && result == this`
 
 [`also` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxScope/also.html)
 
@@ -2605,6 +3003,8 @@ Returns this value if it satisfies `predicate`, or `null` otherwise.
 final even = 4.takeIf((it) => it.isEven); // 4
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (predicate(this) ? this : null)`
+
 [`takeIf` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxScope/takeIf.html)
 
 ### takeUnless
@@ -2615,6 +3015,8 @@ otherwise.
 ```dart
 final odd = 4.takeUnless((it) => it.isEven); // null
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (predicate(this) ? null : this)`
 
 [`takeUnless` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxScope/takeUnless.html)
 
@@ -2629,6 +3031,8 @@ Does nothing when `times` is zero or negative.
 repeat(3, (index) => print('attempt $index'));
 // attempt 0, attempt 1, attempt 2
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law trace(action) == range(0, max(0, times))`
 
 [`repeat` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/repeat.html)
 
@@ -2670,6 +3074,8 @@ The first value, the same as `$1`.
 ('age', 42).first; // age
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == this.$1`
+
 [`first` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxPair/first.html)
 
 ### second
@@ -2680,6 +3086,8 @@ The second value, the same as `$2`.
 ('age', 42).second; // 42
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == this.$2`
+
 [`second` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxPair/second.html)
 
 ### third
@@ -2689,6 +3097,8 @@ The third value, the same as `$3`.
 ```dart
 ('age', 42, true).third; // true
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == this.$3`
 
 [`third` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxTriple/third.html)
 
@@ -2702,6 +3112,8 @@ The record literal `(a, b)` does the same; `to` reads well in chains.
 'age'.to(42); // (age, 42)
 ```
 
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == (this, that)`
+
 [`to` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxTo/to.html)
 
 ### toList (Pair)
@@ -2711,5 +3123,7 @@ Returns a list with both values of this pair.
 ```dart
 (1, 2).toList(); // [1, 2]
 ```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == [$1, $2]`
 
 [`toList` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxPairToList/toList.html)

@@ -236,10 +236,10 @@ packages:
     dependency: "direct main"
     description:
       name: pur
-      sha256: "8d28c54889dd8e1eb5b07f5fac8a4a793095cc6f78eb8bac789c8360fa02fe02"
+      sha256: b4c41eee0f75cd34c44223ea3bdcd830e678ac0d738dbd3225c9aa37e754544d
       url: "https://pub.dev"
     source: hosted
-    version: "0.19.0"
+    version: "0.20.0"
   shelf:
     dependency: transitive
     description:

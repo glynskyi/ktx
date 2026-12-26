@@ -59,12 +59,14 @@ The quick check uses the published version of [Pur](https://pub.dev/packages/pur
 ```sh
 cd verification
 dart pub get
-dart run pur --require-contracts --check-lock ../lib
 dart test verification_test.dart sort/sort_test.dart
 ```
 
 The [full check](verification/README.md#run-all-the-checks) also runs Z3,
-cvc5 and Dafny. It checks the source in this checkout. When changing a
+cvc5 and Dafny. With Z3 and cvc5 on `PATH`, run
+`dart run verify.dart --check-lock --list` from `verification/` to inspect
+the laws after verification. The standalone Pur CLI reports a missing
+model for project-specific laws. When changing a
 function, review its [contract](verification/coverage.md) and add a test
 that would catch the defect. Update the rule if the implementation changed.
 A new public member also needs a rule and an entry in the inventory.

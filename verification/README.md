@@ -3,7 +3,7 @@
 [Contracts by member](coverage.md) · [Examples and assumptions](../doc/verification.md) · [CI workflow](../.github/workflows/pur.yml)
 
 This private development package depends on the checkout at `..` and on
-[Pur 0.19.0](https://pub.dev/packages/pur/versions/0.19.0). It is excluded
+[Pur 0.20.0](https://pub.dev/packages/pur/versions/0.20.0). It is excluded
 from the KTX archive. The models were adapted from the
 [Pur case study](https://github.com/glynskyi/pur/tree/v0.19.0/tool/ktx)
 under the [MIT license](LICENSE). They track the current implementation,
@@ -23,9 +23,8 @@ dart doc --output "$out/api"
 cd verification
 dart pub get --enforce-lockfile
 dart analyze --fatal-infos
-dart run pur --require-contracts --check-lock ../lib
 dart test verification_test.dart sort/sort_test.dart
-dart run verify.dart --dartdoc="$out/api/index.json" --out="$out/proofs"
+dart run verify.dart --check-lock --dartdoc="$out/api/index.json" --out="$out/proofs"
 diff -u coverage.md "$out/proofs/coverage.md"
 dart run sort/check.dart --mutations --out="$out/proofs/sort"
 ```
@@ -36,7 +35,44 @@ inputs per member. `arithmetic.dart` contains the arithmetic fragments
 checked through the Pur API. Replay the solver queries with
 `z3 "$out/proofs/checks.smt2"` or
 `cvc5 --incremental "$out/proofs/checks.smt2"`. Each pair of results
-should be `sat` and `unsat`. For `negative.smt2` both should be `sat`.
+should be `sat` and `unsat`. For `negative.smt2` and
+`false-laws.smt2` both should be `sat`.
+
+## Try changing only a comment
+
+In [the iterable transformations](../lib/src/collections/iterable_transform.dart),
+remove `?` from the `@law` for `mapNotNull`. The law now requires a slot
+for every item. The body still skips nulls. From this directory run
+`dart run verify.dart` without checking the lock. The output-size proof
+fails. Undo the edit and run `dart run verify.dart --check-lock --list`.
+
+The 15 comprehension laws have independent specification and implementation
+equations. For the other declarations a model matches the complete theorem
+conclusion. Some conclusions are fixed, while others bind operands such as
+direction, projection, empty behavior and callback count. An unsupported
+change fails binding. Changes within the supported choices produce new
+proof obligations. The binary search binds its three invariants and
+decreasing interval length to the actual `while` statement.
+
+The project runner supplies a trusted `LawProver` to Pur after the source
+reductions, arithmetic and SMT checks pass. The lookup checks the file
+path, qualified member name and source snapshot. The standalone Pur CLI
+cannot discharge project laws on its own. CI checks the independent Dafny
+sorting proof as a separate step.
+
+## Read a model operation
+
+| Operation in the comment | Meaning in this project | Proof rules |
+| --- | --- | --- |
+| `trace(action)`, `indexed(this)` | Ordered callback arguments, with zero-based indices when present. | [Sequences](sequences.dart) |
+| `firstBest` | Keep the first winner on a tie. `by` returns the item, `project` returns its key, and `empty` specifies the empty case. | [Aggregates](aggregate.dart) |
+| `lastByKey`, `orderedGroups` | Keep keys in first-insertion order. A repeated key replaces its value or appends to its group. | [Maps](maps.dart) |
+| `windows` | Starts are multiples of the positive stride. Truncate each incomplete window when partial windows are enabled, otherwise omit it. | [Bounds](bounds.dart) |
+| `matchOrInsertion` | On a sorted range return an equal index or encode the insertion point as `-index - 1`. | [Bounds](bounds.dart) |
+| `stableSortOf` | Preserve all occurrences and the input order within every tie. `old` denotes the entry snapshot of an in-place target. | [Sorting](sorting.dart) and [Dafny](sort/Sort.dfy) |
+| `onEntry` | Call once with the key as the first argument and the value as the second. | [Adapters](adapters.dart) |
+| `frozenSnapshot` | The builder starts empty. Later writes through the builder alias cannot change the returned collection. | [Values](values.dart) |
+| `extractSide`, `replaceSide` | Use the requested occurrence of a delimiter and the fallback if it is missing. | [Strings](strings.dart) |
 
 ## How a claim is checked
 
@@ -46,7 +82,7 @@ should be `sat` and `unsat`. For `negative.smt2` both should be `sat`.
   requires its rule to reject the replacement.
 * [The rules](proof.dart) use Pur's collection translator where it
   supports the body. For other bodies they match the complete token
-  sequence, extract operands and build a property by hand. For instance,
+  sequence, extract implementation operands and instantiate the law. For instance,
   [the sequence model](sequences.dart) compares output length and an
   arbitrary output item after each input step. [The map model](maps.dart)
   observes presence, value and insertion order of an arbitrary key.
@@ -54,7 +90,8 @@ should be `sat` and `unsat`. For `negative.smt2` both should be `sat`.
   another result only if the checker verifies the arguments. The
   dependency graph rejects missing rules and cycles.
 * [Negative controls](challenges.dart) modify source in memory. Each
-  requires both solvers to refute the selected condition. A parse error
+  requires both solvers to refute the selected condition. Twelve controls
+  edit only specifications while keeping all executable tokens intact. A parse error
   or unknown solver result fails the check. For example, restoring
   `elements.toSet()` in the optimized `containsAll` allows a custom set
   to disagree with list equality. The corresponding runtime test uses
@@ -81,8 +118,8 @@ for assumptions about callbacks, equality, numeric types and storage.
    Review the local version in `pubspec.lock`.
 2. Run `dart run inventory.dart > "$out/surface.lock"` and compare it with
    `surface.lock`. Review differences before replacing the lock. For changed
-   inline contracts, inspect `dart run pur --list ../lib` before using
-   `dart run pur --write-lock ../lib`.
+   inline contracts, inspect `dart run verify.dart --list` before using
+   `dart run verify.dart --write-lock`.
 3. Update the relevant rule and check that a plausible fault changes the
    result. Add a regression to the Dart tests. Review the counts in
    [verify.dart](verify.dart) and [the tests](verification_test.dart)

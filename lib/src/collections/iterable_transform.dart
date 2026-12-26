@@ -16,6 +16,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of mapNotNull](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/mapNotNull.svg)
+  ///
+  /// @law `result == [for (final x in this) ?transform(x)]`
   List<R> mapNotNull<R extends Object>(R? Function(T element) transform) => [
     for (final element in this) ?transform(element),
   ];
@@ -26,6 +28,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```dart
   /// ['2', 'x'].mapNotNullTo([1], int.tryParse); // [1, 2]
   /// ```
+  ///
+  /// @law result == appendTo(destination, nonNull(map(transform)))
   List<R> mapNotNullTo<R>(
     List<R> destination,
     R? Function(T element) transform,
@@ -47,6 +51,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of filterNot](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/filterNot.svg)
+  ///
+  /// @law `result == [for (final x in this) if (!predicate(x)) x]`
   @useResult
   List<T> filterNot(bool Function(T element) predicate) => [
     for (final element in this)
@@ -67,6 +73,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of zip](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/zip.svg)
+  ///
+  /// @law result == pairwise(this, other, pair, length: shorter)
   List<(T, R)> zip<R>(Iterable<R> other) => zipWith(other, (a, b) => (a, b));
 
   /// Returns a list of values built by applying [transform] to the elements of
@@ -77,6 +85,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```dart
   /// [1, 2, 3].zipWith([10, 20], (a, b) => a + b); // [11, 22]
   /// ```
+  ///
+  /// @law result == pairwise(this, other, transform, length: shorter)
   List<V> zipWith<R, V>(Iterable<R> other, V Function(T a, R b) transform) {
     final self = this;
     if (self is List<T> && other is List<R> && !storesRecords<V>()) {
@@ -102,6 +112,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of zipWithNext](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/zipWithNext.svg)
+  ///
+  /// @law result == adjacentPairs(this)
   List<(T, T)> zipWithNext() {
     final source = asList(this);
     return [
@@ -120,6 +132,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of chunked](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/chunked.svg)
+  ///
+  /// @law result == windows(this, width: size, stride: size, partial: true)
   List<List<T>> chunked(int size) =>
       windowed(size, step: size, partialWindows: true);
 
@@ -136,6 +150,9 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of windowed](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/windowed.svg)
+  ///
+  /// @law result == windows(this, width: size, stride: step,
+  ///   partial: partialWindows)
   List<List<T>> windowed(
     int size, {
     int step = 1,
@@ -160,6 +177,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of partition](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/partition.svg)
+  ///
+  /// @law result == (matching(this, predicate), rejected(this, predicate))
   (List<T>, List<T>) partition(bool Function(T element) predicate) {
     final records = storesRecords<T>();
     final matching = <T>[];
@@ -178,6 +197,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of distinctBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/distinctBy.svg)
+  ///
+  /// @law result == firstByKey(this, selector)
   @useResult
   List<T> distinctBy<K>(K Function(T element) selector) {
     // With `<K>{}` each `add` would check the type; see `storesRecords`.
@@ -194,6 +215,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```dart
   /// <int>[].reduceOrNull((a, b) => a + b); // null
   /// ```
+  ///
+  /// @law result == reduceLeft(this, operation, empty: null)
   T? reduceOrNull(T Function(T accumulator, T element) operation) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) return null;
@@ -214,6 +237,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of runningFold](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/runningFold.svg)
+  ///
+  /// @law result == prefixFolds(this, initial, operation)
   List<R> runningFold<R>(
     R initial,
     R Function(R accumulator, T element) operation,
@@ -230,6 +255,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```dart
   /// [1, 2, 3].scan(0, (sum, e) => sum + e); // [0, 1, 3, 6]
   /// ```
+  ///
+  /// @law result == prefixFolds(this, initial, operation)
   List<R> scan<R>(R initial, R Function(R accumulator, T element) operation) =>
       runningFold(initial, operation);
 
@@ -241,6 +268,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```dart
   /// [1, 2, 3].runningReduce((sum, e) => sum + e); // [1, 3, 6]
   /// ```
+  ///
+  /// @law `result == prefixReductions(this, operation, empty: [])`
   List<T> runningReduce(T Function(T accumulator, T element) operation) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) return [];
@@ -260,6 +289,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```dart
   /// [1, 2].map((e) => e * 2).onEach(print).toList(); // 2, 4
   /// ```
+  ///
+  /// @law trace(action) == items(this) && result == holdOrCopy(this)
   Iterable<T> onEach(void Function(T element) action) {
     final elements = asHeld(this);
     elements.forEach(action);
@@ -274,6 +305,8 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// ```dart
   /// <String>[].ifEmpty(() => ['none']); // [none]
   /// ```
+  ///
+  /// @law result == (isEmpty ? defaultValue() : this)
   Iterable<T> ifEmpty(Iterable<T> Function() defaultValue) =>
       isEmpty ? defaultValue() : this;
 }
@@ -289,6 +322,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```
   ///
   /// ![Animated example of mapIndexed](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/mapIndexed.svg)
+  ///
+  /// @law result == transformIndexed(this, transform)
   List<R> mapIndexed<R>(R Function(int index, T element) transform) {
     final self = this;
     if (self is List<T> && !storesRecords<R>()) {
@@ -307,6 +342,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// ['b', 'c'].mapIndexedTo(['a'], (index, e) => '$index$e'); // [a, 0b, 1c]
   /// ```
+  ///
+  /// @law result == appendTo(destination, transformIndexed(this, transform))
   List<R> mapIndexedTo<R>(
     List<R> destination,
     R Function(int index, T element) transform,
@@ -325,6 +362,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// ['a', 'b', 'c'].mapIndexedNotNull((i, e) => i.isEven ? e : null); // [a, c]
   /// ```
+  ///
+  /// @law result == transformIndexed(this, transform, skipNull: true)
   List<R> mapIndexedNotNull<R extends Object>(
     R? Function(int index, T element) transform,
   ) {
@@ -338,6 +377,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// ['a', 'b'].flatMapIndexed((i, e) => List.filled(i + 1, e)); // [a, b, b]
   /// ```
+  ///
+  /// @law result == transformIndexed(this, transform, flatten: true)
   List<R> flatMapIndexed<R>(
     Iterable<R> Function(int index, T element) transform,
   ) {
@@ -351,6 +392,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// ['a', 'b', 'c'].filterIndexed((index, _) => index != 1); // [a, c]
   /// ```
+  ///
+  /// @law result == selectIndexed(this, predicate)
   @useResult
   List<T> filterIndexed(bool Function(int index, T element) predicate) {
     var index = 0;
@@ -367,6 +410,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```
   ///
   /// @ensures calls(action) == length
+  ///
+  /// @law trace(action) == indexed(this)
   void forEachIndexed(void Function(int index, T element) action) {
     var index = 0;
     for (final element in this) {
@@ -383,6 +428,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// ['a', 'b'].onEachIndexed((index, e) => print('$index: $e')); // 0: a, 1: b
   /// ```
+  ///
+  /// @law trace(action) == indexed(this) && result == holdOrCopy(this)
   Iterable<T> onEachIndexed(void Function(int index, T element) action) {
     final elements = asHeld(this);
     var index = 0;
@@ -398,6 +445,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// [10, 20].foldIndexed(0, (index, sum, e) => sum + index * e); // 20
   /// ```
+  ///
+  /// @law result == foldLeftIndexed(this, initial, operation)
   R foldIndexed<R>(
     R initial,
     R Function(int index, R accumulator, T element) operation,
@@ -419,6 +468,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// [1, 2, 3].reduceIndexed((index, sum, e) => sum + index * e); // 9
   /// ```
+  ///
+  /// @law result == reduceLeftIndexed(this, operation, empty: StateError)
   T reduceIndexed(T Function(int index, T accumulator, T element) operation) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) throw noElement();
@@ -431,6 +482,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// <int>[].reduceIndexedOrNull((index, sum, e) => sum + index * e); // null
   /// ```
+  ///
+  /// @law result == reduceLeftIndexed(this, operation, empty: null)
   T? reduceIndexedOrNull(
     T Function(int index, T accumulator, T element) operation,
   ) {
@@ -447,6 +500,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ['a', 'b'].runningFoldIndexed('', (index, text, e) => '$text$index$e');
   /// // [, 0a, 0a1b]
   /// ```
+  ///
+  /// @law result == prefixFoldsIndexed(this, initial, operation)
   List<R> runningFoldIndexed<R>(
     R initial,
     R Function(int index, R accumulator, T element) operation,
@@ -465,6 +520,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// [5, 5, 5].scanIndexed(0, (index, sum, e) => sum + index * e); // [0, 0, 5, 15]
   /// ```
+  ///
+  /// @law result == prefixFoldsIndexed(this, initial, operation)
   List<R> scanIndexed<R>(
     R initial,
     R Function(int index, R accumulator, T element) operation,
@@ -479,6 +536,8 @@ extension KtxIterableIndexed<T> on Iterable<T> {
   /// ```dart
   /// [1, 2, 3].runningReduceIndexed((index, sum, e) => sum + index * e); // [1, 3, 9]
   /// ```
+  ///
+  /// @law `result == prefixReductionsIndexed(this, operation, empty: [])`
   List<T> runningReduceIndexed(
     T Function(int index, T accumulator, T element) operation,
   ) {
@@ -500,6 +559,8 @@ extension KtxIterableRandom<T> on Iterable<T> {
   /// ```dart
   /// [1, 2, 3].shuffled(Random(42));
   /// ```
+  ///
+  /// @law fresh(result) && permutation(result, this)
   @useResult
   List<T> shuffled([Random? random]) => copyOf(this)..shuffle(random);
 
@@ -510,6 +571,8 @@ extension KtxIterableRandom<T> on Iterable<T> {
   /// ```dart
   /// ['heads', 'tails'].random();
   /// ```
+  ///
+  /// @law occurrence(result, this, empty: StateError)
   T random([Random? random]) {
     final source = asHeld(this);
     if (source.isEmpty) throw noElement();
@@ -521,6 +584,8 @@ extension KtxIterableRandom<T> on Iterable<T> {
   /// ```dart
   /// <String>[].randomOrNull(); // null
   /// ```
+  ///
+  /// @law occurrence(result, this, empty: null)
   T? randomOrNull([Random? random]) {
     final source = asHeld(this);
     if (source.isEmpty) return null;
@@ -535,6 +600,8 @@ extension KtxSet<T> on Set<T> {
   /// ```dart
   /// final Set<int> same = {1, 2}.onEach(print); // {1, 2}
   /// ```
+  ///
+  /// @law trace(action) == items(this) && identical(result, this)
   Set<T> onEach(void Function(T element) action) {
     forEach(action);
     return this;
@@ -547,6 +614,8 @@ extension KtxSet<T> on Set<T> {
   /// final letters = {'a', 'b'}.onEachIndexed((index, e) => print('$index: $e'));
   /// // {a, b}
   /// ```
+  ///
+  /// @law trace(action) == indexed(this) && identical(result, this)
   Set<T> onEachIndexed(void Function(int index, T element) action) {
     var index = 0;
     for (final element in this) {
@@ -560,6 +629,8 @@ extension KtxSet<T> on Set<T> {
   /// ```dart
   /// <String>{}.ifEmpty(() => {'none'}); // {none}
   /// ```
+  ///
+  /// @law result == (isEmpty ? defaultValue() : this)
   Set<T> ifEmpty(Set<T> Function() defaultValue) =>
       isEmpty ? defaultValue() : this;
 }
@@ -573,6 +644,8 @@ extension KtxIterableOfIterables<T> on Iterable<Iterable<T>> {
   /// ```
   ///
   /// ![Animated example of flatten](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/flatten.svg)
+  ///
+  /// @law `result == [for (final row in this) ...row]`
   @useResult
   List<T> flatten() => [for (final elements in this) ...elements];
 }
@@ -588,6 +661,8 @@ extension KtxIterableOfPairs<A, B> on Iterable<(A, B)> {
   /// ```
   ///
   /// ![Animated example of unzip](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/unzip.svg)
+  ///
+  /// @law result == (firsts(this), seconds(this))
   (List<A>, List<B>) unzip() {
     final pairs = asList(this);
     if (storesRecords<A>() || storesRecords<B>()) {
@@ -610,6 +685,8 @@ extension KtxIterableOfPairs<A, B> on Iterable<(A, B)> {
   /// ```dart
   /// [('a', 1), ('b', 2)].toMap(); // {a: 1, b: 2}
   /// ```
+  ///
+  /// @law result == {for (final (k, v) in this) k: v}
   Map<A, B> toMap() => {for (final (key, value) in this) key: value};
 }
 
@@ -623,6 +700,8 @@ extension KtxIterableOfEntries<K, V> on Iterable<MapEntry<K, V>> {
   /// final prices = {'tea': 3, 'soup': 7, 'cake': 4};
   /// prices.entries.where((e) => e.value < 5).toMap(); // {tea: 3, cake: 4}
   /// ```
+  ///
+  /// @law result == lastByKey(this)
   Map<K, V> toMap() => Map.fromEntries(this);
 }
 
@@ -634,6 +713,8 @@ extension KtxNullableIterable<T> on Iterable<T>? {
   /// Iterable<int>? ids;
   /// ids.orEmpty().length; // 0
   /// ```
+  ///
+  /// @law result == (this ?? emptyIterable())
   Iterable<T> orEmpty() => this ?? Iterable<T>.empty();
 
   /// Whether this collection is `null` or has no elements.
@@ -642,6 +723,8 @@ extension KtxNullableIterable<T> on Iterable<T>? {
   /// List<int>? ids;
   /// ids.isNullOrEmpty(); // true
   /// ```
+  ///
+  /// @law result == (this == null || isEmpty)
   bool isNullOrEmpty() => this?.isEmpty ?? true;
 }
 
@@ -653,11 +736,15 @@ extension KtxNullableSet<T> on Set<T>? {
   /// Set<int>? ids;
   /// ids.orEmpty().length; // 0
   /// ```
+  ///
+  /// @law result == (this ?? emptySet())
   Set<T> orEmpty() => this ?? <T>{};
 }
 
 /// Reduces what is left of [iterator], which must already be positioned on its
 /// first element.
+///
+/// @law result == reduceLeftIndexed(remaining(iterator), operation)
 T _reduceIndexed<T>(
   Iterator<T> iterator,
   T Function(int index, T accumulator, T element) operation,

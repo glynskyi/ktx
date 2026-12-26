@@ -7,6 +7,8 @@
 /// compareValues(1, 2); // -1
 /// compareValues<num>(null, 2); // -1
 /// ```
+///
+/// @law result == compareNullable(a, b, nullsLast: false)
 int compareValues<T extends Comparable<Object?>>(T? a, T? b) {
   if (a == null) return b == null ? 0 : -1;
   if (b == null) return 1;
@@ -23,6 +25,8 @@ int compareValues<T extends Comparable<Object?>>(T? a, T? b) {
 /// final a = (major: 1, minor: 4), b = (major: 1, minor: 2);
 /// compareValuesBy(a, b, (v) => v.major, (v) => v.minor); // 1
 /// ```
+///
+/// @law `result == lexicographic(a, b, [selector, second, third, fourth, fifth])`
 int compareValuesBy<T>(
   T a,
   T b,
@@ -61,6 +65,9 @@ int compareValuesBy<T>(
 /// final byLengthThenName = compareBy<String>((w) => w.length, (w) => w);
 /// ['pear', 'kiwi', 'fig'].sortedWith(byLengthThenName); // [fig, kiwi, pear]
 /// ```
+///
+/// @law `result(a, b) == lexicographic(a, b,
+///   [selector, second, third, fourth, fifth])`
 Comparator<T> compareBy<T>(
   Comparable<Object?>? Function(T value) selector, [
   Comparable<Object?>? Function(T value)? second,
@@ -83,6 +90,8 @@ Comparator<T> compareBy<T>(
 /// menu.sortedWith(compareByWith(nullsLast(), (item) => item.$2));
 /// // [(cake, 2), (tea, 3), (soup, null)]
 /// ```
+///
+/// @law result(a, b) == keyOrder(selector, comparator)(a, b)
 Comparator<T> compareByWith<T, K>(
   Comparator<K> comparator,
   K Function(T value) selector,
@@ -96,6 +105,8 @@ Comparator<T> compareByWith<T, K>(
 /// final longestFirst = compareByDescending<String>((word) => word.length);
 /// ['fig', 'pear'].sortedWith(longestFirst); // [pear, fig]
 /// ```
+///
+/// @law result(a, b) == keyOrder(selector, compareValues)(b, a)
 Comparator<T> compareByDescending<T>(
   Comparable<Object?>? Function(T value) selector,
 ) =>
@@ -106,6 +117,8 @@ Comparator<T> compareByDescending<T>(
 /// ```dart
 /// [3, 1, 2].sortedWith(naturalOrder()); // [1, 2, 3]
 /// ```
+///
+/// @law result(a, b) == a.compareTo(b)
 Comparator<T> naturalOrder<T extends Comparable<Object?>>() =>
     (a, b) => a.compareTo(b);
 
@@ -114,6 +127,8 @@ Comparator<T> naturalOrder<T extends Comparable<Object?>>() =>
 /// ```dart
 /// [3, 1, 2].sortedWith(reverseOrder()); // [3, 2, 1]
 /// ```
+///
+/// @law result(a, b) == b.compareTo(a)
 Comparator<T> reverseOrder<T extends Comparable<Object?>>() =>
     (a, b) => b.compareTo(a);
 
@@ -127,6 +142,9 @@ Comparator<T> reverseOrder<T extends Comparable<Object?>>() =>
 /// <int?>[3, null, 1].sortedWith(nullsFirst()); // [null, 1, 3]
 /// <int?>[3, null, 1].sortedWith(nullsFirst(reverseOrder())); // [null, 3, 1]
 /// ```
+///
+/// @law result(a, b) == compareNullable(a, b, nullsLast: false,
+///   order: comparator)
 Comparator<T?> nullsFirst<T extends Object>([Comparator<T>? comparator]) {
   final compare =
       comparator ?? (T a, T b) => (a as Comparable<Object?>).compareTo(b);
@@ -147,6 +165,9 @@ Comparator<T?> nullsFirst<T extends Object>([Comparator<T>? comparator]) {
 /// <int?>[3, null, 1].sortedWith(nullsLast()); // [1, 3, null]
 /// <int?>[3, null, 1].sortedWith(nullsLast(reverseOrder())); // [3, 1, null]
 /// ```
+///
+/// @law result(a, b) == compareNullable(a, b, nullsLast: true,
+///   order: comparator)
 Comparator<T?> nullsLast<T extends Object>([Comparator<T>? comparator]) {
   final compare =
       comparator ?? (T a, T b) => (a as Comparable<Object?>).compareTo(b);
@@ -166,6 +187,9 @@ extension KtxComparator<T> on Comparator<T> {
   /// final order = compareBy<String>((w) => w.length).thenBy((w) => w);
   /// ['pear', 'kiwi', 'fig'].sortedWith(order); // [fig, kiwi, pear]
   /// ```
+  ///
+  /// @law result(a, b) == onTie(this(a, b),
+  ///   keyOrder(selector, compareValues)(a, b))
   Comparator<T> thenBy(Comparable<Object?>? Function(T value) selector) =>
       (a, b) => switch (this(a, b)) {
         0 => compareValues(selector(a), selector(b)),
@@ -181,6 +205,9 @@ extension KtxComparator<T> on Comparator<T> {
   ///     .thenByDescending((w) => w);
   /// ['kiwi', 'pear', 'fig'].sortedWith(order); // [fig, pear, kiwi]
   /// ```
+  ///
+  /// @law result(a, b) == onTie(this(a, b),
+  ///   keyOrder(selector, compareValues)(b, a))
   Comparator<T> thenByDescending(
     Comparable<Object?>? Function(T value) selector,
   ) =>
@@ -200,6 +227,8 @@ extension KtxComparator<T> on Comparator<T> {
   ///     .thenComparator((a, b) => a.compareTo(b));
   /// ['pear', 'kiwi', 'fig'].sortedWith(order); // [fig, kiwi, pear]
   /// ```
+  ///
+  /// @law result(a, b) == onTie(this(a, b), comparator(a, b))
   Comparator<T> thenComparator(Comparator<T> comparator) =>
       (a, b) => switch (this(a, b)) {
         0 => comparator(a, b),
@@ -214,6 +243,8 @@ extension KtxComparator<T> on Comparator<T> {
   ///     .thenDescending(naturalOrder());
   /// ['kiwi', 'pear', 'fig'].sortedWith(order); // [fig, pear, kiwi]
   /// ```
+  ///
+  /// @law result(a, b) == onTie(this(a, b), comparator(b, a))
   Comparator<T> thenDescending(Comparator<T> comparator) =>
       (a, b) => switch (this(a, b)) {
         0 => comparator(b, a),
@@ -226,6 +257,8 @@ extension KtxComparator<T> on Comparator<T> {
   /// final longestFirst = compareBy<String>((w) => w.length).reversed();
   /// ['fig', 'pear'].sortedWith(longestFirst); // [pear, fig]
   /// ```
+  ///
+  /// @law result(a, b) == this(b, a)
   Comparator<T> reversed() =>
       (a, b) => this(b, a);
 }
