@@ -66,7 +66,8 @@ void main() {
   sort by a property or remove duplicates.
 - **[Moving from dartx](https://pub.dev/documentation/ktx/latest/topics/from_dartx-topic.html):**
   what to change.
-- [`example/example.dart`](example/example.dart): a tour in one program.
+- [`example/example.dart`](https://github.com/glynskyi/ktx/blob/master/example/example.dart)
+  shows the main functions in one program.
 
 ## Install
 
@@ -294,5 +295,5 @@ Sorting is now stable, as the 1.x documentation already said it was.
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains what belongs in the package and how
-to run the checks.
+[CONTRIBUTING.md](https://github.com/glynskyi/ktx/blob/master/CONTRIBUTING.md)
+explains what belongs in the package and how to run the checks.
