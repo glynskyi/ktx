@@ -66,9 +66,13 @@
 ../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.associate @law result == lastByKey(map(transform))
 ../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.associateBy @law result == {for (final x in this) keySelector(x): x}
 ../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.associateByTo @law writeLastByKey(destination, this, keySelector) && identical(result, destination)
+../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.associateByTransform @law result == {for (final x in this) keySelector(x): valueTransform(x)}
+../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.associateByTransformTo @law writeLastByKey(destination, this, keySelector, valueTransform) && identical(result, destination)
 ../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.associateWith @law result == {for (final x in this) x: valueSelector(x)}
 ../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.groupBy @law result == orderedGroups(this, keySelector)
 ../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.groupByTo @law appendGroups(destination, this, keySelector) && identical(result, destination)
+../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.groupByTransform @law result == orderedGroups(this, keySelector, valueTransform)
+../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.groupByTransformTo @law appendGroups(destination, this, keySelector, valueTransform) && identical(result, destination)
 ../lib/src/collections/iterable_associate.dart :: KtxIterableAssociate.groupingBy @law result == lazyGroups(this, keySelector)
 ../lib/src/collections/iterable_sort.dart :: KtxComparableIterable.isSorted @law result == ordered(this, order: comparator, descending: false)
 ../lib/src/collections/iterable_sort.dart :: KtxComparableIterable.isSortedDescending @law result == ordered(this, by: natural, descending: true)

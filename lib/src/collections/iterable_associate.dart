@@ -3,7 +3,8 @@ import 'internal.dart';
 
 /// Kotlin-style functions that build maps from an [Iterable].
 ///
-/// Every returned map keeps the iteration order of the original collection.
+/// New maps keep keys in order of first appearance. Functions ending in
+/// `To` use the supplied map's key equality and iteration order.
 extension KtxIterableAssociate<T> on Iterable<T> {
   /// Returns a map with the key-value pairs produced by [transform] for each
   /// element.
@@ -57,6 +58,52 @@ extension KtxIterableAssociate<T> on Iterable<T> {
     return destination;
   }
 
+  /// Indexes the results of [valueTransform] by the keys from [keySelector].
+  ///
+  /// Calls [keySelector] then [valueTransform] once per element. If a key
+  /// repeats, its last value wins and the key keeps its original position.
+  ///
+  /// ```dart
+  /// ['fig', 'pear', 'kiwi'].associateByTransform((e) => e.length, (e) => e[0]);
+  /// // {3: f, 4: k}
+  /// ```
+  ///
+  /// @law result == {for (final x in this) keySelector(x): valueTransform(x)}
+  Map<K, V> associateByTransform<K, V>(
+    K Function(T element) keySelector,
+    V Function(T element) valueTransform,
+  ) => {
+    for (final element in this) keySelector(element): valueTransform(element),
+  };
+
+  /// Writes the keys and values of [associateByTransform] into [destination]
+  /// and returns it. New values replace existing values for the same key.
+  ///
+  /// ```dart
+  /// final lengths = {'a': 5, 'f': 6};
+  /// ['fig'].associateByTransformTo(lengths, (e) => e[0], (e) => e.length);
+  /// // {a: 5, f: 3}
+  /// ```
+  ///
+  /// @law writeLastByKey(destination, this, keySelector, valueTransform) &&
+  ///   identical(result, destination)
+  Map<K, V> associateByTransformTo<K, V>(
+    Map<K, V> destination,
+    K Function(T element) keySelector,
+    V Function(T element) valueTransform,
+  ) {
+    final records = storesRecords<K>() || storesRecords<V>();
+    for (final element in this) {
+      put(
+        destination,
+        keySelector(element),
+        valueTransform(element),
+        records: records,
+      );
+    }
+    return destination;
+  }
+
   /// Returns a map with the elements as keys and the results of
   /// [valueSelector] as their values.
   ///
@@ -104,6 +151,49 @@ extension KtxIterableAssociate<T> on Iterable<T> {
     for (final element in this) {
       final group = destination[keySelector(element)] ??= [];
       push(group, element, records: records);
+    }
+    return destination;
+  }
+
+  /// Groups the results of [valueTransform] by the keys from [keySelector].
+  ///
+  /// Calls [keySelector] then [valueTransform] once per element. Each list
+  /// keeps the values in input order, including duplicates and nulls.
+  ///
+  /// ```dart
+  /// ['fig', 'pear', 'kiwi'].groupByTransform((e) => e.length, (e) => e[0]);
+  /// // {3: [f], 4: [p, k]}
+  /// ```
+  ///
+  /// @law result == orderedGroups(this, keySelector, valueTransform)
+  Map<K, List<V>> groupByTransform<K, V>(
+    K Function(T element) keySelector,
+    V Function(T element) valueTransform,
+  ) => groupByTransformTo({}, keySelector, valueTransform);
+
+  /// Appends the values of [groupByTransform] to the lists in [destination]
+  /// and returns it. Creates a growable list for each missing key.
+  ///
+  /// The list is created before [valueTransform] runs. If it throws, the
+  /// new list stays empty and earlier changes remain in [destination].
+  ///
+  /// ```dart
+  /// final initials = {4: ['p']};
+  /// ['kiwi', 'fig'].groupByTransformTo(initials, (e) => e.length, (e) => e[0]);
+  /// // {4: [p, k], 3: [f]}
+  /// ```
+  ///
+  /// @law appendGroups(destination, this, keySelector, valueTransform) &&
+  ///   identical(result, destination)
+  Map<K, List<V>> groupByTransformTo<K, V>(
+    Map<K, List<V>> destination,
+    K Function(T element) keySelector,
+    V Function(T element) valueTransform,
+  ) {
+    final records = storesRecords<V>();
+    for (final element in this) {
+      final group = destination[keySelector(element)] ??= [];
+      push(group, valueTransform(element), records: records);
     }
     return destination;
   }

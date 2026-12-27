@@ -116,7 +116,7 @@ void main() {
 
   test('every declaration belongs to one closed derivation', () {
     expect(book.all.keys, unorderedEquals(src.members.keys));
-    expect(src.members.values.where((m) => !m.internal), hasLength(242));
+    expect(src.members.values.where((m) => !m.internal), hasLength(246));
     expect(src.members.values.where((m) => m.internal), hasLength(29));
     expect(challenges.map((c) => c.$1).toSet(), hasLength(challenges.length));
     final batch = Batch();
@@ -172,7 +172,7 @@ void main() {
           reason: m.id,
         );
       }
-      expect(functions.where((f) => !f.internal), hasLength(240));
+      expect(functions.where((f) => !f.internal), hasLength(244));
     },
   );
 
@@ -214,7 +214,7 @@ void main() {
 
   test('collection equations are independent of syntax and local names', () {
     final automatic = book.all.values.where((p) => p.equation != null);
-    expect(automatic, hasLength(15));
+    expect(automatic, hasLength(16));
     expect(automatic.every((p) => p.schema == null), isTrue);
     const id = 'KtxIterableTransform.mapNotNull';
     final member = src.members[id]!;

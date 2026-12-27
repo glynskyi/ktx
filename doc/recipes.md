@@ -29,6 +29,7 @@ recipe uses Dart alone.
   [a running total](#show-a-running-total),
   [a moving average](#compute-a-moving-average)
 - **Group:** [by a property](#group-by-a-property),
+  [keep one field](#group-by-one-field-and-keep-another),
   [count occurrences](#count-occurrences),
   [a total for each group](#sum-each-group)
 - **Maps:** [from a list](#turn-a-list-into-a-map), [filter](#filter-a-map),
@@ -356,6 +357,28 @@ The sum of an empty collection is zero.
 ```
 
 ![Animated example of groupBy](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/groupBy.svg)
+
+## Group by one field and keep another
+
+Use `groupByTransform` to collect every reading from each sensor in one pass.
+Use `associateByTransform` if you only need the last reading per sensor.
+
+```dart
+const readings = [
+  (sensor: 'hall', temp: 19),
+  (sensor: 'desk', temp: 22),
+  (sensor: 'hall', temp: 20),
+];
+
+readings.groupByTransform((r) => r.sensor, (r) => r.temp);
+// {hall: [19, 20], desk: [22]}
+readings.associateByTransform((r) => r.sensor, (r) => r.temp);
+// {hall: 20, desk: 22}
+```
+
+For data that arrives in batches, `groupByTransformTo` appends to the lists
+already in the map. `associateByTransformTo` updates the last value for each
+key in the batch. Both return the same map you passed in.
 
 ## Count occurrences
 

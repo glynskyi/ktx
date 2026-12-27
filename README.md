@@ -12,13 +12,13 @@ Kotlin's collection and string functions for Dart.
 KTX adds the functions of `kotlin.collections` that Dart has no built-in for,
 such as `chunked`, `windowed`, `partition`, `associateWith`, `groupingBy`,
 `sumOf`, `maxBy`, `zipWithNext` and `isSorted`, and those of `kotlin.text`, such
-as `substringBefore`, `removePrefix` and `trimIndent`. It has about 210 functions
+as `substringBefore`, `removePrefix` and `trimIndent`. It has 213 functions
 with Kotlin's names and Kotlin's semantics, tracks the Kotlin 2.5 standard
 library, works with Dart 3.8 and later, and has no dependencies.
 
 KTX checks [contracts with Pur](#how-ktx-checks-its-contracts) in CI. The
 [verification guide](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html)
-shows what that means for all 242 public API entries.
+shows what that means for all 246 public API entries.
 
 ```dart
 import 'package:ktx/ktx.dart';
@@ -37,6 +37,8 @@ void main() {
   print(fruits.maxBy((fruit) => fruit.grams).name); // Apple
   print(fruits.groupingBy((fruit) => fruit.color).eachCount());
   // {Red: 2, Green: 2}
+  print(fruits.groupByTransform((fruit) => fruit.color, (fruit) => fruit.name));
+  // {Red: [Apple, Cherry], Green: [Pear, Kiwi]}
   print(fruits.sortedBy((fruit) => fruit.grams).first.name); // Cherry
 
   final (heavy, light) = fruits.partition((fruit) => fruit.grams > 100);
@@ -60,11 +62,12 @@ void main() {
 - **[Operators](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html):**
   every function on one page, with examples and animations.
 - **[Recipes](https://pub.dev/documentation/ktx/latest/topics/Recipes-topic.html):**
-  31 short answers, such as how to sort by a property, remove duplicates or
-  compare two lists.
+  32 short answers, including how to group by one property and keep another,
+  sort by a property or remove duplicates.
 - **[Moving from dartx](https://pub.dev/documentation/ktx/latest/topics/from_dartx-topic.html):**
   what to change.
-- [`example/example.dart`](example/example.dart): a tour in one program.
+- [`example/example.dart`](https://github.com/glynskyi/ktx/blob/master/example/example.dart)
+  shows the main functions in one program.
 
 ## Install
 
@@ -80,7 +83,8 @@ Import everything with `package:ktx/ktx.dart`, or only a part:
 ## How it behaves
 
 - **Eager, as in Kotlin.** Functions build a new `List`, `Map` or `Set` and leave
-  the receiver alone. Only `sortBy`, `sortByDescending`, `sortWith`,
+  the receiver alone. Functions ending in `To` write into the destination you
+  pass in and return it. Only `sortBy`, `sortByDescending`, `sortWith`,
   `sortDescending`, `removeAll`, `retainAll`, `removeFirstOrNull` and
   `removeLastOrNull` change a list in place. The analyzer warns when you ignore
   the copy that a function such as `sortedBy` returns.
@@ -114,7 +118,7 @@ final sorted = [42].sortedBy((item) {
 (sorted.single, calls); // (42, 1)
 ```
 
-Inspired by [Rattle's contracts](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#contracts),
+KTX takes inspiration from [Rattle's contracts](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#contracts).
 Look for `/// @law` above a method in `lib/`. For example, the
 [`sortedBy` contract](https://github.com/glynskyi/ktx/blob/master/lib/src/collections/iterable_sort.dart)
 specifies the direction, the order of ties and how often the selector runs.
@@ -147,7 +151,7 @@ They run alongside the Dart tests. Using KTX requires no verifier or solver.
 | [Search](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#search) | `find`, `findLast`, `firstNotNullOf`, `firstNotNullOfOrNull`, `indexOfFirst`, `indexOfLast`, `binarySearch`, `binarySearchBy` |
 | [Sort](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#sort) | `sorted`, `sortedBy`, `sortedWith`, in place `sortBy`, `sortWith`, and `isSorted`, `isSortedBy`, `isSortedWith`, with `Descending` variants |
 | [Comparators](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#comparators) | `compareBy`, `compareByDescending`, `compareByWith`, `thenBy`, `thenByDescending`, `reversed`, `naturalOrder`, `reverseOrder`, `nullsFirst`, `nullsLast`, `compareValues`, `compareValuesBy` |
-| [Group and build maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#group-and-build-maps) | `associate`, `associateBy`, `associateWith`, `toMap`, `groupBy`, `groupingBy` with `eachCount`, `fold`, `reduce` and `aggregate` |
+| [Group and build maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#group-and-build-maps) | `associate`, `associateBy`, `associateByTransform`, `associateWith`, `toMap`, `groupBy`, `groupByTransform`, `groupingBy` with `eachCount`, `fold`, `reduce` and `aggregate` |
 | [Maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#maps) | `mapKeys`, `mapValues`, `mapToList`, `mapNotNull`, `flatMap`, `filter`, `filterNot`, `filterKeys`, `filterValues`, `getValue`, `getOrElseIfMissing`, `onEach`, `onEachIndexed`, `toList` |
 | [Search and check maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#search-and-check-maps) | `any`, `all`, `none`, `count`, `firstNotNullOf`, `maxBy`, `maxOf`, `maxWith`, `maxOfWith`, the same for `min`, with `OrNull` variants |
 | [Lists](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#lists) | `takeLast`, `dropLast`, `takeLastWhile`, `dropLastWhile`, `slice`, `lastIndex`, `removeAll`, `retainAll`, `removeFirstOrNull`, `removeLastOrNull` |
@@ -214,8 +218,9 @@ Dart has no overloads, so a few signatures differ:
 - `zip(other)` returns pairs; the overload with a transform is `zipWith`.
 - `chunked`, `windowed` and `zipWithNext` have no transform overload. Add
   `.map(...)` instead.
-- `groupBy` and `associateBy` take only a key selector. For a value transform
-  use `associate` or `groupingBy`.
+- Kotlin's `groupBy` and `associateBy` overloads with a value transform are
+  `groupByTransform` and `associateByTransform`. To write into an existing map,
+  use `groupByTransformTo` or `associateByTransformTo`.
 - `count`, `none` and `random` take an optional argument instead of having two
   overloads; `windowed` takes `step` and `partialWindows` as named arguments.
 - `sumOf` is one generic function: the selector decides between `int`,
@@ -290,5 +295,5 @@ Sorting is now stable, as the 1.x documentation already said it was.
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains what belongs in the package and how
-to run the checks.
+[CONTRIBUTING.md](https://github.com/glynskyi/ktx/blob/master/CONTRIBUTING.md)
+explains what belongs in the package and how to run the checks.

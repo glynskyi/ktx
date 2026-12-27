@@ -1,12 +1,12 @@
 # KTX contract inventory
 
-Generated from this checkout (pubspec version 2.2.2). Changes on the development branch may be unreleased.
+Generated from this checkout (pubspec version 2.3.0). Changes on the development branch may be unreleased.
 
 See [how verification works](../doc/verification.md) for assumptions and limits.
 
 Numbers count model obligations per solver. R means reduction to primitives or a checked callee. The translation from Dart to the model is trusted in both cases.
 
-For 15 **AST** rows, Pur translates the whole law and body independently. For 51 **Parameterized** rows, the comment selects operands in a project proof. The other 205 rows require the exact conclusion of a dedicated rule or checked callee.
+For 16 **AST** rows, Pur translates the whole law and body independently. For 51 **Parameterized** rows, the comment selects operands in a project proof. The other 208 rows require the exact conclusion of a dedicated rule or checked callee.
 
 ## Public API
 
@@ -60,13 +60,17 @@ For 15 **AST** rows, Pur translates the whole law and body independently. For 51
 | [`KtxIterableAggregate.minWith`](../lib/src/collections/iterable_aggregate.dart#L437) | 1 | **Parameterized** `result == firstBest(this, largest: false, order: comparator, empty: StateError)` |
 | [`KtxIterableAggregate.minWithOrNull`](../lib/src/collections/iterable_aggregate.dart#L452) | 1 | **Parameterized** `result == firstBest(this, largest: false, order: comparator, empty: null)` |
 | [`KtxIterableAggregate.sumOf`](../lib/src/collections/iterable_aggregate.dart#L48) | 4 | `result == sumLeft(map(selector), zero: typedZero)` |
-| [`KtxIterableAssociate.associate`](../lib/src/collections/iterable_associate.dart#L17) | 5 | `result == lastByKey(map(transform))` |
-| [`KtxIterableAssociate.associateBy`](../lib/src/collections/iterable_associate.dart#L33) | 5 | **AST** `result == {for (final x in this) keySelector(x): x}` |
-| [`KtxIterableAssociate.associateByTo`](../lib/src/collections/iterable_associate.dart#L47) | 5 | `writeLastByKey(destination, this, keySelector) && identical(result, destination)` |
-| [`KtxIterableAssociate.associateWith`](../lib/src/collections/iterable_associate.dart#L69) | 5 | **AST** `result == {for (final x in this) x: valueSelector(x)}` |
-| [`KtxIterableAssociate.groupBy`](../lib/src/collections/iterable_associate.dart#L84) | 5 | `result == orderedGroups(this, keySelector)` |
-| [`KtxIterableAssociate.groupByTo`](../lib/src/collections/iterable_associate.dart#L97) | 9 | `appendGroups(destination, this, keySelector) && identical(result, destination)` |
-| [`KtxIterableAssociate.groupingBy`](../lib/src/collections/iterable_associate.dart#L119) | R | `result == lazyGroups(this, keySelector)` |
+| [`KtxIterableAssociate.associate`](../lib/src/collections/iterable_associate.dart#L18) | 5 | `result == lastByKey(map(transform))` |
+| [`KtxIterableAssociate.associateBy`](../lib/src/collections/iterable_associate.dart#L34) | 5 | **AST** `result == {for (final x in this) keySelector(x): x}` |
+| [`KtxIterableAssociate.associateByTo`](../lib/src/collections/iterable_associate.dart#L48) | 5 | `writeLastByKey(destination, this, keySelector) && identical(result, destination)` |
+| [`KtxIterableAssociate.associateByTransform`](../lib/src/collections/iterable_associate.dart#L71) | 5 | **AST** `result == {for (final x in this) keySelector(x): valueTransform(x)}` |
+| [`KtxIterableAssociate.associateByTransformTo`](../lib/src/collections/iterable_associate.dart#L88) | 5 | `writeLastByKey(destination, this, keySelector, valueTransform) && identical(result, destination)` |
+| [`KtxIterableAssociate.associateWith`](../lib/src/collections/iterable_associate.dart#L116) | 5 | **AST** `result == {for (final x in this) x: valueSelector(x)}` |
+| [`KtxIterableAssociate.groupBy`](../lib/src/collections/iterable_associate.dart#L131) | 5 | `result == orderedGroups(this, keySelector)` |
+| [`KtxIterableAssociate.groupByTo`](../lib/src/collections/iterable_associate.dart#L144) | 9 | `appendGroups(destination, this, keySelector) && identical(result, destination)` |
+| [`KtxIterableAssociate.groupByTransform`](../lib/src/collections/iterable_associate.dart#L168) | 5 | `result == orderedGroups(this, keySelector, valueTransform)` |
+| [`KtxIterableAssociate.groupByTransformTo`](../lib/src/collections/iterable_associate.dart#L186) | 9 | `appendGroups(destination, this, keySelector, valueTransform) && identical(result, destination)` |
+| [`KtxIterableAssociate.groupingBy`](../lib/src/collections/iterable_associate.dart#L209) | R | `result == lazyGroups(this, keySelector)` |
 | [`KtxIterableCount.count`](../lib/src/collections/iterable_aggregate.dart#L12) | 3 | `result == matches(this, predicate)` |
 | [`KtxIterableCount.none`](../lib/src/collections/iterable_aggregate.dart#L29) | 1 | `result == (matches(this, predicate) == 0)` |
 | [`KtxIterableIndexed.filterIndexed`](../lib/src/collections/iterable_transform.dart#L396) | 5 | `result == selectIndexed(this, predicate)` |

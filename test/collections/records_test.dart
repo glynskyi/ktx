@@ -118,6 +118,12 @@ void main() {
       pairs.associateByTo({}, key),
       groups.mapValues((_, elements) => elements.last),
     );
+    (int, int) swap((int, int) pair) => (pair.$2, pair.$1);
+    final swapped = groups.mapValues((_, items) => items.map(swap).toList());
+    final last = swapped.mapValues((_, items) => items.last);
+    expect(lazy.groupByTransform(key, swap), swapped);
+    expect(lazy.associateByTransform(key, swap), last);
+    expect(lazy.associateByTransformTo({}, key, swap), last);
     expect(pairs.distinctBy(key), groups.values.map((e) => e.first));
   });
 
