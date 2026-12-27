@@ -1,12 +1,27 @@
-## Unreleased
+## 2.3.0
+
+### Added
+
+* `groupByTransform` groups by one field and collects another in a single
+  pass. For example, `fruits.groupByTransform((f) => f.color, (f) => f.name)`
+  collects fruit names by color in input order.
+* `associateByTransform` keeps the last transformed value for each key.
+  Keys stay in order of first appearance.
+* `groupByTransformTo` and `associateByTransformTo` write into an existing
+  map and return it. The first appends to existing lists and the second
+  replaces values for matching keys.
+
+Existing calls keep their signatures. The minimum Dart SDK remains 3.8
+and KTX still has no runtime dependencies.
+
+### Verification
 
 * Read the contract directly above each public member in `lib/`. The
-  [inventory](https://github.com/glynskyi/ktx/blob/master/verification/coverage.md)
+  [inventory](https://github.com/glynskyi/ktx/blob/2.3.0/verification/coverage.md)
   now links to the corresponding `@law`. The binary search also records
   which indices are ruled out and how the remaining interval shrinks.
 * Check the inline laws with Pur 0.20.0 in CI. Both solvers must detect
-  12 deliberately false specifications with the implementations unchanged.
-  The runtime API, dependencies and minimum SDK are unchanged.
+  13 deliberately false specifications with the implementations unchanged.
 
 ## 2.2.2
 

@@ -79,54 +79,8 @@ void dictionaries(Book b) {
   assoc.put(k, v, 'key', 'value');
   final withValue = b.collection('$a.associateWith');
   withValue.checkWrites('self');
-  for (final group in [true, false]) {
-    final name = group ? 'groupBy' : 'associateBy';
-    final to = rule(
-      '$a.${name}To',
-      '${group ? "appendGroups" : "writeLastByKey"}(destination, this, keySelector) && identical(result, destination)',
-      ['storesRecords', group ? 'push' : 'put'],
-    );
-    final [input] = to.read(
-      group
-          ? '{final records=storesRecords<T>();for($iterable){final group=destination[keySelector(«element|null»)]??=[];push(group,element,records:records);}return destination;}'
-          : '{final records=storesRecords<K>()||storesRecords<T>();for($iterable){put(destination,keySelector(«element|null»),element,records:records);}return destination;}',
-    );
-    final rhs = group ? 'snoc(hasOld?old:empty,element)' : 'element';
-    to.put(
-      'selector($input)',
-      rhs,
-      'selector(element)',
-      group ? 'hasOld?snoc(old,element):snoc(empty,element)' : 'element',
-      dest: true,
-    );
-    if (group) {
-      to.emit(
-        'element',
-        'element',
-        take: 'selector($input)==q',
-        keep: 'selector(element)==q',
-        destination: true,
-        label: 'bucket',
-      );
-    }
-    if (!group) {
-      final assoc = b.collection('$a.$name');
-      assoc.checkWrites('self');
-      continue;
-    }
-    final fresh = rule(
-      '$a.$name',
-      'result == orderedGroups(this, keySelector)',
-      ['$a.${name}To'],
-    );
-    final [base] = fresh.read('=>${name}To(«{}|destination»,keySelector);');
-    fresh.equal(
-      'initial membership',
-      base == '{}' ? 'false' : 'isPresent',
-      'false',
-    );
-    fresh.put('selector(element)', rhs, 'selector(element)', rhs);
-  }
+  _byKey(b, transformed: false);
+  _byKey(b, transformed: true);
 
   for (final id in [
     'mapKeys',
@@ -166,6 +120,85 @@ void dictionaries(Book b) {
     );
   }
   _grouping(b);
+}
+
+/// Both families index the original item. Only the stored value changes
+/// when a transform is present. Bind the actual write independently.
+void _byKey(Book b, {required bool transformed}) {
+  const owner = 'KtxIterableAssociate';
+  final suffix = transformed ? 'Transform' : '';
+  final type = transformed ? 'V' : 'T';
+  final selectors = transformed ? 'keySelector, valueTransform' : 'keySelector';
+  final expected = transformed ? 'valueTransform(element)' : 'element';
+  final stored = transformed
+      ? '«valueTransform(element)|keySelector(element)|element»'
+      : '«element|null»';
+
+  b.collection('$owner.associateBy$suffix').checkWrites('self');
+  final index = b.rule(
+    '$owner.associateBy${suffix}To',
+    'writeLastByKey(destination, this, $selectors) && identical(result, destination)',
+    ['storesRecords', 'put'],
+  );
+  final comma = transformed ? ',' : '';
+  final [key, value] = index.read('''{
+    final records=storesRecords<K>()||storesRecords<$type>();
+    for($iterable){
+      put(destination,keySelector(«element|null»),$stored,records:records$comma);
+    }
+    return destination;
+  }''');
+  index.put(
+    'keySelector($key)',
+    value,
+    'keySelector(element)',
+    expected,
+    dest: true,
+  );
+
+  final name = 'groupBy$suffix';
+  final append = b.rule(
+    '$owner.${name}To',
+    'appendGroups(destination, this, $selectors) && identical(result, destination)',
+    ['storesRecords', 'push'],
+  );
+  final [input, item] = append.read('''{
+    final records=storesRecords<$type>();
+    for($iterable){
+      final group=destination[keySelector(«element|null»)]??=[];
+      push(group,$stored,records:records);
+    }
+    return destination;
+  }''');
+  final bucket = 'hasOld?snoc(old,$expected):snoc(empty,$expected)';
+  append.put(
+    'keySelector($input)',
+    'snoc(hasOld?old:empty,$item)',
+    'keySelector(element)',
+    bucket,
+    dest: true,
+  );
+  append.emit(
+    item,
+    expected,
+    take: 'keySelector($input)==q',
+    keep: 'keySelector(element)==q',
+    destination: true,
+    label: 'bucket',
+  );
+
+  final fresh = b.rule(
+    '$owner.$name',
+    'result == orderedGroups(this, $selectors)',
+    ['$owner.${name}To'],
+  );
+  final [base] = fresh.read('=>${name}To(«{}|destination», $selectors);');
+  fresh.equal(
+    'initial membership',
+    base == '{}' ? 'false' : 'isPresent',
+    'false',
+  );
+  fresh.put('keySelector(element)', bucket, 'keySelector(element)', bucket);
 }
 
 void _grouping(Book b) {

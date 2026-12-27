@@ -128,6 +128,18 @@ const challenges = [
     'transform(value, key)',
     'lookup',
   ),
+  (
+    'KtxIterableAssociate.associateByTransformTo',
+    'valueTransform(element)',
+    'keySelector(element)',
+    'lookup',
+  ),
+  (
+    'KtxIterableAssociate.groupByTransformTo',
+    'valueTransform(element)',
+    'element',
+    'bucket item',
+  ),
   ('KtxMap.toList', '(key, value)', '(value, key)', 'output item'),
   (
     'KtxIterableTransform.filterNot',
@@ -246,6 +258,12 @@ const falseLaws = [
     'output size',
   ),
   ('KtxIterableOfPairs.toMap', 'k: v', 'v: k', 'membership'),
+  (
+    'KtxIterableAssociate.associateByTransform',
+    'valueTransform(x)',
+    'x',
+    'lookup',
+  ),
   (
     'KtxIterableAggregate.containsAll',
     'elements.every',

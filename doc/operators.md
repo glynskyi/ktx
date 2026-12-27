@@ -2,7 +2,7 @@
 
 # Operators
 
-Everything in KTX on one page: 209 functions, each with an example that a test
+Everything in KTX on one page: 213 functions, each with an example that a test
 runs. A comment in an example is what `print` shows. The link below an example
 leads to the signature.
 
@@ -15,7 +15,7 @@ leads to the signature.
 - **[Search](#search):** [find](#find), [findLast](#findlast), [firstNotNullOf](#firstnotnullof), [firstNotNullOfOrNull](#firstnotnullofornull), [indexOfFirst](#indexoffirst), [indexOfLast](#indexoflast), [binarySearch](#binarysearch), [binarySearchBy](#binarysearchby)
 - **[Sort](#sort):** [sorted](#sorted), [sortedDescending](#sorteddescending), [sortedBy](#sortedby), [sortedByDescending](#sortedbydescending), [sortedWith](#sortedwith), [sortBy](#sortby), [sortByDescending](#sortbydescending), [sortWith](#sortwith), [sortDescending](#sortdescending), [isSorted](#issorted), [isSortedDescending](#issorteddescending), [isSortedBy](#issortedby), [isSortedByDescending](#issortedbydescending), [isSortedWith](#issortedwith)
 - **[Comparators](#comparators):** [compareBy](#compareby), [compareByDescending](#comparebydescending), [compareByWith](#comparebywith), [thenBy](#thenby), [thenByDescending](#thenbydescending), [thenComparator](#thencomparator), [thenDescending](#thendescending), [reversed](#reversed), [naturalOrder](#naturalorder), [reverseOrder](#reverseorder), [nullsFirst](#nullsfirst), [nullsLast](#nullslast), [compareValues](#comparevalues), [compareValuesBy](#comparevaluesby)
-- **[Group and build maps](#group-and-build-maps):** [associate](#associate), [associateBy](#associateby), [associateByTo](#associatebyto), [associateWith](#associatewith), [toMap](#tomap), [groupBy](#groupby), [groupByTo](#groupbyto), [groupingBy](#groupingby), [eachCount](#eachcount-grouping), [fold](#fold-grouping), [reduce](#reduce-grouping), [aggregate](#aggregate-grouping)
+- **[Group and build maps](#group-and-build-maps):** [associate](#associate), [associateBy](#associateby), [associateByTo](#associatebyto), [associateByTransform](#associatebytransform), [associateByTransformTo](#associatebytransformto), [associateWith](#associatewith), [toMap](#tomap), [groupBy](#groupby), [groupByTo](#groupbyto), [groupByTransform](#groupbytransform), [groupByTransformTo](#groupbytransformto), [groupingBy](#groupingby), [eachCount](#eachcount-grouping), [fold](#fold-grouping), [reduce](#reduce-grouping), [aggregate](#aggregate-grouping)
 - **[Maps](#maps):** [mapKeys](#mapkeys), [mapValues](#mapvalues), [mapToList](#maptolist), [mapToListTo](#maptolistto), [mapNotNull](#mapnotnull-map), [flatMap](#flatmap-map), [filter](#filter-map), [filterNot](#filternot-map), [filterKeys](#filterkeys), [filterValues](#filtervalues), [getValue](#getvalue), [getOrElseIfMissing](#getorelseifmissing), [onEach](#oneach-map), [onEachIndexed](#oneachindexed-map), [toList](#tolist-map)
 - **[Search and check maps](#search-and-check-maps):** [any](#any-map), [all](#all-map), [none](#none-map), [count](#count-map), [firstNotNullOf](#firstnotnullof-map), [firstNotNullOfOrNull](#firstnotnullofornull-map), [maxBy](#maxby-map), [maxByOrNull](#maxbyornull-map), [maxOf](#maxof-map), [maxOfOrNull](#maxofornull-map), [maxWith](#maxwith-map), [maxWithOrNull](#maxwithornull-map), [maxOfWith](#maxofwith-map), [maxOfWithOrNull](#maxofwithornull-map), [minBy](#minby-map), [minByOrNull](#minbyornull-map), [minOf](#minof-map), [minOfOrNull](#minofornull-map), [minWith](#minwith-map), [minWithOrNull](#minwithornull-map), [minOfWith](#minofwith-map), [minOfWithOrNull](#minofwithornull-map)
 - **[Lists](#lists):** [lastIndex](#lastindex), [takeLast](#takelast), [dropLast](#droplast), [takeLastWhile](#takelastwhile), [dropLastWhile](#droplastwhile), [slice](#slice), [removeAll](#removeall), [retainAll](#retainall), [removeFirstOrNull](#removefirstornull), [removeLastOrNull](#removelastornull)
@@ -1514,6 +1514,37 @@ When several elements have the same key, the last one wins.
 
 [`associateByTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/associateByTo.html)
 
+### associateByTransform
+
+Indexes the results of `valueTransform` by the keys from `keySelector`.
+
+Calls `keySelector` then `valueTransform` once per element. If a key
+repeats, its last value wins and the key keeps its original position.
+
+```dart
+['fig', 'pear', 'kiwi'].associateByTransform((e) => e.length, (e) => e[0]);
+// {3: f, 4: k}
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == {for (final x in this) keySelector(x): valueTransform(x)}`
+
+[`associateByTransform` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/associateByTransform.html)
+
+### associateByTransformTo
+
+Writes the keys and values of `associateByTransform` into `destination`
+and returns it. New values replace existing values for the same key.
+
+```dart
+final lengths = {'a': 5, 'f': 6};
+['fig'].associateByTransformTo(lengths, (e) => e[0], (e) => e.length);
+// {a: 5, f: 3}
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law writeLastByKey(destination, this, keySelector, valueTransform) && identical(result, destination)`
+
+[`associateByTransformTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/associateByTransformTo.html)
+
 ### associateWith
 
 Returns a map with the elements as keys and the results of
@@ -1574,6 +1605,40 @@ final byLength = {3: ['fig']};
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law appendGroups(destination, this, keySelector) && identical(result, destination)`
 
 [`groupByTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/groupByTo.html)
+
+### groupByTransform
+
+Groups the results of `valueTransform` by the keys from `keySelector`.
+
+Calls `keySelector` then `valueTransform` once per element. Each list
+keeps the values in input order, including duplicates and nulls.
+
+```dart
+['fig', 'pear', 'kiwi'].groupByTransform((e) => e.length, (e) => e[0]);
+// {3: [f], 4: [p, k]}
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == orderedGroups(this, keySelector, valueTransform)`
+
+[`groupByTransform` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/groupByTransform.html)
+
+### groupByTransformTo
+
+Appends the values of `groupByTransform` to the lists in `destination`
+and returns it. Creates a growable list for each missing key.
+
+The list is created before `valueTransform` runs. If it throws, the
+new list stays empty and earlier changes remain in `destination`.
+
+```dart
+final initials = {4: ['p']};
+['kiwi', 'fig'].groupByTransformTo(initials, (e) => e.length, (e) => e[0]);
+// {4: [p, k], 3: [f]}
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law appendGroups(destination, this, keySelector, valueTransform) && identical(result, destination)`
+
+[`groupByTransformTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableAssociate/groupByTransformTo.html)
 
 ### groupingBy
 

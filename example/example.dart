@@ -13,13 +13,13 @@ void main() {
 
   // Building maps.
   final byName = fruits.associateBy((fruit) => fruit.name);
-  final weights = fruits.associate((fruit) => (fruit.name, fruit.grams));
-  final byColor = fruits.groupBy((fruit) => fruit.color);
+  final weights = fruits.associateByTransform((f) => f.name, (f) => f.grams);
+  final namesByColor = fruits.groupByTransform((f) => f.color, (f) => f.name);
   final perColor = fruits.groupingBy((fruit) => fruit.color).eachCount();
   print(byName['Kiwi']); // (color: Green, grams: 75, name: Kiwi)
   print(weights); // {Apple: 180, Pear: 170, Kiwi: 75, Cherry: 8, Banana: 120}
-  print(byColor.mapValues((_, group) => group.length));
-  // {Red: 2, Green: 2, Yellow: 1}
+  print(namesByColor);
+  // {Red: [Apple, Cherry], Green: [Pear, Kiwi], Yellow: [Banana]}
   print(perColor); // {Red: 2, Green: 2, Yellow: 1}
 
   // Aggregates.
