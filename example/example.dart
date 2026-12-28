@@ -47,10 +47,12 @@ void main() {
   }
 
   final grams = fruits.map((fruit) => fruit.grams);
-  print(grams.zipWithNext().map((pair) => pair.second - pair.first));
-  // (-10, -95, -67, 112)
+  print(grams.zipWithNextTransform((a, b) => b - a)); // [-10, -95, -67, 112]
 
   // Windows and running totals.
+  print(grams.chunkedTransform(2, (batch) => batch.sum)); // [350, 83, 120]
+  print(grams.windowedTransform(2, (w) => w.average));
+  // [175.0, 122.5, 41.5, 64.0]
   print([1, 2, 3, 4, 5].chunked(2)); // [[1, 2], [3, 4], [5]]
   print([1, 2, 3, 4, 5].windowed(3)); // [[1, 2, 3], [2, 3, 4], [3, 4, 5]]
   print([1, 2, 3, 4].runningFold(0, (sum, e) => sum + e)); // [0, 1, 3, 6, 10]
@@ -70,6 +72,8 @@ void main() {
   print('photos/2026/cat.png'.substringAfterLast('/')); // cat.png
   print('kotlin'.replaceFirstChar((c) => c.toUpperCase())); // Kotlin
   print('4000123456789010'.chunked(4).join(' ')); // 4000 1234 5678 9010
+  print('12345'.chunkedTransform(2, int.parse)); // [12, 34, 5]
+  print('0123'.windowedTransform(2, int.parse)); // [1, 12, 23]
 
   // Scope functions.
   final label = fruits

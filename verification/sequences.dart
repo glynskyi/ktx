@@ -361,6 +361,29 @@ void _zip(Book b) {
     'pair(item(m),item(m+1))',
     given: 'm==index-$start && 0<index && index<n',
   );
+
+  final adjacent = b.rule(
+    '$transform.zipWithNextTransform',
+    'result == adjacentPairs(this).mapPairs(transform)',
+    ['storesRecords', 'push'],
+  );
+  final [first, second, saved] = adjacent.read('''{
+    final iterator=this.iterator;if(!iterator.moveNext())return[];
+    var previous=iterator.current;final result=<R>[];final records=storesRecords<R>();
+    while(iterator.moveNext()){final current=iterator.current;
+      push(result,transform(«previous|current»,«current|previous»),records:records);
+      previous=«current|previous»;}
+    return result;}''');
+  // After reading the first item, m pairs have consumed exactly m+1 items.
+  const state = 'm>=0 && m+1<n && previous==item(m) && current==item(m+1)';
+  adjacent.emit('f($first,$second)', 'f(item(m),item(m+1))', given: state);
+  adjacent.equal('next left item', saved, 'item(m+1)', given: state);
+  adjacent.equal(
+    'pair count at exit',
+    'n==0?0:m',
+    'n>1?n-1:0',
+    given: 'n>=0 && (n==0 || m+1==n)',
+  );
 }
 
 void _fold(Book b) {

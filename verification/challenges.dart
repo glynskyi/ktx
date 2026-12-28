@@ -64,6 +64,39 @@ const challenges = [
     'step: 1',
     'touching boundaries',
   ),
+  ('checkWindowSize', 'step <= 0', 'step < 0', 'domain'),
+  ('bufferedWindows', 'step - drop', 'step + drop', 'next start'),
+  ('ListWindow.[]', '_start + index', '_start - index', 'source index'),
+  (
+    'KtxIterableTransform.windowedTransform',
+    'ListWindow(source, start, end)',
+    'ListWindow(source, 0, end)',
+    'output item',
+  ),
+  (
+    'KtxIterableTransform.chunkedTransform',
+    'partialWindows: true',
+    'partialWindows: false',
+    'last block',
+  ),
+  (
+    'KtxIterableTransform.zipWithNextTransform',
+    'transform(previous, current)',
+    'transform(current, previous)',
+    'output item',
+  ),
+  (
+    'KtxString.windowedTransform',
+    'substring(start, end)',
+    'substring(0, end)',
+    'output item',
+  ),
+  (
+    'KtxString.chunkedTransform',
+    'step: size',
+    'step: 1',
+    'touching boundaries',
+  ),
   (
     'KtxList.sortWith',
     'stableSort(this,',
@@ -275,6 +308,12 @@ const falseLaws = [
     'stride: step',
     'stride: size',
     'windowsOf argument 1',
+  ),
+  (
+    'KtxString.windowedTransform',
+    'partial: partialWindows',
+    'partial: false',
+    'windowsOf argument 2',
   ),
   (
     'KtxIterableSort.sortedBy',

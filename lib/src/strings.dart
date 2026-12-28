@@ -292,6 +292,20 @@ extension KtxString on String {
   List<String> chunked(int size) =>
       windowed(size, step: size, partialWindows: true);
 
+  /// Applies [transform] to successive pieces of [size] UTF-16 code units.
+  ///
+  /// Includes the last piece even if it is shorter. Throws an [ArgumentError]
+  /// for a non-positive [size].
+  ///
+  /// ```dart
+  /// '12345'.chunkedTransform(2, int.parse); // [12, 34, 5]
+  /// ```
+  ///
+  /// @law result == windows(this, width: size, stride: size,
+  ///   partial: true).map(transform)
+  List<R> chunkedTransform<R>(int size, R Function(String piece) transform) =>
+      windowedTransform(size, transform, step: size, partialWindows: true);
+
   /// Returns a list of the pieces of the given [size] that start at every
   /// [step]th character.
   ///
@@ -314,6 +328,31 @@ extension KtxString on String {
   }) => windowsOf(
     length,
     substring,
+    size: size,
+    step: step,
+    partial: partialWindows,
+  );
+
+  /// Applies [transform] once to each substring of [size] UTF-16 code units
+  /// starting at offsets zero, [step], twice [step] and so on.
+  ///
+  /// Shorter substrings at the end are included only when [partialWindows]
+  /// is `true`. Throws an [ArgumentError] if [size] or [step] is not positive.
+  ///
+  /// ```dart
+  /// '0123'.windowedTransform(2, int.parse); // [1, 12, 23]
+  /// ```
+  ///
+  /// @law result == windows(this, width: size, stride: step,
+  ///   partial: partialWindows).map(transform)
+  List<R> windowedTransform<R>(
+    int size,
+    R Function(String piece) transform, {
+    int step = 1,
+    bool partialWindows = false,
+  }) => windowsOf(
+    length,
+    (start, end) => transform(substring(start, end)),
     size: size,
     step: step,
     partial: partialWindows,

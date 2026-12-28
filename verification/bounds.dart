@@ -179,20 +179,34 @@ const _max = '9223372036854775807';
 const _half = '4611686018427387904';
 
 void _windows(Book b) {
+  const positive = 'size>0 && step>0';
+  final check = b.rule('checkWindowSize', 'succeeds == (size > 0 && step > 0)');
+  final [size, step] = check.read(
+    """{
+    if(size«<=|<»0){throw ArgumentError.value(size,'size','Must be greater than zero');}
+    if(step«<=|<»0){throw ArgumentError.value(step,'step','Must be greater than zero');}}""",
+  );
+  check.equal('domain', '!(size$size 0 || step$step 0)', positive);
   final p = b.rule(
     'windowsOf',
     'result == intervals(length, size, step, partial).map(window)',
+    ['checkWindowSize', 'storesRecords'],
   );
-  final [size, step, threshold, partial, full, clip, sub] = p.read("""{
-  if(size«<=|<»0){throw ArgumentError.value(size,'size','Must be greater than zero');}
-  if(step«<=|<»0){throw ArgumentError.value(step,'step','Must be greater than zero');}
+  final [threshold, partial, full, clip, sub, slot] = p.read("""{
+  checkWindowSize(size,step);
   final int count;
   if(partial){count=length«==|!=»0?0:(length-«1|0»)~/step+1;}
   else{count=length«<|<=»size?0:(length-size)~/step+1;}
-  return List.generate(count,(index){final start=index*step;
-    return window(start,start+«min|max»(size,length«-|+»start));});}""");
-  const positive = 'size>0 && step>0';
-  p.equal('domain', '!(size$size 0 || step$step 0)', positive);
+  R at(int index){final start=index*step;
+    return window(start,start+«min|max»(size,length«-|+»start));}
+  return storesRecords<R>()?[for(var index=0;index<count;index++)at(«index|0»)]
+    :List.generate(count,at);}""");
+  p.equal(
+    'record window index',
+    'at(isRecord?$slot:index)',
+    'at(m)',
+    given: '0<=m && m<count && index==m',
+  );
   const inv = '$positive && 0<=i && i<n && n<=$_half && step<=$_max';
   const limit = '(isPartial?n-1:n-size)';
   p.equal(
@@ -249,53 +263,201 @@ void _windows(Book b) {
     '$end==2 && !($stop)',
     given: 'i==1 && step==1 && size==$_max && n==2 && isPartial',
   );
+  _listWindow(b);
+  _bufferedWindows(b);
   for (final owner in [transform, 'KtxString']) {
-    final list = owner == transform;
-    final api = b.rule(
-      '$owner.windowed',
-      'result == windows(this, width: _width, stride: _stride, partial: _partial)',
-      ['windowsOf', if (list) 'asList'],
-    );
-    const args =
-        'size:«size|step»,step:«step|size»,partial:«partialWindows|!partialWindows»,';
-    final [s, d, f] = api.read(
-      list
-          ? '{final source=asList(this);return windowsOf(source.length,source.sublist,$args);}'
-          : '=>windowsOf(length,substring,$args);',
-    );
-    api.call(
+    _windowOperators(b, owner, mapped: false);
+    _windowOperators(b, owner, mapped: true);
+  }
+}
+
+void _windowOperators(Book b, String owner, {required bool mapped}) {
+  final list = owner == transform;
+  final suffix = mapped ? 'Transform' : '';
+  final map = mapped ? '.map(transform)' : '';
+  final api = b.rule(
+    '$owner.windowed$suffix',
+    'result == windows(this, width: _width, stride: _stride, partial: _partial)$map',
+    [
       'windowsOf',
-      [s, d, f.startsWith('!') ? '!isPartial' : 'isPartial'],
-      [
-        api.operand('_width'),
-        api.operand('_stride'),
-        switch (api.operand('_partial')) {
-          'partialWindows' => 'isPartial',
-          final value => value,
-        },
-      ],
-    );
-    final chunk = b.rule(
-      '$owner.chunked',
-      'result == windows(this, width: size, stride: size, partial: true)',
-      ['$owner.windowed'],
-    );
-    final [stride, keep] = chunk.read(
-      '=>windowed(size,step:«size|1»,partialWindows:«true|false»);',
-    );
-    const base =
-        'size>0 && size<=$_max && 0<=i && i<n && n<=$_half && (i==0 || size<n)';
-    chunk.prove(
-      'touching boundaries',
-      'i+$stride==i+size',
-      given: '$base && i+size<n',
-    );
-    chunk.prove(
-      'last block',
-      'i+size==n || $keep',
-      given: '$base && i+size>=n',
+      if (list && !mapped) 'asList',
+      if (list && mapped) ...['ListWindow.[]', 'bufferedWindows'],
+    ],
+  );
+  const args =
+      'size:«size|step»,step:«step|size»,partial:«partialWindows|!partialWindows»,';
+  final body = switch ((list, mapped)) {
+    (false, false) => '=>windowsOf(length,substring,$args);',
+    (true, false) =>
+      '{final source=asList(this);return windowsOf(source.length,source.sublist,$args);}',
+    (false, true) =>
+      '=>windowsOf(length,(start,end)=>transform(substring(«start|0»,end)),$args);',
+    (true, true) =>
+      '''{final source=this;if(source is List<T>){
+      return windowsOf(source.length,(start,end)=>transform(ListWindow(source,«start|0»,end)),$args);}
+      return bufferedWindows(source,transform,$args);}''',
+  };
+  final values = api.read(body);
+  if (mapped) {
+    final offset = values.removeAt(0);
+    api.emit(
+      'f(slice($offset,end))',
+      'f(slice(i,limit))',
+      given: 'start==i && end==limit && 0<=i && i<limit && limit<=n',
     );
   }
+  final spec = [
+    api.operand('_width'),
+    api.operand('_stride'),
+    switch (api.operand('_partial')) {
+      'partialWindows' => 'isPartial',
+      final value => value,
+    },
+  ];
+  for (final target in ['windowsOf', if (mapped && list) 'bufferedWindows']) {
+    final [s, d, f] = values.take(3).toList();
+    values.removeRange(0, 3);
+    api.call(target, [
+      s,
+      d,
+      f.startsWith('!') ? '!isPartial' : 'isPartial',
+    ], spec);
+  }
+  final chunk = b.rule(
+    '$owner.chunked$suffix',
+    'result == windows(this, width: size, stride: size, partial: true)$map',
+    ['$owner.windowed$suffix'],
+  );
+  final callback = mapped ? 'transform,' : '';
+  final [stride, keep] = chunk.read(
+    '=>windowed$suffix(size,${callback}step:«size|1»,partialWindows:«true|false»);',
+  );
+  const base =
+      'size>0 && size<=$_max && 0<=i && i<n && n<=$_half && (i==0 || size<n)';
+  chunk.prove(
+    'touching boundaries',
+    'i+$stride==i+size',
+    given: '$base && i+size<n',
+  );
+  chunk.prove('last block', 'i+size==n || $keep', given: '$base && i+size>=n');
+}
+
+void _listWindow(Book b) {
+  final ctor = b.rule(
+    'ListWindow.new',
+    'readOnlyRange(_source, _start, end) && length == end - _start',
+  );
+  final [size, start] = ctor.read(
+    'ListWindow ( this . _source , this . _start , int end ) : length = end «-|+» _start , super ( _source . getRange ( «_start|0» , end ) ) ;',
+  );
+  const bounds = '0<=_start && _start<=end && end<=n';
+  ctor.equal('cached length', 'end$size _start', 'end-_start', given: bounds);
+  ctor.equal(
+    'cast range',
+    'slice($start,end)',
+    'slice(i,end)',
+    given: '$bounds && i==_start',
+  );
+  for (final field in ['_source', '_start', 'length']) {
+    final p = b.rule(
+      'ListWindow.$field',
+      'identical(result, initial($field))',
+      ['ListWindow.new'],
+    );
+    p.read(
+      field == '_source' ? 'final List < T > _source ;' : 'final int $field ;',
+    );
+    p.equal('immutable field', field, 'original', given: 'original==$field');
+  }
+  final item = b.rule(
+    'ListWindow.[]',
+    'result == rangeItem(_source, _start, length, index, invalid: IndexError)',
+    ['ListWindow._source', 'ListWindow._start', 'ListWindow.length'],
+  );
+  final [bound, offset] = item.read('''{
+    IndexError.check(index,«length|_source.length»,indexable:this);
+    return _source[_start«+|-»index];}''');
+  const range = '$bounds && length==end-_start';
+  item.equal(
+    'valid index',
+    '0<=i && i<${bound == 'length' ? 'length' : 'n'}',
+    '_start<=_start+i && _start+i<end',
+    given: range,
+  );
+  item.equal(
+    'source index',
+    'item(_start$offset i)',
+    'item(j)',
+    given: '$range && j==_start+i && 0<=i && i<length',
+  );
+}
+
+void _bufferedWindows(Book b) {
+  final p = b.rule(
+    'bufferedWindows',
+    'result == windows(source, width: size, stride: step, partial: partial).map(transform)',
+    ['checkWindowSize', 'storesRecords', 'push'],
+  );
+  final [clip, gap, skip, full, tail] = p.read('''{
+    checkWindowSize(size,step);
+    final buffer=ListQueue<T>();final window=UnmodifiableListView(buffer);
+    final result=<R>[];final inputRecords=storesRecords<T>();final outputRecords=storesRecords<R>();
+    int emit(){
+      push(result,transform(window),records:outputRecords);
+      final drop=«min|max»(step,buffer.length);
+      for(var i=0;i<drop;i++){buffer.removeFirst();}
+      return step«-|+»drop;}
+    var gap=0;for(final element in source){
+      if(gap>0){gap«--|++»;continue;}
+      if(inputRecords){buffer.addAll([element]);}else{buffer.addLast(element);}
+      if(buffer.length«==|!=»size)gap=emit();}
+    if(«partial|!partial»){while(buffer.isNotEmpty){emit();}}
+    return result;}''');
+
+  // At the next start s, either g input elements still have to be skipped,
+  // or the queue holds the contiguous range [s, read) of length k.
+  const inv =
+      '0<size && 0<step && 0<=k && k<=size && 0<=g && (g==0 || k==0) && s==read-k+g && s>=0 && read>=0';
+  final remaining = skip == '--' ? 'g-1' : 'g+1';
+  p.prove(
+    'skip toward start',
+    'read+1+($remaining)==s && ($remaining)>=0',
+    given: '$inv && g>0',
+  );
+  p.equal(
+    'append at next index',
+    'item(read)',
+    'item(s+k)',
+    given: '$inv && g==0 && k<size',
+  );
+  p.equal(
+    'emit when full',
+    'k+1$full size',
+    'read+1==s+size',
+    given: '$inv && g==0 && k<size',
+  );
+  const ready = '$inv && k>0 && (k==size || isPartial)';
+  p.emit('f(slice(s,read))', 'f(slice(s,s+k))', given: ready);
+  final drop = '(step${clip == "min" ? "<" : ">"}k?step:k)';
+  final nextGap = '(step$gap$drop)';
+  p.prove(
+    'strict progress',
+    '0<$drop && $drop<=k && 0<=$nextGap && (k==$drop || $nextGap==0)',
+    given: ready,
+  );
+  p.equal('next start', 'read-(k-$drop)+$nextGap', 's+step', given: ready);
+  p.equal(
+    'retained suffix',
+    'item(s+$drop+i)',
+    'item(s+step+i)',
+    given: '$ready && 0<=i && i<k-$drop',
+  );
+  p.equal(
+    'drain only partial windows',
+    '${tail == "partial" ? "" : "!"}isPartial && k>0',
+    'isPartial && s<read',
+    given: '$inv && k<size',
+  );
 }
 
 void _binary(Book b) {

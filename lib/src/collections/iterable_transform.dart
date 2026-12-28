@@ -122,6 +122,30 @@ extension KtxIterableTransform<T> on Iterable<T> {
     ];
   }
 
+  /// Calls [transform] on each element and its successor, in order.
+  ///
+  /// Reads the input once without building a list of pairs. For fewer than
+  /// two elements, returns an empty list without calling [transform].
+  ///
+  /// ```dart
+  /// [18, 21, 20].zipWithNextTransform((a, b) => b - a); // [3, -1]
+  /// ```
+  ///
+  /// @law result == adjacentPairs(this).mapPairs(transform)
+  List<R> zipWithNextTransform<R>(R Function(T a, T b) transform) {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) return [];
+    var previous = iterator.current;
+    final result = <R>[];
+    final records = storesRecords<R>();
+    while (iterator.moveNext()) {
+      final current = iterator.current;
+      push(result, transform(previous, current), records: records);
+      previous = current;
+    }
+    return result;
+  }
+
   /// Splits this collection into lists of at most [size] elements.
   ///
   /// The last list may have fewer elements than [size]. Throws an
@@ -136,6 +160,22 @@ extension KtxIterableTransform<T> on Iterable<T> {
   /// @law result == windows(this, width: size, stride: size, partial: true)
   List<List<T>> chunked(int size) =>
       windowed(size, step: size, partialWindows: true);
+
+  /// Applies [transform] to each successive group of [size] elements,
+  /// including the last group if it is shorter.
+  ///
+  /// The group is a read-only view valid only during the call. Use
+  /// `group.toList()` to keep it. Throws an [ArgumentError] for a
+  /// non-positive [size].
+  ///
+  /// ```dart
+  /// [1, 2, 3, 4, 5].chunkedTransform(2, (group) => group.sum); // [3, 7, 5]
+  /// ```
+  ///
+  /// @law result == windows(this, width: size, stride: size,
+  ///   partial: true).map(transform)
+  List<R> chunkedTransform<R>(int size, R Function(List<T> group) transform) =>
+      windowedTransform(size, transform, step: size, partialWindows: true);
 
   /// Returns a list of snapshots of a window of the given [size] sliding along
   /// this collection with the given [step].
@@ -162,6 +202,48 @@ extension KtxIterableTransform<T> on Iterable<T> {
     return windowsOf(
       source.length,
       source.sublist,
+      size: size,
+      step: step,
+      partial: partialWindows,
+    );
+  }
+
+  /// Applies [transform] once to each sliding window, in order.
+  ///
+  /// The first window starts at zero and each subsequent window starts
+  /// [step] elements later. Set [partialWindows] to include shorter windows
+  /// at the end.
+  /// Throws an [ArgumentError] if [size] or [step] is not positive.
+  ///
+  /// The window is a read-only view valid only during the call. Copy it
+  /// with `window.toList()` to keep it. Lists are read directly. For other
+  /// iterables, at most [size] elements are buffered in a single pass.
+  ///
+  /// ```dart
+  /// [1, 2, 6, 4].windowedTransform(2, (w) => w.average); // [1.5, 4.0, 5.0]
+  /// ```
+  ///
+  /// @law result == windows(this, width: size, stride: step,
+  ///   partial: partialWindows).map(transform)
+  List<R> windowedTransform<R>(
+    int size,
+    R Function(List<T> window) transform, {
+    int step = 1,
+    bool partialWindows = false,
+  }) {
+    final source = this;
+    if (source is List<T>) {
+      return windowsOf(
+        source.length,
+        (start, end) => transform(ListWindow(source, start, end)),
+        size: size,
+        step: step,
+        partial: partialWindows,
+      );
+    }
+    return bufferedWindows(
+      source,
+      transform,
       size: size,
       step: step,
       partial: partialWindows,

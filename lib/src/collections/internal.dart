@@ -38,6 +38,18 @@ int countWithin(int length, int n) {
   return min(n, length);
 }
 
+/// Checks both arguments before reading any elements of a window.
+///
+/// @law succeeds == (size > 0 && step > 0)
+void checkWindowSize(int size, int step) {
+  if (size <= 0) {
+    throw ArgumentError.value(size, 'size', 'Must be greater than zero');
+  }
+  if (step <= 0) {
+    throw ArgumentError.value(step, 'step', 'Must be greater than zero');
+  }
+}
+
 /// Returns the results of calling [window] with the start and the end of each
 /// window of [size] that slides over [length] elements by [step].
 ///
@@ -52,23 +64,105 @@ List<R> windowsOf<R>(
   required int step,
   required bool partial,
 }) {
-  if (size <= 0) {
-    throw ArgumentError.value(size, 'size', 'Must be greater than zero');
-  }
-  if (step <= 0) {
-    throw ArgumentError.value(step, 'step', 'Must be greater than zero');
-  }
+  checkWindowSize(size, step);
   final int count;
   if (partial) {
     count = length == 0 ? 0 : (length - 1) ~/ step + 1;
   } else {
     count = length < size ? 0 : (length - size) ~/ step + 1;
   }
-  return List.generate(count, (index) {
+
+  R at(int index) {
     final start = index * step;
     // `start + size` would overflow for the largest size.
     return window(start, start + min(size, length - start));
-  });
+  }
+
+  return storesRecords<R>()
+      ? [for (var index = 0; index < count; index++) at(index)]
+      : List.generate(count, at);
+}
+
+/// A read-only view over a range of a list that stays stable during a call.
+///
+/// Cache the length and read the source directly so iterating the window
+/// doesn't recompute the range bounds for every element. The superclass
+/// still needs the range for methods such as [cast].
+final class ListWindow<T> extends UnmodifiableListView<T> {
+  /// Views the elements at indices from [_start] up to but excluding [end].
+  ///
+  /// @law readOnlyRange(_source, _start, end) && length == end - _start
+  ListWindow(this._source, this._start, int end)
+    : length = end - _start,
+      super(_source.getRange(_start, end));
+
+  /// @law identical(result, initial(_source))
+  final List<T> _source;
+
+  /// @law identical(result, initial(_start))
+  final int _start;
+
+  /// @law identical(result, initial(length))
+  @override
+  final int length;
+
+  /// @law result == rangeItem(_source, _start, length, index, invalid: IndexError)
+  @override
+  T operator [](int index) {
+    IndexError.check(index, length, indexable: this);
+    return _source[_start + index];
+  }
+}
+
+/// Transforms windows of a non-list iterable as they become available.
+/// Only the current window needs storage, even if [size] exceeds the input.
+///
+/// @law result == windows(source, width: size, stride: step,
+///   partial: partial).map(transform)
+List<R> bufferedWindows<T, R>(
+  Iterable<T> source,
+  R Function(List<T> window) transform, {
+  required int size,
+  required int step,
+  required bool partial,
+}) {
+  checkWindowSize(size, step);
+  final buffer = ListQueue<T>();
+  final window = UnmodifiableListView(buffer);
+  final result = <R>[];
+  final inputRecords = storesRecords<T>();
+  final outputRecords = storesRecords<R>();
+
+  // Keep the overlap. If the step extends beyond the window, skip the
+  // remaining distance in the input instead.
+  int emit() {
+    push(result, transform(window), records: outputRecords);
+    final drop = min(step, buffer.length);
+    for (var i = 0; i < drop; i++) {
+      buffer.removeFirst();
+    }
+    return step - drop;
+  }
+
+  var gap = 0;
+  for (final element in source) {
+    if (gap > 0) {
+      gap--;
+      continue;
+    }
+    if (inputRecords) {
+      buffer.addAll([element]);
+    } else {
+      buffer.addLast(element);
+    }
+    if (buffer.length == size) gap = emit();
+  }
+  if (partial) {
+    while (buffer.isNotEmpty) {
+      emit();
+    }
+  }
+  return result;
 }
 
 /// Whether [T] is a type of records, which are slow to store one by one.

@@ -12,13 +12,13 @@ Kotlin's collection and string functions for Dart.
 KTX adds the functions of `kotlin.collections` that Dart has no built-in for,
 such as `chunked`, `windowed`, `partition`, `associateWith`, `groupingBy`,
 `sumOf`, `maxBy`, `zipWithNext` and `isSorted`, and those of `kotlin.text`, such
-as `substringBefore`, `removePrefix` and `trimIndent`. It has 213 functions
+as `substringBefore`, `removePrefix` and `trimIndent`. It has 218 functions
 with Kotlin's names and Kotlin's semantics, tracks the Kotlin 2.5 standard
 library, works with Dart 3.8 and later, and has no dependencies.
 
 KTX checks [contracts with Pur](#how-ktx-checks-its-contracts) in CI. The
 [verification guide](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html)
-shows what that means for all 246 public API entries.
+shows what that means for all 251 public API entries.
 
 ```dart
 import 'package:ktx/ktx.dart';
@@ -52,6 +52,21 @@ void main() {
 }
 ```
 
+For a moving average, `windowedTransform` computes one result per sliding
+window without building a list of all the windows. Use `chunkedTransform`
+for batches and `zipWithNextTransform` for changes between adjacent values.
+
+```dart
+const readings = [10, 14, 12, 18];
+
+readings.windowedTransform(2, (w) => w.average); // [12.0, 13.0, 15.0]
+readings.chunkedTransform(2, (batch) => batch.sum); // [24, 30]
+readings.zipWithNextTransform((a, b) => b - a); // [4, -2, 6]
+```
+
+The callback receives a temporary read-only list for each window or batch.
+Call `toList()` inside the callback if you need to keep it.
+
 <p>
 <img src="https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/windowed.svg" width="49%" alt="Animation: windowed(3) turns 1, 2, 3, 4, 5 into the lists 1 2 3, 2 3 4 and 3 4 5">
 <img src="https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/sortedBy.svg" width="49%" alt="Animation: sortedBy puts the tiles 4, 1, 5, 3, 2 in order">
@@ -62,7 +77,7 @@ void main() {
 - **[Operators](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html):**
   every function on one page, with examples and animations.
 - **[Recipes](https://pub.dev/documentation/ktx/latest/topics/Recipes-topic.html):**
-  32 short answers, including how to group by one property and keep another,
+  33 short answers, including how to group by one property and keep another,
   sort by a property or remove duplicates.
 - **[Moving from dartx](https://pub.dev/documentation/ktx/latest/topics/from_dartx-topic.html):**
   what to change.
@@ -104,6 +119,37 @@ Import everything with `package:ktx/ktx.dart`, or only a part:
   package [`characters`](https://pub.dev/packages/characters) counts what a
   reader sees as one character.
 
+## What's inside
+
+| Group | Functions |
+|---|---|
+| [Transform](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#transform) | `mapNotNull`, `mapIndexed`, `mapIndexedNotNull`, `flatMapIndexed`, `flatten`, `onEach`, `onEachIndexed`, `forEachIndexed` |
+| [Filter](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#filter) | `filterNot`, `filterIndexed`, `distinctBy`, `partition` |
+| [Split and pair](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#split-and-pair) | `chunked`, `chunkedTransform`, `windowed`, `windowedTransform`, `zip`, `zipWith`, `zipWithNext`, `zipWithNextTransform`, `unzip` |
+| [Accumulate](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#accumulate) | `runningFold`, `runningReduce`, `scan`, `foldIndexed`, `reduceIndexed`, `reduceOrNull` |
+| [Count, sum and check](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#count-sum-and-check) | `count`, `none`, `sumOf`, `sum`, `average`, `containsAll`, `allDistinct`, `allDistinctBy`, `allEqual`, `allEqualBy` |
+| [Largest and smallest](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#largest-and-smallest) | `max`, `maxBy`, `maxOf`, `maxWith`, `maxOfWith`, the same for `min`, and an `OrNull` variant of each |
+| [Search](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#search) | `find`, `findLast`, `firstNotNullOf`, `firstNotNullOfOrNull`, `indexOfFirst`, `indexOfLast`, `binarySearch`, `binarySearchBy` |
+| [Sort](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#sort) | `sorted`, `sortedBy`, `sortedWith`, in place `sortBy`, `sortWith`, and `isSorted`, `isSortedBy`, `isSortedWith`, with `Descending` variants |
+| [Comparators](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#comparators) | `compareBy`, `compareByDescending`, `compareByWith`, `thenBy`, `thenByDescending`, `reversed`, `naturalOrder`, `reverseOrder`, `nullsFirst`, `nullsLast`, `compareValues`, `compareValuesBy` |
+| [Group and build maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#group-and-build-maps) | `associate`, `associateBy`, `associateByTransform`, `associateWith`, `toMap`, `groupBy`, `groupByTransform`, `groupingBy` with `eachCount`, `fold`, `reduce` and `aggregate` |
+| [Maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#maps) | `mapKeys`, `mapValues`, `mapToList`, `mapNotNull`, `flatMap`, `filter`, `filterNot`, `filterKeys`, `filterValues`, `getValue`, `getOrElseIfMissing`, `onEach`, `onEachIndexed`, `toList` |
+| [Search and check maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#search-and-check-maps) | `any`, `all`, `none`, `count`, `firstNotNullOf`, `maxBy`, `maxOf`, `maxWith`, `maxOfWith`, the same for `min`, with `OrNull` variants |
+| [Lists](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#lists) | `takeLast`, `dropLast`, `takeLastWhile`, `dropLastWhile`, `slice`, `lastIndex`, `removeAll`, `retainAll`, `removeFirstOrNull`, `removeLastOrNull` |
+| [Random elements](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#random-elements) | `shuffled`, `random`, `randomOrNull` |
+| [Empty and null](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#empty-and-null) | `ifEmpty`, `orEmpty`, `isNullOrEmpty` |
+| [Cut strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#cut-strings) | `substringBefore`, `substringAfter`, `substringBeforeLast`, `substringAfterLast`, `removePrefix`, `removeSuffix`, `removeSurrounding`, `take`, `drop`, `takeLast`, `dropLast` |
+| [Split and compare strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#split-and-compare-strings) | `chunked`, `chunkedTransform`, `windowed`, `windowedTransform`, `lines`, `commonPrefixWith`, `commonSuffixWith` |
+| [Change strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#change-strings) | `replaceBefore`, `replaceAfter`, `replaceBeforeLast`, `replaceAfterLast`, `replaceFirstChar`, `reversed`, `trimIndent`, `trimMargin`, `prependIndent` |
+| [Blank and empty strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#blank-and-empty-strings) | `isBlank`, `isNotBlank`, `ifBlank`, `ifEmpty`, `isNullOrBlank`, `isNullOrEmpty`, `orEmpty` |
+| [Builders](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#builders) | `buildList`, `buildSet`, `buildMap`, `buildString` |
+| [Scope functions](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#scope-functions) | `let`, `also`, `takeIf`, `takeUnless`, `repeat` |
+| [Pairs and triples](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#pairs-and-triples) | `Pair`, `Triple`, `first`, `second`, `third`, `to` |
+
+`isSorted` and its variants are new in Kotlin 2.4. `allDistinct`, `allEqual`,
+their `By` variants and `getOrElseIfMissing` are still experimental in Kotlin 2.5
+and may change there.
+
 ## How KTX checks its contracts
 
 A sort can return the right list and still skip a callback. KTX 2.2.0 did
@@ -137,37 +183,6 @@ The [contract inventory](https://github.com/glynskyi/ktx/blob/master/verificatio
 lists the property checked for each member. These checks cover stated
 properties under [explicit assumptions](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html).
 They run alongside the Dart tests. Using KTX requires no verifier or solver.
-
-## What's inside
-
-| Group | Functions |
-|---|---|
-| [Transform](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#transform) | `mapNotNull`, `mapIndexed`, `mapIndexedNotNull`, `flatMapIndexed`, `flatten`, `onEach`, `onEachIndexed`, `forEachIndexed` |
-| [Filter](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#filter) | `filterNot`, `filterIndexed`, `distinctBy`, `partition` |
-| [Split and pair](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#split-and-pair) | `chunked`, `windowed`, `zip`, `zipWith`, `zipWithNext`, `unzip` |
-| [Accumulate](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#accumulate) | `runningFold`, `runningReduce`, `scan`, `foldIndexed`, `reduceIndexed`, `reduceOrNull` |
-| [Count, sum and check](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#count-sum-and-check) | `count`, `none`, `sumOf`, `sum`, `average`, `containsAll`, `allDistinct`, `allDistinctBy`, `allEqual`, `allEqualBy` |
-| [Largest and smallest](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#largest-and-smallest) | `max`, `maxBy`, `maxOf`, `maxWith`, `maxOfWith`, the same for `min`, and an `OrNull` variant of each |
-| [Search](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#search) | `find`, `findLast`, `firstNotNullOf`, `firstNotNullOfOrNull`, `indexOfFirst`, `indexOfLast`, `binarySearch`, `binarySearchBy` |
-| [Sort](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#sort) | `sorted`, `sortedBy`, `sortedWith`, in place `sortBy`, `sortWith`, and `isSorted`, `isSortedBy`, `isSortedWith`, with `Descending` variants |
-| [Comparators](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#comparators) | `compareBy`, `compareByDescending`, `compareByWith`, `thenBy`, `thenByDescending`, `reversed`, `naturalOrder`, `reverseOrder`, `nullsFirst`, `nullsLast`, `compareValues`, `compareValuesBy` |
-| [Group and build maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#group-and-build-maps) | `associate`, `associateBy`, `associateByTransform`, `associateWith`, `toMap`, `groupBy`, `groupByTransform`, `groupingBy` with `eachCount`, `fold`, `reduce` and `aggregate` |
-| [Maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#maps) | `mapKeys`, `mapValues`, `mapToList`, `mapNotNull`, `flatMap`, `filter`, `filterNot`, `filterKeys`, `filterValues`, `getValue`, `getOrElseIfMissing`, `onEach`, `onEachIndexed`, `toList` |
-| [Search and check maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#search-and-check-maps) | `any`, `all`, `none`, `count`, `firstNotNullOf`, `maxBy`, `maxOf`, `maxWith`, `maxOfWith`, the same for `min`, with `OrNull` variants |
-| [Lists](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#lists) | `takeLast`, `dropLast`, `takeLastWhile`, `dropLastWhile`, `slice`, `lastIndex`, `removeAll`, `retainAll`, `removeFirstOrNull`, `removeLastOrNull` |
-| [Random elements](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#random-elements) | `shuffled`, `random`, `randomOrNull` |
-| [Empty and null](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#empty-and-null) | `ifEmpty`, `orEmpty`, `isNullOrEmpty` |
-| [Cut strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#cut-strings) | `substringBefore`, `substringAfter`, `substringBeforeLast`, `substringAfterLast`, `removePrefix`, `removeSuffix`, `removeSurrounding`, `take`, `drop`, `takeLast`, `dropLast` |
-| [Split and compare strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#split-and-compare-strings) | `chunked`, `windowed`, `lines`, `commonPrefixWith`, `commonSuffixWith` |
-| [Change strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#change-strings) | `replaceBefore`, `replaceAfter`, `replaceBeforeLast`, `replaceAfterLast`, `replaceFirstChar`, `reversed`, `trimIndent`, `trimMargin`, `prependIndent` |
-| [Blank and empty strings](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#blank-and-empty-strings) | `isBlank`, `isNotBlank`, `ifBlank`, `ifEmpty`, `isNullOrBlank`, `isNullOrEmpty`, `orEmpty` |
-| [Builders](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#builders) | `buildList`, `buildSet`, `buildMap`, `buildString` |
-| [Scope functions](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#scope-functions) | `let`, `also`, `takeIf`, `takeUnless`, `repeat` |
-| [Pairs and triples](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#pairs-and-triples) | `Pair`, `Triple`, `first`, `second`, `third`, `to` |
-
-`isSorted` and its variants are new in Kotlin 2.4. `allDistinct`, `allEqual`,
-their `By` variants and `getOrElseIfMissing` are still experimental in Kotlin 2.5
-and may change there.
 
 ## Kotlin functions that Dart already has
 
@@ -216,8 +231,9 @@ The same for strings:
 Dart has no overloads, so a few signatures differ:
 
 - `zip(other)` returns pairs; the overload with a transform is `zipWith`.
-- `chunked`, `windowed` and `zipWithNext` have no transform overload. Add
-  `.map(...)` instead.
+- The transform overloads of `chunked`, `windowed` and `zipWithNext` are
+  `chunkedTransform`, `windowedTransform` and `zipWithNextTransform`.
+  The first two also work on strings, passing each substring to the callback.
 - Kotlin's `groupBy` and `associateBy` overloads with a value transform are
   `groupByTransform` and `associateByTransform`. To write into an existing map,
   use `groupByTransformTo` or `associateByTransformTo`.

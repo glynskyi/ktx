@@ -93,6 +93,27 @@ void main() {
     ]);
   });
 
+  test('window and pair transforms read and return records', () {
+    for (final input in [pairs, lazy]) {
+      final ranges = input.windowedTransform(9, (w) => (w.first.$2, w.last.$2));
+      expect(ranges, [for (var i = 0; i < 92; i++) (i, i + 8)]);
+      expect(ranges..add((100, 101)), hasLength(93));
+      expect(input.chunkedTransform(41, (w) => (w.first.$2, w.length)), [
+        (0, 41),
+        (41, 41),
+        (82, 18),
+      ]);
+      expect(input.zipWithNextTransform((a, b) => (a.$2, b.$2)), [
+        for (var i = 0; i < 99; i++) (i, i + 1),
+      ]);
+    }
+    expect('abcd'.windowedTransform(2, (s) => (s[0], s[1])), [
+      ('a', 'b'),
+      ('b', 'c'),
+      ('c', 'd'),
+    ]);
+  });
+
   test('unzip returns records that are inside the pairs', () {
     final (points, names) = [((1, 2), 'a'), ((3, 4), 'b')].unzip();
     expect(points, [(1, 2), (3, 4)]);
