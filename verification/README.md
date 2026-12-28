@@ -67,7 +67,8 @@ sorting proof as a separate step.
 | `trace(action)`, `indexed(this)` | Ordered callback arguments, with zero-based indices when present. | [Sequences](sequences.dart) |
 | `firstBest` | Keep the first winner on a tie. `by` returns the item, `project` returns its key, and `empty` specifies the empty case. | [Aggregates](aggregate.dart) |
 | `lastByKey`, `orderedGroups` | Keep keys in first-insertion order. A repeated key replaces its value or appends to its group. A value transform changes what gets stored for that key. | [Maps](maps.dart) |
-| `windows` | Starts are multiples of the positive stride. Truncate each incomplete window when partial windows are enabled, otherwise omit it. | [Bounds](bounds.dart) |
+| `windows` | Starts are multiples of the positive stride. Truncate each incomplete window when partial windows are enabled, otherwise omit it. The transform consumes the range at each start, including when a queue holds the overlap. | [Bounds](bounds.dart) |
+| `adjacentPairs(this).mapPairs(transform)` | Pass the previous and current elements to the transform in order. A collection of length zero or one has no pairs. | [Sequences](sequences.dart) |
 | `matchOrInsertion` | On a sorted range return an equal index or encode the insertion point as `-index - 1`. | [Bounds](bounds.dart) |
 | `stableSortOf` | Preserve all occurrences and the input order within every tie. `old` denotes the entry snapshot of an in-place target. | [Sorting](sorting.dart) and [Dafny](sort/Sort.dfy) |
 | `onEntry` | Call once with the key as the first argument and the value as the second. | [Adapters](adapters.dart) |
@@ -90,7 +91,7 @@ sorting proof as a separate step.
   another result only if the checker verifies the arguments. The
   dependency graph rejects missing rules and cycles.
 * [Negative controls](challenges.dart) modify source in memory. Each
-  requires both solvers to refute the selected condition. Thirteen controls
+  requires both solvers to refute the selected condition. Fourteen controls
   edit only specifications while keeping all executable tokens intact. A parse error
   or unknown solver result fails the check. For example, restoring
   `elements.toSet()` in the optimized `containsAll` allows a custom set

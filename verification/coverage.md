@@ -1,12 +1,12 @@
 # KTX contract inventory
 
-Generated from this checkout (pubspec version 2.3.0). Changes on the development branch may be unreleased.
+Generated from this checkout (pubspec version 2.4.0). Changes on the development branch may be unreleased.
 
 See [how verification works](../doc/verification.md) for assumptions and limits.
 
 Numbers count model obligations per solver. R means reduction to primitives or a checked callee. The translation from Dart to the model is trusted in both cases.
 
-For 16 **AST** rows, Pur translates the whole law and body independently. For 51 **Parameterized** rows, the comment selects operands in a project proof. The other 208 rows require the exact conclusion of a dedicated rule or checked callee.
+For 16 **AST** rows, Pur translates the whole law and body independently. For 53 **Parameterized** rows, the comment selects operands in a project proof. The other 218 rows require the exact conclusion of a dedicated rule or checked callee.
 
 ## Public API
 
@@ -73,26 +73,26 @@ For 16 **AST** rows, Pur translates the whole law and body independently. For 51
 | [`KtxIterableAssociate.groupingBy`](../lib/src/collections/iterable_associate.dart#L209) | R | `result == lazyGroups(this, keySelector)` |
 | [`KtxIterableCount.count`](../lib/src/collections/iterable_aggregate.dart#L12) | 3 | `result == matches(this, predicate)` |
 | [`KtxIterableCount.none`](../lib/src/collections/iterable_aggregate.dart#L29) | 1 | `result == (matches(this, predicate) == 0)` |
-| [`KtxIterableIndexed.filterIndexed`](../lib/src/collections/iterable_transform.dart#L396) | 5 | `result == selectIndexed(this, predicate)` |
-| [`KtxIterableIndexed.flatMapIndexed`](../lib/src/collections/iterable_transform.dart#L381) | 5 | `result == transformIndexed(this, transform, flatten: true)` |
-| [`KtxIterableIndexed.foldIndexed`](../lib/src/collections/iterable_transform.dart#L449) | 2 | `result == foldLeftIndexed(this, initial, operation)` |
-| [`KtxIterableIndexed.forEachIndexed`](../lib/src/collections/iterable_transform.dart#L414) | 4 | `trace(action) == indexed(this)` |
-| [`KtxIterableIndexed.mapIndexed`](../lib/src/collections/iterable_transform.dart#L326) | 9 | `result == transformIndexed(this, transform)` |
-| [`KtxIterableIndexed.mapIndexedNotNull`](../lib/src/collections/iterable_transform.dart#L366) | 5 | `result == transformIndexed(this, transform, skipNull: true)` |
-| [`KtxIterableIndexed.mapIndexedTo`](../lib/src/collections/iterable_transform.dart#L346) | 5 | `result == appendTo(destination, transformIndexed(this, transform))` |
-| [`KtxIterableIndexed.onEachIndexed`](../lib/src/collections/iterable_transform.dart#L432) | 4 | `trace(action) == indexed(this) && result == holdOrCopy(this)` |
-| [`KtxIterableIndexed.reduceIndexed`](../lib/src/collections/iterable_transform.dart#L472) | 1 | `result == reduceLeftIndexed(this, operation, empty: StateError)` |
-| [`KtxIterableIndexed.reduceIndexedOrNull`](../lib/src/collections/iterable_transform.dart#L486) | 1 | `result == reduceLeftIndexed(this, operation, empty: null)` |
-| [`KtxIterableIndexed.runningFoldIndexed`](../lib/src/collections/iterable_transform.dart#L504) | 7 | `result == prefixFoldsIndexed(this, initial, operation)` |
-| [`KtxIterableIndexed.runningReduceIndexed`](../lib/src/collections/iterable_transform.dart#L540) | 7 | `result == prefixReductionsIndexed(this, operation, empty: [])` |
-| [`KtxIterableIndexed.scanIndexed`](../lib/src/collections/iterable_transform.dart#L524) | R | `result == prefixFoldsIndexed(this, initial, operation)` |
-| [`KtxIterableOfEntries.toMap`](../lib/src/collections/iterable_transform.dart#L704) | 5 | `result == lastByKey(this)` |
-| [`KtxIterableOfIterables.flatten`](../lib/src/collections/iterable_transform.dart#L648) | 4 | **AST** `result == [for (final row in this) ...row]` |
-| [`KtxIterableOfPairs.toMap`](../lib/src/collections/iterable_transform.dart#L689) | 5 | **AST** `result == {for (final (k, v) in this) k: v}` |
-| [`KtxIterableOfPairs.unzip`](../lib/src/collections/iterable_transform.dart#L665) | 8 | `result == (firsts(this), seconds(this))` |
-| [`KtxIterableRandom.random`](../lib/src/collections/iterable_transform.dart#L575) | 1 | `occurrence(result, this, empty: StateError)` |
-| [`KtxIterableRandom.randomOrNull`](../lib/src/collections/iterable_transform.dart#L588) | 1 | `occurrence(result, this, empty: null)` |
-| [`KtxIterableRandom.shuffled`](../lib/src/collections/iterable_transform.dart#L563) | 1 | `fresh(result) && permutation(result, this)` |
+| [`KtxIterableIndexed.filterIndexed`](../lib/src/collections/iterable_transform.dart#L478) | 5 | `result == selectIndexed(this, predicate)` |
+| [`KtxIterableIndexed.flatMapIndexed`](../lib/src/collections/iterable_transform.dart#L463) | 5 | `result == transformIndexed(this, transform, flatten: true)` |
+| [`KtxIterableIndexed.foldIndexed`](../lib/src/collections/iterable_transform.dart#L531) | 2 | `result == foldLeftIndexed(this, initial, operation)` |
+| [`KtxIterableIndexed.forEachIndexed`](../lib/src/collections/iterable_transform.dart#L496) | 4 | `trace(action) == indexed(this)` |
+| [`KtxIterableIndexed.mapIndexed`](../lib/src/collections/iterable_transform.dart#L408) | 9 | `result == transformIndexed(this, transform)` |
+| [`KtxIterableIndexed.mapIndexedNotNull`](../lib/src/collections/iterable_transform.dart#L448) | 5 | `result == transformIndexed(this, transform, skipNull: true)` |
+| [`KtxIterableIndexed.mapIndexedTo`](../lib/src/collections/iterable_transform.dart#L428) | 5 | `result == appendTo(destination, transformIndexed(this, transform))` |
+| [`KtxIterableIndexed.onEachIndexed`](../lib/src/collections/iterable_transform.dart#L514) | 4 | `trace(action) == indexed(this) && result == holdOrCopy(this)` |
+| [`KtxIterableIndexed.reduceIndexed`](../lib/src/collections/iterable_transform.dart#L554) | 1 | `result == reduceLeftIndexed(this, operation, empty: StateError)` |
+| [`KtxIterableIndexed.reduceIndexedOrNull`](../lib/src/collections/iterable_transform.dart#L568) | 1 | `result == reduceLeftIndexed(this, operation, empty: null)` |
+| [`KtxIterableIndexed.runningFoldIndexed`](../lib/src/collections/iterable_transform.dart#L586) | 7 | `result == prefixFoldsIndexed(this, initial, operation)` |
+| [`KtxIterableIndexed.runningReduceIndexed`](../lib/src/collections/iterable_transform.dart#L622) | 7 | `result == prefixReductionsIndexed(this, operation, empty: [])` |
+| [`KtxIterableIndexed.scanIndexed`](../lib/src/collections/iterable_transform.dart#L606) | R | `result == prefixFoldsIndexed(this, initial, operation)` |
+| [`KtxIterableOfEntries.toMap`](../lib/src/collections/iterable_transform.dart#L786) | 5 | `result == lastByKey(this)` |
+| [`KtxIterableOfIterables.flatten`](../lib/src/collections/iterable_transform.dart#L730) | 4 | **AST** `result == [for (final row in this) ...row]` |
+| [`KtxIterableOfPairs.toMap`](../lib/src/collections/iterable_transform.dart#L771) | 5 | **AST** `result == {for (final (k, v) in this) k: v}` |
+| [`KtxIterableOfPairs.unzip`](../lib/src/collections/iterable_transform.dart#L747) | 8 | `result == (firsts(this), seconds(this))` |
+| [`KtxIterableRandom.random`](../lib/src/collections/iterable_transform.dart#L657) | 1 | `occurrence(result, this, empty: StateError)` |
+| [`KtxIterableRandom.randomOrNull`](../lib/src/collections/iterable_transform.dart#L670) | 1 | `occurrence(result, this, empty: null)` |
+| [`KtxIterableRandom.shuffled`](../lib/src/collections/iterable_transform.dart#L645) | 1 | `fresh(result) && permutation(result, this)` |
 | [`KtxIterableSort.isSortedBy`](../lib/src/collections/iterable_sort.dart#L104) | 1 | **Parameterized** `result == ordered(this, by: selector, descending: false)` |
 | [`KtxIterableSort.isSortedByDescending`](../lib/src/collections/iterable_sort.dart#L118) | 1 | **Parameterized** `result == ordered(this, by: selector, descending: true)` |
 | [`KtxIterableSort.isSortedWith`](../lib/src/collections/iterable_sort.dart#L92) | 1 | **Parameterized** `result == ordered(this, order: comparator, descending: false)` |
@@ -100,22 +100,25 @@ For 16 **AST** rows, Pur translates the whole law and body independently. For 51
 | [`KtxIterableSort.sortedBy`](../lib/src/collections/iterable_sort.dart#L39) | 2 | **Parameterized** `stableSortOf(result, this, byKey(selector, descending: false)) && calls(selector) == length` |
 | [`KtxIterableSort.sortedByDescending`](../lib/src/collections/iterable_sort.dart#L60) | 2 | **Parameterized** `stableSortOf(result, this, byKey(selector, descending: true)) && calls(selector) == length` |
 | [`KtxIterableSort.sortedWith`](../lib/src/collections/iterable_sort.dart#L16) | R | `stableSortOf(result, this, comparator) && fresh(result)` |
-| [`KtxIterableTransform.chunked`](../lib/src/collections/iterable_transform.dart#L136) | 2 | `result == windows(this, width: size, stride: size, partial: true)` |
-| [`KtxIterableTransform.distinctBy`](../lib/src/collections/iterable_transform.dart#L201) | 5 | `result == firstByKey(this, selector)` |
+| [`KtxIterableTransform.chunked`](../lib/src/collections/iterable_transform.dart#L160) | 2 | `result == windows(this, width: size, stride: size, partial: true)` |
+| [`KtxIterableTransform.chunkedTransform`](../lib/src/collections/iterable_transform.dart#L175) | 2 | `result == windows(this, width: size, stride: size, partial: true).map(transform)` |
+| [`KtxIterableTransform.distinctBy`](../lib/src/collections/iterable_transform.dart#L283) | 5 | `result == firstByKey(this, selector)` |
 | [`KtxIterableTransform.filterNot`](../lib/src/collections/iterable_transform.dart#L55) | 4 | **AST** `result == [for (final x in this) if (!predicate(x)) x]` |
-| [`KtxIterableTransform.ifEmpty`](../lib/src/collections/iterable_transform.dart#L309) | 2 | `result == (isEmpty ? defaultValue() : this)` |
+| [`KtxIterableTransform.ifEmpty`](../lib/src/collections/iterable_transform.dart#L391) | 2 | `result == (isEmpty ? defaultValue() : this)` |
 | [`KtxIterableTransform.mapNotNull`](../lib/src/collections/iterable_transform.dart#L20) | 4 | **AST** `result == [for (final x in this) ?transform(x)]` |
 | [`KtxIterableTransform.mapNotNullTo`](../lib/src/collections/iterable_transform.dart#L32) | 4 | `result == appendTo(destination, nonNull(map(transform)))` |
-| [`KtxIterableTransform.onEach`](../lib/src/collections/iterable_transform.dart#L293) | 4 | `trace(action) == items(this) && result == holdOrCopy(this)` |
-| [`KtxIterableTransform.partition`](../lib/src/collections/iterable_transform.dart#L181) | 9 | `result == (matching(this, predicate), rejected(this, predicate))` |
-| [`KtxIterableTransform.reduceOrNull`](../lib/src/collections/iterable_transform.dart#L219) | 3 | `result == reduceLeft(this, operation, empty: null)` |
-| [`KtxIterableTransform.runningFold`](../lib/src/collections/iterable_transform.dart#L241) | 7 | `result == prefixFolds(this, initial, operation)` |
-| [`KtxIterableTransform.runningReduce`](../lib/src/collections/iterable_transform.dart#L272) | 7 | `result == prefixReductions(this, operation, empty: [])` |
-| [`KtxIterableTransform.scan`](../lib/src/collections/iterable_transform.dart#L259) | R | `result == prefixFolds(this, initial, operation)` |
-| [`KtxIterableTransform.windowed`](../lib/src/collections/iterable_transform.dart#L154) | R | **Parameterized** `result == windows(this, width: size, stride: step, partial: partialWindows)` |
+| [`KtxIterableTransform.onEach`](../lib/src/collections/iterable_transform.dart#L375) | 4 | `trace(action) == items(this) && result == holdOrCopy(this)` |
+| [`KtxIterableTransform.partition`](../lib/src/collections/iterable_transform.dart#L263) | 9 | `result == (matching(this, predicate), rejected(this, predicate))` |
+| [`KtxIterableTransform.reduceOrNull`](../lib/src/collections/iterable_transform.dart#L301) | 3 | `result == reduceLeft(this, operation, empty: null)` |
+| [`KtxIterableTransform.runningFold`](../lib/src/collections/iterable_transform.dart#L323) | 7 | `result == prefixFolds(this, initial, operation)` |
+| [`KtxIterableTransform.runningReduce`](../lib/src/collections/iterable_transform.dart#L354) | 7 | `result == prefixReductions(this, operation, empty: [])` |
+| [`KtxIterableTransform.scan`](../lib/src/collections/iterable_transform.dart#L341) | R | `result == prefixFolds(this, initial, operation)` |
+| [`KtxIterableTransform.windowed`](../lib/src/collections/iterable_transform.dart#L194) | R | **Parameterized** `result == windows(this, width: size, stride: step, partial: partialWindows)` |
+| [`KtxIterableTransform.windowedTransform`](../lib/src/collections/iterable_transform.dart#L226) | 4 | **Parameterized** `result == windows(this, width: size, stride: step, partial: partialWindows).map(transform)` |
 | [`KtxIterableTransform.zip`](../lib/src/collections/iterable_transform.dart#L77) | R | `result == pairwise(this, other, pair, length: shorter)` |
 | [`KtxIterableTransform.zipWith`](../lib/src/collections/iterable_transform.dart#L89) | 7 | `result == pairwise(this, other, transform, length: shorter)` |
 | [`KtxIterableTransform.zipWithNext`](../lib/src/collections/iterable_transform.dart#L116) | 5 | `result == adjacentPairs(this)` |
+| [`KtxIterableTransform.zipWithNextTransform`](../lib/src/collections/iterable_transform.dart#L134) | 6 | `result == adjacentPairs(this).mapPairs(transform)` |
 | [`KtxIterableWithCollection.count`](../lib/src/collections/with_collection.dart#L14) | R | `result == matches(this, predicate)` |
 | [`KtxIterableWithCollection.filterIndexed`](../lib/src/collections/with_collection.dart#L42) | R | `result == selectIndexed(this, predicate)` |
 | [`KtxIterableWithCollection.flatMapIndexed`](../lib/src/collections/with_collection.dart#L35) | R | `result == transformIndexed(this, transform, flatten: true)` |
@@ -189,15 +192,15 @@ For 16 **AST** rows, Pur translates the whole law and body independently. For 51
 | [`KtxMapAggregate.minWith`](../lib/src/collections/map_aggregate.dart#L287) | 1 | `result == firstBest(entries, largest: false, order: comparator, empty: StateError)` |
 | [`KtxMapAggregate.minWithOrNull`](../lib/src/collections/map_aggregate.dart#L299) | 1 | `result == firstBest(entries, largest: false, order: comparator, empty: null)` |
 | [`KtxMapAggregate.none`](../lib/src/collections/map_aggregate.dart#L38) | 1 | `result == (matchingEntries(this, predicate) == 0)` |
-| [`KtxNullableIterable.isNullOrEmpty`](../lib/src/collections/iterable_transform.dart#L727) | 1 | `result == (this == null \|\| isEmpty)` |
-| [`KtxNullableIterable.orEmpty`](../lib/src/collections/iterable_transform.dart#L717) | 1 | `result == (this ?? emptyIterable())` |
+| [`KtxNullableIterable.isNullOrEmpty`](../lib/src/collections/iterable_transform.dart#L809) | 1 | `result == (this == null \|\| isEmpty)` |
+| [`KtxNullableIterable.orEmpty`](../lib/src/collections/iterable_transform.dart#L799) | 1 | `result == (this ?? emptyIterable())` |
 | [`KtxNullableList.orEmpty`](../lib/src/collections/list.dart#L369) | 1 | `result == (this ?? emptyList())` |
 | [`KtxNullableMap.isNullOrEmpty`](../lib/src/collections/map.dart#L262) | 1 | `result == (this == null \|\| isEmpty)` |
 | [`KtxNullableMap.orEmpty`](../lib/src/collections/map.dart#L252) | 1 | `result == (this ?? emptyMap())` |
-| [`KtxNullableSet.orEmpty`](../lib/src/collections/iterable_transform.dart#L740) | 1 | `result == (this ?? emptySet())` |
-| [`KtxNullableString.isNullOrBlank`](../lib/src/strings.dart#L583) | 1 | `result == (this == null \|\| isBlank())` |
-| [`KtxNullableString.isNullOrEmpty`](../lib/src/strings.dart#L572) | 1 | `result == (this == null \|\| isEmpty)` |
-| [`KtxNullableString.orEmpty`](../lib/src/strings.dart#L561) | 1 | `result == (this ?? "")` |
+| [`KtxNullableSet.orEmpty`](../lib/src/collections/iterable_transform.dart#L822) | 1 | `result == (this ?? emptySet())` |
+| [`KtxNullableString.isNullOrBlank`](../lib/src/strings.dart#L622) | 1 | `result == (this == null \|\| isBlank())` |
+| [`KtxNullableString.isNullOrEmpty`](../lib/src/strings.dart#L611) | 1 | `result == (this == null \|\| isEmpty)` |
+| [`KtxNullableString.orEmpty`](../lib/src/strings.dart#L600) | 1 | `result == (this ?? "")` |
 | [`KtxNumIterable.average`](../lib/src/collections/iterable_aggregate.dart#L559) | 2 | `result == meanLeft(this, empty: double.nan)` |
 | [`KtxNumIterable.sum`](../lib/src/collections/iterable_aggregate.dart#L544) | 4 | `result == sumLeft(this, zero: typedZero)` |
 | [`KtxPair.first`](../lib/src/tuples.dart#L31) | R | **Parameterized** `result == this.$1` |
@@ -207,20 +210,21 @@ For 16 **AST** rows, Pur translates the whole law and body independently. For 51
 | [`KtxScope.let`](../lib/src/standard.dart#L10) | R | `calls(block) == 1 && result == block(this)` |
 | [`KtxScope.takeIf`](../lib/src/standard.dart#L33) | 1 | **Parameterized** `result == (predicate(this) ? this : null)` |
 | [`KtxScope.takeUnless`](../lib/src/standard.dart#L44) | 1 | **Parameterized** `result == (predicate(this) ? null : this)` |
-| [`KtxSet.ifEmpty`](../lib/src/collections/iterable_transform.dart#L633) | 2 | `result == (isEmpty ? defaultValue() : this)` |
-| [`KtxSet.onEach`](../lib/src/collections/iterable_transform.dart#L604) | 4 | `trace(action) == items(this) && identical(result, this)` |
-| [`KtxSet.onEachIndexed`](../lib/src/collections/iterable_transform.dart#L618) | 4 | `trace(action) == indexed(this) && identical(result, this)` |
+| [`KtxSet.ifEmpty`](../lib/src/collections/iterable_transform.dart#L715) | 2 | `result == (isEmpty ? defaultValue() : this)` |
+| [`KtxSet.onEach`](../lib/src/collections/iterable_transform.dart#L686) | 4 | `trace(action) == items(this) && identical(result, this)` |
+| [`KtxSet.onEachIndexed`](../lib/src/collections/iterable_transform.dart#L700) | 4 | `trace(action) == indexed(this) && identical(result, this)` |
 | [`KtxString.chunked`](../lib/src/strings.dart#L291) | 2 | `result == windows(this, width: size, stride: size, partial: true)` |
-| [`KtxString.commonPrefixWith`](../lib/src/strings.dart#L341) | 6 | `result == commonPrefix(this, other, boundary: codePoint)` |
-| [`KtxString.commonSuffixWith`](../lib/src/strings.dart#L358) | 7 | `result == commonSuffix(this, other, boundary: codePoint)` |
+| [`KtxString.chunkedTransform`](../lib/src/strings.dart#L304) | 2 | `result == windows(this, width: size, stride: size, partial: true).map(transform)` |
+| [`KtxString.commonPrefixWith`](../lib/src/strings.dart#L380) | 6 | `result == commonPrefix(this, other, boundary: codePoint)` |
+| [`KtxString.commonSuffixWith`](../lib/src/strings.dart#L397) | 7 | `result == commonSuffix(this, other, boundary: codePoint)` |
 | [`KtxString.drop`](../lib/src/strings.dart#L251) | 2 | `result == dropUnits(this, n, fromEnd: false)` |
 | [`KtxString.dropLast`](../lib/src/strings.dart#L277) | 1 | `result == dropUnits(this, n, fromEnd: true)` |
-| [`KtxString.ifBlank`](../lib/src/strings.dart#L449) | 1 | `result == (isBlank() ? defaultValue() : this)` |
-| [`KtxString.ifEmpty`](../lib/src/strings.dart#L459) | 1 | `result == (isEmpty ? defaultValue() : this)` |
-| [`KtxString.isBlank`](../lib/src/strings.dart#L421) | 2 | `result == trim().isEmpty` |
-| [`KtxString.isNotBlank`](../lib/src/strings.dart#L439) | 1 | `result == !isBlank()` |
-| [`KtxString.lines`](../lib/src/strings.dart#L332) | 2 | `result == splitLines(this, keepEmpty: true)` |
-| [`KtxString.prependIndent`](../lib/src/strings.dart#L529) | 4 | `result == indentLines(this, indent, padBlank: true)` |
+| [`KtxString.ifBlank`](../lib/src/strings.dart#L488) | 1 | `result == (isBlank() ? defaultValue() : this)` |
+| [`KtxString.ifEmpty`](../lib/src/strings.dart#L498) | 1 | `result == (isEmpty ? defaultValue() : this)` |
+| [`KtxString.isBlank`](../lib/src/strings.dart#L460) | 2 | `result == trim().isEmpty` |
+| [`KtxString.isNotBlank`](../lib/src/strings.dart#L478) | 1 | `result == !isBlank()` |
+| [`KtxString.lines`](../lib/src/strings.dart#L371) | 2 | `result == splitLines(this, keepEmpty: true)` |
+| [`KtxString.prependIndent`](../lib/src/strings.dart#L568) | 4 | `result == indentLines(this, indent, padBlank: true)` |
 | [`KtxString.removePrefix`](../lib/src/strings.dart#L189) | 1 | `result == stripOne(this, prefix: prefix)` |
 | [`KtxString.removeSuffix`](../lib/src/strings.dart#L201) | 1 | `result == stripOne(this, suffix: suffix)` |
 | [`KtxString.removeSurrounding`](../lib/src/strings.dart#L217) | 2 | `result == stripDisjoint(this, prefix, suffix ?? prefix)` |
@@ -228,17 +232,18 @@ For 16 **AST** rows, Pur translates the whole law and body independently. For 51
 | [`KtxString.replaceAfterLast`](../lib/src/strings.dart#L170) | 4 | **Parameterized** `result == replaceSide(this, delimiter, replacement, side: after, occurrence: last, missing: missingDelimiterValue ?? this)` |
 | [`KtxString.replaceBefore`](../lib/src/strings.dart#L104) | 4 | **Parameterized** `result == replaceSide(this, delimiter, replacement, side: before, occurrence: first, missing: missingDelimiterValue ?? this)` |
 | [`KtxString.replaceBeforeLast`](../lib/src/strings.dart#L148) | 4 | **Parameterized** `result == replaceSide(this, delimiter, replacement, side: before, occurrence: last, missing: missingDelimiterValue ?? this)` |
-| [`KtxString.replaceFirstChar`](../lib/src/strings.dart#L381) | 2 | `result == mapFirstCodePoint(this, transform)` |
-| [`KtxString.reversed`](../lib/src/strings.dart#L398) | 5 | `result == reverseCodePoints(this)` |
+| [`KtxString.replaceFirstChar`](../lib/src/strings.dart#L420) | 2 | `result == mapFirstCodePoint(this, transform)` |
+| [`KtxString.reversed`](../lib/src/strings.dart#L437) | 5 | `result == reverseCodePoints(this)` |
 | [`KtxString.substringAfter`](../lib/src/strings.dart#L44) | 3 | **Parameterized** `result == extractSide(this, delimiter, side: after, occurrence: first, missing: missingDelimiterValue ?? this)` |
 | [`KtxString.substringAfterLast`](../lib/src/strings.dart#L83) | 3 | **Parameterized** `result == extractSide(this, delimiter, side: after, occurrence: last, missing: missingDelimiterValue ?? this)` |
 | [`KtxString.substringBefore`](../lib/src/strings.dart#L25) | 3 | **Parameterized** `result == extractSide(this, delimiter, side: before, occurrence: first, missing: missingDelimiterValue ?? this)` |
 | [`KtxString.substringBeforeLast`](../lib/src/strings.dart#L62) | 3 | **Parameterized** `result == extractSide(this, delimiter, side: before, occurrence: last, missing: missingDelimiterValue ?? this)` |
 | [`KtxString.take`](../lib/src/strings.dart#L238) | 1 | `result == keepUnits(this, n, fromEnd: false)` |
 | [`KtxString.takeLast`](../lib/src/strings.dart#L264) | 2 | `result == keepUnits(this, n, fromEnd: true)` |
-| [`KtxString.trimIndent`](../lib/src/strings.dart#L477) | 2 | `result == dedent(this, by: minimumNonBlankIndent)` |
-| [`KtxString.trimMargin`](../lib/src/strings.dart#L502) | 1 | `result == stripMargins(this, marginPrefix, rejectBlank: true)` |
-| [`KtxString.windowed`](../lib/src/strings.dart#L308) | R | **Parameterized** `result == windows(this, width: size, stride: step, partial: partialWindows)` |
+| [`KtxString.trimIndent`](../lib/src/strings.dart#L516) | 2 | `result == dedent(this, by: minimumNonBlankIndent)` |
+| [`KtxString.trimMargin`](../lib/src/strings.dart#L541) | 1 | `result == stripMargins(this, marginPrefix, rejectBlank: true)` |
+| [`KtxString.windowed`](../lib/src/strings.dart#L322) | R | **Parameterized** `result == windows(this, width: size, stride: step, partial: partialWindows)` |
+| [`KtxString.windowedTransform`](../lib/src/strings.dart#L346) | 4 | **Parameterized** `result == windows(this, width: size, stride: step, partial: partialWindows).map(transform)` |
 | [`KtxTo.to`](../lib/src/tuples.dart#L108) | R | `result == (this, that)` |
 | [`KtxTriple.first`](../lib/src/tuples.dart#L52) | R | **Parameterized** `result == this.$1` |
 | [`KtxTriple.second`](../lib/src/tuples.dart#L61) | R | **Parameterized** `result == this.$2` |
@@ -247,7 +252,7 @@ For 16 **AST** rows, Pur translates the whole law and body independently. For 51
 | [`buildList`](../lib/src/collections/builders.dart#L20) | R | `result == frozenSnapshot(emptyList(), builderAction)` |
 | [`buildMap`](../lib/src/collections/builders.dart#L63) | R | `result == frozenSnapshot(emptyMap(), builderAction)` |
 | [`buildSet`](../lib/src/collections/builders.dart#L41) | R | `result == frozenSnapshot(emptySet(), builderAction)` |
-| [`buildString`](../lib/src/strings.dart#L600) | 1 | `result == bufferSnapshot(builderAction) && calls(builderAction) == 1` |
+| [`buildString`](../lib/src/strings.dart#L639) | 1 | `result == bufferSnapshot(builderAction) && calls(builderAction) == 1` |
 | [`compareBy`](../lib/src/comparisons.dart#L69) | R | `result(a, b) == lexicographic(a, b, [selector, second, third, fourth, fifth])` |
 | [`compareByDescending`](../lib/src/comparisons.dart#L109) | R | `result(a, b) == keyOrder(selector, compareValues)(b, a)` |
 | [`compareByWith`](../lib/src/comparisons.dart#L94) | R | `result(a, b) == keyOrder(selector, comparator)(a, b)` |
@@ -266,29 +271,36 @@ For 16 **AST** rows, Pur translates the whole law and body independently. For 51
 | [`Grouping._source`](../lib/src/collections/grouping.dart#L23) | 1 | `identical(result, initial(_source))` |
 | [`KtxList._endOfPrefix`](../lib/src/collections/list.dart#L186) | 4 | `result == length - matchingSuffix(this, predicate).length` |
 | [`KtxListSearch._binarySearch`](../lib/src/collections/list.dart#L318) | 10 | **Parameterized** `matchOrInsertion(result, this, comparison, fromIndex, toIndex)` |
-| [`KtxString._splitsPair`](../lib/src/strings.dart#L544) | 2 | `result == splitsSurrogatePair(this, index)` |
+| [`KtxString._splitsPair`](../lib/src/strings.dart#L583) | 2 | `result == splitsSurrogatePair(this, index)` |
+| [`ListWindow.[]`](../lib/src/collections/internal.dart#L109) | 2 | `result == rangeItem(_source, _start, length, index, invalid: IndexError)` |
+| [`ListWindow._source`](../lib/src/collections/internal.dart#L99) | 1 | `identical(result, initial(_source))` |
+| [`ListWindow._start`](../lib/src/collections/internal.dart#L102) | 1 | `identical(result, initial(_start))` |
+| [`ListWindow.length`](../lib/src/collections/internal.dart#L105) | 1 | `identical(result, initial(length))` |
+| [`ListWindow.new`](../lib/src/collections/internal.dart#L94) | 2 | `readOnlyRange(_source, _start, end) && length == end - _start` |
 | [`UseResult._`](../lib/src/meta.dart#L18) | R | `constantInstance(UseResult, fields: 0)` |
 | [`_forEntry`](../lib/src/collections/map_aggregate.dart#L308) | R | `result(entry) == callback(entry.key, entry.value)` |
-| [`_indicesOf`](../lib/src/collections/internal.dart#L247) | 1 | `result == range(0, list.length)` |
-| [`_joinLines`](../lib/src/strings.dart#L613) | 5 | `result == joinLF(trimBlankEdges(lines).map(change))` |
-| [`_lineEnd`](../lib/src/strings.dart#L607) | 1 | `delimiters(_lineEnd, crlf, cr, lf)` |
-| [`_reduceIndexed`](../lib/src/collections/iterable_transform.dart#L747) | 3 | `result == reduceLeftIndexed(remaining(iterator), operation)` |
-| [`_runLength`](../lib/src/collections/internal.dart#L139) | 1 | `powerOfTwo(_runLength) && _runLength > 0` |
+| [`_indicesOf`](../lib/src/collections/internal.dart#L341) | 1 | `result == range(0, list.length)` |
+| [`_joinLines`](../lib/src/strings.dart#L652) | 5 | `result == joinLF(trimBlankEdges(lines).map(change))` |
+| [`_lineEnd`](../lib/src/strings.dart#L646) | 1 | `delimiters(_lineEnd, crlf, cr, lf)` |
+| [`_reduceIndexed`](../lib/src/collections/iterable_transform.dart#L829) | 3 | `result == reduceLeftIndexed(remaining(iterator), operation)` |
+| [`_runLength`](../lib/src/collections/internal.dart#L233) | 1 | `powerOfTwo(_runLength) && _runLength > 0` |
 | [`asHeld`](../lib/src/collections/internal.dart#L25) | 2 | `result == holdOrCopy(iterable)` |
 | [`asList`](../lib/src/collections/internal.dart#L18) | 1 | `result == reuseListOrCopy(iterable)` |
-| [`bestBy`](../lib/src/collections/internal.dart#L275) | 4 | `result == firstBest(remaining(iterator), largest: largest, withKey: selector)` |
-| [`bestOf`](../lib/src/collections/internal.dart#L258) | 3 | `result == firstBest(remaining(iterator), largest: largest)` |
-| [`bestWith`](../lib/src/collections/internal.dart#L298) | 3 | `result == firstBest(remaining(iterator), largest: largest, order: comparator)` |
-| [`copyOf`](../lib/src/collections/internal.dart#L96) | 5 | `fresh(result) && sameOrder(result, iterable)` |
+| [`bestBy`](../lib/src/collections/internal.dart#L369) | 4 | `result == firstBest(remaining(iterator), largest: largest, withKey: selector)` |
+| [`bestOf`](../lib/src/collections/internal.dart#L352) | 3 | `result == firstBest(remaining(iterator), largest: largest)` |
+| [`bestWith`](../lib/src/collections/internal.dart#L392) | 3 | `result == firstBest(remaining(iterator), largest: largest, order: comparator)` |
+| [`bufferedWindows`](../lib/src/collections/internal.dart#L120) | 11 | `result == windows(source, width: size, stride: step, partial: partial).map(transform)` |
+| [`checkWindowSize`](../lib/src/collections/internal.dart#L43) | 1 | `succeeds == (size > 0 && step > 0)` |
+| [`copyOf`](../lib/src/collections/internal.dart#L190) | 5 | `fresh(result) && sameOrder(result, iterable)` |
 | [`countWithin`](../lib/src/collections/internal.dart#L35) | 2 | `result == checkedCount(n, upper: length)` |
 | [`defaultRandom`](../lib/src/collections/internal.dart#L8) | R | `sharedInstance(defaultRandom)` |
-| [`elementsAt`](../lib/src/collections/internal.dart#L104) | 6 | `result == gather(source, indices, invalid: RangeError)` |
-| [`isOrdered`](../lib/src/collections/internal.dart#L317) | 2 | `result == ordered(values, comparator)` |
+| [`elementsAt`](../lib/src/collections/internal.dart#L198) | 6 | `result == gather(source, indices, invalid: RangeError)` |
+| [`isOrdered`](../lib/src/collections/internal.dart#L411) | 2 | `result == ordered(values, comparator)` |
 | [`noElement`](../lib/src/collections/internal.dart#L13) | R | `result is StateError` |
-| [`push`](../lib/src/collections/internal.dart#L112) | 5 | `list == append(old(list), element)` |
-| [`put`](../lib/src/collections/internal.dart#L126) | 5 | `map == write(old(map), key, value, preserveKeyOrder: true)` |
-| [`stableSort`](../lib/src/collections/internal.dart#L153) | 31 | `stableSortOf(list, old(list), comparator)` |
-| [`stableSortBy`](../lib/src/collections/internal.dart#L217) | 4 | **Parameterized** `stableSortOf(list, old(list), byKey(selector, descending: descending)) && calls(selector) == list.length` |
-| [`storesRecords`](../lib/src/collections/internal.dart#L87) | 1 | `result == needsRecordStorage(T)` |
+| [`push`](../lib/src/collections/internal.dart#L206) | 5 | `list == append(old(list), element)` |
+| [`put`](../lib/src/collections/internal.dart#L220) | 5 | `map == write(old(map), key, value, preserveKeyOrder: true)` |
+| [`stableSort`](../lib/src/collections/internal.dart#L247) | 31 | `stableSortOf(list, old(list), comparator)` |
+| [`stableSortBy`](../lib/src/collections/internal.dart#L311) | 4 | **Parameterized** `stableSortOf(list, old(list), byKey(selector, descending: descending)) && calls(selector) == list.length` |
+| [`storesRecords`](../lib/src/collections/internal.dart#L181) | 1 | `result == needsRecordStorage(T)` |
 | [`useResult`](../lib/src/meta.dart#L13) | R | `identical(useResult, const UseResult._())` |
-| [`windowsOf`](../lib/src/collections/internal.dart#L47) | 10 | `result == intervals(length, size, step, partial).map(window)` |
+| [`windowsOf`](../lib/src/collections/internal.dart#L59) | 10 | `result == intervals(length, size, step, partial).map(window)` |

@@ -27,10 +27,13 @@ const sections = {
   'Filter': ['filterNot', 'filterIndexed', 'distinctBy', 'partition'],
   'Split and pair': [
     'chunked',
+    'chunkedTransform',
     'windowed',
+    'windowedTransform',
     'zip',
     'zipWith',
     'zipWithNext',
+    'zipWithNextTransform',
     'unzip',
   ],
   'Accumulate': [
@@ -209,7 +212,9 @@ const sections = {
   ],
   'Split and compare strings': [
     'String.chunked',
+    'String.chunkedTransform',
     'String.windowed',
+    'String.windowedTransform',
     'lines',
     'commonPrefixWith',
     'commonSuffixWith',

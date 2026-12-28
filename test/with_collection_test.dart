@@ -79,4 +79,13 @@ void main() {
     expect('tea: 3'.substringBefore(':'), 'tea');
     expect('tea'.chunked(2), ['te', 'a']);
   });
+
+  test('window transforms can use the collection aggregates', () {
+    expect([1, 2, 3].chunkedTransform(2, (w) => w.sum), [3, 3]);
+    expect([1, 2, 3].windowedTransform(2, (w) => w.average), [1.5, 2.5]);
+    expect(words.zipWithNextTransform((a, b) => a + b), [
+      'pearfig',
+      'figapple',
+    ]);
+  });
 }

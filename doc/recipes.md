@@ -35,7 +35,8 @@ recipe uses Dart alone.
 - **Maps:** [from a list](#turn-a-list-into-a-map), [filter](#filter-a-map),
   [merge](#merge-two-maps)
 - **Strings:** [capitalize](#capitalize-the-first-letter),
-  [cut out a part](#cut-a-part-out-of-a-string)
+  [cut out a part](#cut-a-part-out-of-a-string),
+  [parse pairs of hex digits](#parse-pairs-of-hex-digits)
 
 ## Sort objects by a property
 
@@ -252,6 +253,13 @@ separated; // [a, -, b, -, c]
 [1, 2, 3, 4, 5].chunked(2); // [[1, 2], [3, 4], [5]]
 ```
 
+To get a total for each batch, including the last short batch, use
+`chunkedTransform`.
+
+```dart
+[1, 2, 3, 4, 5].chunkedTransform(2, (batch) => batch.sum); // [3, 7, 5]
+```
+
 ![Animated example of chunked](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/chunked.svg)
 
 ## Split a list by a condition
@@ -311,13 +319,14 @@ before.filterNot(after.contains); // [2]
 
 ## Compare each element with the next
 
-`zipWithNext` returns every two neighbors. This shows how much a value changes
-from day to day:
+`zipWithNext` returns adjacent pairs. To compute the change from day to day,
+pass the calculation to `zipWithNextTransform`.
 
 ```dart
 const temperatures = [18, 21, 20];
 
-temperatures.zipWithNext().map((pair) => pair.second - pair.first); // (3, -1)
+temperatures.zipWithNext(); // [(18, 21), (21, 20)]
+temperatures.zipWithNextTransform((a, b) => b - a); // [3, -1]
 ```
 
 ## Sum a property
@@ -343,9 +352,19 @@ The sum of an empty collection is zero.
 
 ## Compute a moving average
 
+Each window starts one element later by default. Change `step` to space
+them farther apart and set `partialWindows` to include a short final window.
+
 ```dart
-[1, 2, 6, 4].windowed(2).map((window) => window.average); // (1.5, 4.0, 5.0)
+const readings = [1, 2, 6, 4];
+
+readings.windowedTransform(2, (w) => w.average); // [1.5, 4.0, 5.0]
+readings.windowedTransform(3, (w) => w.average, step: 2, partialWindows: true);
+// [3.0, 5.0]
 ```
+
+The callback can read the window until it returns. Use `w.toList()` inside
+the callback to keep a copy, or `readings.windowed(2)` for all the snapshots.
 
 ![Animated example of windowed](https://raw.githubusercontent.com/glynskyi/ktx/master/doc/animations/windowed.svg)
 
@@ -468,4 +487,13 @@ Text without the delimiter comes back unchanged. A second argument replaces it:
 ```dart
 'README'.substringAfterLast('.'); // README
 'README'.substringAfterLast('.', 'no extension'); // no extension
+```
+
+## Parse pairs of hex digits
+
+For a six-digit RGB color, each two digits give one channel. The string
+version of `chunkedTransform` passes each pair to the parser in order.
+
+```dart
+'FF8040'.chunkedTransform(2, (s) => int.parse(s, radix: 16)); // [255, 128, 64]
 ```

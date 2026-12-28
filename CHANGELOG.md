@@ -1,3 +1,23 @@
+## 2.4.0
+
+### Added
+
+* `windowedTransform` computes one result per sliding window. For example,
+  `[1, 2, 6, 4].windowedTransform(2, (w) => w.average)` returns
+  `[1.5, 4.0, 5.0]` without building a list of all the windows.
+* `chunkedTransform` processes non-overlapping batches and includes the
+  last batch even if it is shorter. Both methods also work on strings,
+  passing each substring to the callback.
+* `zipWithNextTransform` passes adjacent elements to a callback in order.
+  Use `readings.zipWithNextTransform((a, b) => b - a)` for successive changes.
+
+On iterables, the window or batch is a temporary read-only view. To keep
+it, call `toList()` inside the callback. Lists are read directly and other
+iterables buffer at most one window. The results are eager, growable lists.
+
+Existing signatures and the Dart 3.8 minimum are unchanged. KTX has no
+runtime dependencies.
+
 ## 2.3.0
 
 ### Added

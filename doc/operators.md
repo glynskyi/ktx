@@ -2,13 +2,13 @@
 
 # Operators
 
-Everything in KTX on one page: 213 functions, each with an example that a test
+Everything in KTX on one page: 218 functions, each with an example that a test
 runs. A comment in an example is what `print` shows. The link below an example
 leads to the signature.
 
 - **[Transform](#transform):** [mapNotNull](#mapnotnull), [mapNotNullTo](#mapnotnullto), [mapIndexed](#mapindexed), [mapIndexedTo](#mapindexedto), [mapIndexedNotNull](#mapindexednotnull), [flatMapIndexed](#flatmapindexed), [flatten](#flatten), [onEach](#oneach), [onEachIndexed](#oneachindexed), [forEachIndexed](#foreachindexed)
 - **[Filter](#filter):** [filterNot](#filternot), [filterIndexed](#filterindexed), [distinctBy](#distinctby), [partition](#partition)
-- **[Split and pair](#split-and-pair):** [chunked](#chunked), [windowed](#windowed), [zip](#zip), [zipWith](#zipwith), [zipWithNext](#zipwithnext), [unzip](#unzip)
+- **[Split and pair](#split-and-pair):** [chunked](#chunked), [chunkedTransform](#chunkedtransform), [windowed](#windowed), [windowedTransform](#windowedtransform), [zip](#zip), [zipWith](#zipwith), [zipWithNext](#zipwithnext), [zipWithNextTransform](#zipwithnexttransform), [unzip](#unzip)
 - **[Accumulate](#accumulate):** [reduceOrNull](#reduceornull), [reduceIndexed](#reduceindexed), [reduceIndexedOrNull](#reduceindexedornull), [foldIndexed](#foldindexed), [runningFold](#runningfold), [runningFoldIndexed](#runningfoldindexed), [runningReduce](#runningreduce), [runningReduceIndexed](#runningreduceindexed), [scan](#scan), [scanIndexed](#scanindexed)
 - **[Count, sum and check](#count-sum-and-check):** [count](#count), [none](#none), [sumOf](#sumof), [sum](#sum), [average](#average), [containsAll](#containsall), [allDistinct](#alldistinct), [allDistinctBy](#alldistinctby), [allEqual](#allequal), [allEqualBy](#allequalby)
 - **[Largest and smallest](#largest-and-smallest):** [max](#max), [maxOrNull](#maxornull), [maxBy](#maxby), [maxByOrNull](#maxbyornull), [maxOf](#maxof), [maxOfOrNull](#maxofornull), [maxWith](#maxwith), [maxWithOrNull](#maxwithornull), [maxOfWith](#maxofwith), [maxOfWithOrNull](#maxofwithornull), [min](#min), [minOrNull](#minornull), [minBy](#minby), [minByOrNull](#minbyornull), [minOf](#minof), [minOfOrNull](#minofornull), [minWith](#minwith), [minWithOrNull](#minwithornull), [minOfWith](#minofwith), [minOfWithOrNull](#minofwithornull)
@@ -22,7 +22,7 @@ leads to the signature.
 - **[Random elements](#random-elements):** [shuffled](#shuffled), [random](#random), [randomOrNull](#randomornull)
 - **[Empty and null](#empty-and-null):** [ifEmpty](#ifempty), [orEmpty](#orempty), [isNullOrEmpty](#isnullorempty)
 - **[Cut strings](#cut-strings):** [substringBefore](#substringbefore), [substringAfter](#substringafter), [substringBeforeLast](#substringbeforelast), [substringAfterLast](#substringafterlast), [removePrefix](#removeprefix), [removeSuffix](#removesuffix), [removeSurrounding](#removesurrounding), [take](#take-string), [drop](#drop-string), [takeLast](#takelast-string), [dropLast](#droplast-string)
-- **[Split and compare strings](#split-and-compare-strings):** [chunked](#chunked-string), [windowed](#windowed-string), [lines](#lines), [commonPrefixWith](#commonprefixwith), [commonSuffixWith](#commonsuffixwith)
+- **[Split and compare strings](#split-and-compare-strings):** [chunked](#chunked-string), [chunkedTransform](#chunkedtransform-string), [windowed](#windowed-string), [windowedTransform](#windowedtransform-string), [lines](#lines), [commonPrefixWith](#commonprefixwith), [commonSuffixWith](#commonsuffixwith)
 - **[Change strings](#change-strings):** [replaceBefore](#replacebefore), [replaceAfter](#replaceafter), [replaceBeforeLast](#replacebeforelast), [replaceAfterLast](#replaceafterlast), [replaceFirstChar](#replacefirstchar), [reversed](#reversed-string), [trimIndent](#trimindent), [trimMargin](#trimmargin), [prependIndent](#prependindent)
 - **[Blank and empty strings](#blank-and-empty-strings):** [isBlank](#isblank), [isNotBlank](#isnotblank), [ifBlank](#ifblank), [isNullOrBlank](#isnullorblank), [ifEmpty](#ifempty-string), [isNullOrEmpty](#isnullorempty-string), [orEmpty](#orempty-string)
 - **[Builders](#builders):** [buildList](#buildlist), [buildSet](#buildset), [buildMap](#buildmap), [buildString](#buildstring)
@@ -251,6 +251,23 @@ The last list may have fewer elements than `size`. Throws an
 
 [`chunked` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/chunked.html)
 
+### chunkedTransform
+
+Applies `transform` to each successive group of `size` elements,
+including the last group if it is shorter.
+
+The group is a read-only view valid only during the call. Use
+`group.toList()` to keep it. Throws an `ArgumentError` for a
+non-positive `size`.
+
+```dart
+[1, 2, 3, 4, 5].chunkedTransform(2, (group) => group.sum); // [3, 7, 5]
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == windows(this, width: size, stride: size, partial: true).map(transform)`
+
+[`chunkedTransform` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/chunkedTransform.html)
+
 ### windowed
 
 Returns a list of snapshots of a window of the given `size` sliding along
@@ -270,6 +287,27 @@ Trailing windows with fewer than `size` elements are dropped unless
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == windows(this, width: size, stride: step, partial: partialWindows)`
 
 [`windowed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/windowed.html)
+
+### windowedTransform
+
+Applies `transform` once to each sliding window, in order.
+
+The first window starts at zero and each subsequent window starts
+`step` elements later. Set `partialWindows` to include shorter windows
+at the end.
+Throws an `ArgumentError` if `size` or `step` is not positive.
+
+The window is a read-only view valid only during the call. Copy it
+with `window.toList()` to keep it. Lists are read directly. For other
+iterables, at most `size` elements are buffered in a single pass.
+
+```dart
+[1, 2, 6, 4].windowedTransform(2, (w) => w.average); // [1.5, 4.0, 5.0]
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == windows(this, width: size, stride: step, partial: partialWindows).map(transform)`
+
+[`windowedTransform` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/windowedTransform.html)
 
 ### zip
 
@@ -322,6 +360,21 @@ The result is empty when this collection has fewer than two elements.
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == adjacentPairs(this)`
 
 [`zipWithNext` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/zipWithNext.html)
+
+### zipWithNextTransform
+
+Calls `transform` on each element and its successor, in order.
+
+Reads the input once without building a list of pairs. For fewer than
+two elements, returns an empty list without calling `transform`.
+
+```dart
+[18, 21, 20].zipWithNextTransform((a, b) => b - a); // [3, -1]
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == adjacentPairs(this).mapPairs(transform)`
+
+[`zipWithNextTransform` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxIterableTransform/zipWithNextTransform.html)
 
 ### unzip
 
@@ -2643,6 +2696,21 @@ Characters are counted as `String.length` counts them. Throws an
 
 [`chunked` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/chunked.html)
 
+### chunkedTransform (String)
+
+Applies `transform` to successive pieces of `size` UTF-16 code units.
+
+Includes the last piece even if it is shorter. Throws an `ArgumentError`
+for a non-positive `size`.
+
+```dart
+'12345'.chunkedTransform(2, int.parse); // [12, 34, 5]
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == windows(this, width: size, stride: size, partial: true).map(transform)`
+
+[`chunkedTransform` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/chunkedTransform.html)
+
 ### windowed (String)
 
 Returns a list of the pieces of the given `size` that start at every
@@ -2661,6 +2729,22 @@ positive.
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == windows(this, width: size, stride: step, partial: partialWindows)`
 
 [`windowed` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/windowed.html)
+
+### windowedTransform (String)
+
+Applies `transform` once to each substring of `size` UTF-16 code units
+starting at offsets zero, `step`, twice `step` and so on.
+
+Shorter substrings at the end are included only when `partialWindows`
+is `true`. Throws an `ArgumentError` if `size` or `step` is not positive.
+
+```dart
+'0123'.windowedTransform(2, int.parse); // [1, 12, 23]
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == windows(this, width: size, stride: step, partial: partialWindows).map(transform)`
+
+[`windowedTransform` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/KtxString/windowedTransform.html)
 
 ### lines
 

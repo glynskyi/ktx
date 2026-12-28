@@ -116,8 +116,8 @@ void main() {
 
   test('every declaration belongs to one closed derivation', () {
     expect(book.all.keys, unorderedEquals(src.members.keys));
-    expect(src.members.values.where((m) => !m.internal), hasLength(246));
-    expect(src.members.values.where((m) => m.internal), hasLength(29));
+    expect(src.members.values.where((m) => !m.internal), hasLength(251));
+    expect(src.members.values.where((m) => m.internal), hasLength(36));
     expect(challenges.map((c) => c.$1).toSet(), hasLength(challenges.length));
     final batch = Batch();
     for (final proof in book.all.values) {
@@ -172,7 +172,7 @@ void main() {
           reason: m.id,
         );
       }
-      expect(functions.where((f) => !f.internal), hasLength(244));
+      expect(functions.where((f) => !f.internal), hasLength(249));
     },
   );
 
@@ -206,8 +206,8 @@ void main() {
     expect(() => case_study.build(missing), throwsStateError);
     final different = change(
       'KtxIterableTransform.windowed',
-      'int step = 1',
-      'int step = 2',
+      'windowed(\n    int size, {\n    int step = 1',
+      'windowed(\n    int size, {\n    int step = 2',
     );
     expect(() => different.checkHeader(lock), throwsStateError);
   });

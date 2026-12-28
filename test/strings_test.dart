@@ -167,6 +167,41 @@ void main() {
       expect(''.windowed(3), isEmpty);
     });
 
+    test('transforms each piece in order, keeping null results', () {
+      expect('12xx3'.chunkedTransform(2, int.tryParse), [12, null, 3]);
+      expect('0123'.windowedTransform(2, int.parse), [1, 12, 23]);
+      expect(''.chunkedTransform(1, (_) => fail('called')), isEmpty);
+      expect(''.windowedTransform(1, (_) => fail('called')), isEmpty);
+      expect('ab'.windowedTransform(3, (_) => fail('called')), isEmpty);
+      expect(
+        () => '12xx3'.chunkedTransform(2, int.parse),
+        throwsFormatException,
+      );
+    });
+
+    test('transforms UTF-16 ranges, including gaps and partial windows', () {
+      const text = 'a😀bcd';
+      expect(text.chunkedTransform(1, (s) => s.codeUnitAt(0)), text.codeUnits);
+      expect(text.windowedTransform(2, (s) => s, step: 3), [
+        text.substring(0, 2),
+        'bc',
+      ]);
+      final calls = <String>[];
+      expect(
+        text.windowedTransform(
+          5,
+          (s) {
+            calls.add(s);
+            return s.length;
+          },
+          step: 2,
+          partialWindows: true,
+        ),
+        [5, 4, 2],
+      );
+      expect(calls, [text.substring(0, 5), text.substring(2), 'cd']);
+    });
+
     test('give the same windows as a list', () {
       const text = 'abcdefg';
       for (var size = 1; size < 9; size++) {
@@ -189,6 +224,11 @@ void main() {
       const largest = -1 >>> 1;
       expect('ab'.chunked(largest), ['ab']);
       expect('ab'.windowed(largest), isEmpty);
+      expect('ab'.chunkedTransform(largest, (s) => s.length), [2]);
+      expect(
+        'ab'.windowedTransform(largest, (s) => s.length, partialWindows: true),
+        [2, 1],
+      );
     });
 
     test('reject a size or a step that is not positive', () {
@@ -196,6 +236,18 @@ void main() {
         expect(() => 'ab'.chunked(wrong), throwsArgumentError);
         expect(() => 'ab'.windowed(wrong), throwsArgumentError);
         expect(() => 'ab'.windowed(1, step: wrong), throwsArgumentError);
+        expect(
+          () => ''.chunkedTransform(wrong, int.parse),
+          throwsArgumentError,
+        );
+        expect(
+          () => ''.windowedTransform(wrong, int.parse),
+          throwsArgumentError,
+        );
+        expect(
+          () => ''.windowedTransform(1, int.parse, step: wrong),
+          throwsArgumentError,
+        );
       }
     });
   });

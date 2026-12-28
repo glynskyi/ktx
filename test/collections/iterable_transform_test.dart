@@ -120,6 +120,44 @@ void main() {
     });
   });
 
+  group('zipWithNextTransform', () {
+    test('calls once per adjacent pair in order, preserving nulls', () {
+      final calls = <(int?, int?)>[];
+      final List<int?> result = [2, null, 2, 5].zipWithNextTransform((a, b) {
+        calls.add((a, b));
+        return a == null || b == null ? null : b - a;
+      });
+      expect(calls, [(2, null), (null, 2), (2, 5)]);
+      expect(result, [null, null, 3]);
+    });
+
+    test('needs two elements before calling the transform', () {
+      for (final input in [
+        <int>[],
+        [1],
+      ]) {
+        expect(input.zipWithNextTransform((a, b) => fail('no pair')), isEmpty);
+      }
+    });
+
+    test('reads a lazy source once and stops on a callback error', () {
+      final reads = <int>[];
+      final input = [1, 4, 9, 16].map((x) {
+        reads.add(x);
+        return x;
+      });
+      final failure = StateError('stop');
+      expect(
+        () => input.zipWithNextTransform((a, b) {
+          if (a == 4) throw failure;
+          return b - a;
+        }),
+        throwsA(same(failure)),
+      );
+      expect(reads, [1, 4, 9]);
+    });
+  });
+
   group('unzip and toMap', () {
     test('unzip splits pairs into two lists', () {
       final (names, ages) = [('Ann', 31), ('Bob', 27)].unzip();
@@ -233,6 +271,142 @@ void main() {
     test('rejects a non-positive size or step', () {
       expect(() => [1].windowed(0), throwsArgumentError);
       expect(() => [1].windowed(1, step: 0), throwsArgumentError);
+    });
+  });
+
+  group('chunkedTransform and windowedTransform', () {
+    test('lists and lazy iterables agree with explicit slices', () {
+      for (final length in [0, 1, 2, 5, 17, 41]) {
+        final items = List.generate(length, (i) => i % 4 == 0 ? null : i);
+        for (final input in [items, items.where((_) => true)]) {
+          for (final size in [1, 2, 3, 8, 11, 42]) {
+            expect(input.chunkedTransform(size, (w) => w.toList()), [
+              for (var i = 0; i < length; i += size)
+                items.sublist(i, min(i + size, length)),
+            ]);
+            for (final step in [1, 2, 3, 7, 11, 42]) {
+              for (final partial in [true, false]) {
+                final windows = input.windowedTransform(
+                  size,
+                  (w) => w.toList(),
+                  step: step,
+                  partialWindows: partial,
+                );
+                expect(
+                  windows,
+                  [
+                    for (var i = 0; i < length; i += step)
+                      if (partial || i + size <= length)
+                        items.sublist(i, min(i + size, length)),
+                  ],
+                  reason:
+                      'length=$length size=$size step=$step partial=$partial',
+                );
+              }
+            }
+          }
+        }
+      }
+    });
+
+    test('the view is read-only and a copy survives the next call', () {
+      final items = [1, 2, 3];
+      for (final input in [items, items.map((i) => i)]) {
+        final copies = input.windowedTransform(2, (w) {
+          expect(() => w[0] = 9, throwsUnsupportedError);
+          expect(() => w.clear(), throwsUnsupportedError);
+          expect(() => w[-1], throwsRangeError);
+          expect(() => w[w.length], throwsRangeError);
+          expect(w.cast<num>(), [w.first, w.last]);
+          return w.toList();
+        });
+        copies.first[1] = 9;
+        expect(copies.last, [2, 3]);
+        expect(items, [1, 2, 3]);
+      }
+    });
+
+    test('transforms as windows fill and drains the tail in order', () {
+      final events = <String>[];
+      final input = [1, 2, 3, 4].map((x) {
+        events.add('read $x');
+        return x;
+      });
+      final List<int?> result = input.windowedTransform(3, (w) {
+        events.add(w.join());
+        return w.length == 3 ? w.sum : null;
+      }, partialWindows: true);
+      expect(result, [6, 9, null, null]);
+      expect(events, [
+        'read 1',
+        'read 2',
+        'read 3',
+        '123',
+        'read 4',
+        '234',
+        '34',
+        '4',
+      ]);
+    });
+
+    test('a failing transform does not read ahead or start another batch', () {
+      final failure = StateError('stop');
+      final reads = <int>[];
+      final input = Iterable.generate(6, (i) {
+        reads.add(i);
+        return i;
+      });
+      expect(
+        () => input.chunkedTransform(2, (_) => throw failure),
+        throwsA(same(failure)),
+      );
+      expect(reads, [0, 1]);
+      var calls = 0;
+      expect(
+        () => [1, 2, 3].windowedTransform(2, (_) {
+          calls++;
+          throw failure;
+        }),
+        throwsA(same(failure)),
+      );
+      expect(calls, 1);
+    });
+
+    test('accepts the largest size and step without preallocating', () {
+      const largest = -1 >>> 1;
+      final items = [1, 2, 3];
+      for (final input in [items, items.map((i) => i)]) {
+        expect(input.chunkedTransform(largest, (w) => w.sum), [6]);
+        expect(input.windowedTransform(largest, (w) => w.sum), isEmpty);
+        expect(
+          input.windowedTransform(largest, (w) => w.sum, partialWindows: true),
+          [6, 5, 3],
+        );
+        expect(input.windowedTransform(2, (w) => w.sum, step: largest), [3]);
+      }
+    });
+
+    test('rejects invalid arguments before reading or transforming', () {
+      for (final input in [
+        <int>[],
+        [1].map<int>((i) => fail('read')),
+      ]) {
+        for (final wrong in [0, -1]) {
+          expect(
+            () => input.chunkedTransform(wrong, (_) => fail('called')),
+            throwsArgumentError,
+          );
+          expect(
+            () => input.windowedTransform(wrong, (_) => fail('called')),
+            throwsArgumentError,
+          );
+          expect(
+            () =>
+                input.windowedTransform(1, (_) => fail('called'), step: wrong),
+            throwsArgumentError,
+          );
+        }
+      }
     });
   });
 
