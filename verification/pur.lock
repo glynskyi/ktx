@@ -15,8 +15,12 @@
 ../lib/src/collections/internal.dart :: ListWindow.[] @law result == rangeItem(_source, _start, length, index, invalid: IndexError)
 ../lib/src/collections/internal.dart :: ListWindow._source @law identical(result, initial(_source))
 ../lib/src/collections/internal.dart :: ListWindow._start @law identical(result, initial(_start))
+../lib/src/collections/internal.dart :: ListWindow.fold @law result == foldLeft(this, initialValue, combine)
 ../lib/src/collections/internal.dart :: ListWindow.length @law identical(result, initial(length))
 ../lib/src/collections/internal.dart :: ListWindow.new @law readOnlyRange(_source, _start, end) && length == end - _start
+../lib/src/collections/internal.dart :: QueueWindow._buffer @law identical(result, initial(_buffer))
+../lib/src/collections/internal.dart :: QueueWindow.iterator @law sameOrder(result, _buffer)
+../lib/src/collections/internal.dart :: QueueWindow.new @law readOnlyView(_buffer)
 ../lib/src/collections/internal.dart :: _indicesOf @law result == range(0, list.length)
 ../lib/src/collections/internal.dart :: _runLength @law powerOfTwo(_runLength) && _runLength > 0
 ../lib/src/collections/internal.dart :: asHeld @law result == holdOrCopy(iterable)

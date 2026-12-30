@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:ktx/ktx.dart';
 import 'package:test/test.dart';
@@ -307,6 +308,102 @@ void main() {
           }
         }
       }
+    });
+
+    test('numeric folds match fresh slices even after a non-finite value', () {
+      void checkNumber(num actual, num expected) {
+        expect(actual, expected.isNaN ? isNaN : equals(expected));
+        expect(actual is int, expected is int);
+        if (expected == 0) expect(actual.isNegative, expected.isNegative);
+      }
+
+      void check<T extends num>(List<T> items) {
+        for (final input in [items, items.where((_) => true)]) {
+          for (final step in [1, 2, 5]) {
+            final results = input.windowedTransform(
+              3,
+              (w) => (w.sum, w.average, w.sumOf((x) => x / 2)),
+              step: step,
+              partialWindows: true,
+            );
+            expect(results, hasLength((items.length + step - 1) ~/ step));
+            for (final (i, result) in results.indexed) {
+              final start = i * step;
+              final slice = items.sublist(start, min(start + 3, items.length));
+              checkNumber(result.$1, slice.sum);
+              checkNumber(result.$2, slice.average);
+              checkNumber(result.$3, slice.sumOf((x) => x / 2));
+            }
+          }
+        }
+      }
+
+      check([-1 >>> 1, 1, 9, -3, 0, 7]);
+      check(<num>[1, 1.5, 2, double.nan, 3, 4, -0.0]);
+      check(
+        Float64List.fromList([
+          1e30,
+          1,
+          -1e30,
+          3,
+          double.infinity,
+          double.negativeInfinity,
+          4,
+          5,
+          -0.0,
+        ]),
+      );
+    });
+
+    test('fold and sumOf visit only the current range in order', () {
+      final values = ['a', 'bb', 'ccc', 'd'];
+      for (final input in [values, values.map((value) => value)]) {
+        final seen = <String>[];
+        final results = input.windowedTransform(
+          3,
+          (w) {
+            final joined = w.fold('!', (s, item) => '$s$item');
+            final sum = w.sumOf((item) {
+              seen.add(item);
+              return item.length;
+            });
+            return (joined, sum);
+          },
+          step: 2,
+          partialWindows: true,
+        );
+        expect(results, [('!abbccc', 6), ('!cccd', 4)]);
+        expect(seen, ['a', 'bb', 'ccc', 'ccc', 'd']);
+
+        seen.clear();
+        final failure = StateError('stop');
+        expect(
+          () => input.windowedTransform(
+            3,
+            (w) => w.sumOf((item) {
+              seen.add(item);
+              if (item == 'bb') throw failure;
+              return item.length;
+            }),
+          ),
+          throwsA(same(failure)),
+        );
+        expect(seen, ['a', 'bb']);
+      }
+    });
+
+    test('buffered windows have independent iterators across wraparound', () {
+      final items = List.generate(40, (i) => i % 5 == 0 ? null : i);
+      var start = 0;
+      final copies = items.where((_) => true).windowedTransform(7, (w) {
+        final outer = w.iterator;
+        expect(outer.moveNext(), isTrue);
+        expect(outer.current, items[start++]);
+        final copy = [for (final item in w) item];
+        expect([for (; outer.moveNext();) outer.current], copy.skip(1));
+        return copy;
+      }, partialWindows: true);
+      expect(copies, items.windowed(7, partialWindows: true));
     });
 
     test('the view is read-only and a copy survives the next call', () {

@@ -67,6 +67,13 @@ const challenges = [
   ('checkWindowSize', 'step <= 0', 'step < 0', 'domain'),
   ('bufferedWindows', 'step - drop', 'step + drop', 'next start'),
   ('ListWindow.[]', '_start + index', '_start - index', 'source index'),
+  ('ListWindow.fold', 'i = _start', 'i = 0', 'first index'),
+  (
+    'QueueWindow.iterator',
+    '_buffer.iterator',
+    '_buffer.toList().reversed.iterator',
+    'queue order',
+  ),
   (
     'KtxIterableTransform.windowedTransform',
     'ListWindow(source, start, end)',
@@ -137,6 +144,12 @@ const challenges = [
   ),
   ('KtxNumIterable.average', 'count++', 'count--', 'denominator'),
   ('KtxNumIterable.sum', 'sum +=', 'sum -=', 'no-overflow induction'),
+  (
+    'KtxIterableAggregate.sumOf',
+    'a + selector(b)',
+    'a - selector(b)',
+    'window accumulation',
+  ),
   (
     'KtxIterableTransform.mapNotNull',
     '?transform(element)',

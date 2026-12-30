@@ -264,6 +264,7 @@ void _windows(Book b) {
     given: 'i==1 && step==1 && size==$_max && n==2 && isPartial',
   );
   _listWindow(b);
+  _queueWindow(b);
   _bufferedWindows(b);
   for (final owner in [transform, 'KtxString']) {
     _windowOperators(b, owner, mapped: false);
@@ -390,17 +391,76 @@ void _listWindow(Book b) {
     'item(j)',
     given: '$range && j==_start+i && 0<=i && i<length',
   );
+
+  final fold = b.rule(
+    'ListWindow.fold',
+    'result == foldLeft(this, initialValue, combine)',
+    ['ListWindow.[]'],
+  );
+  final [limit, first, advance] = fold.read('''{
+    final items=_source;final end=_start«+|-»length;var value=initialValue;
+    for(var i=«_start|0»;i<end;i«++|--»){
+      value=combine(value,items[i]);}
+    return value;}''');
+  // After k calls, i is the source index of the next window element.
+  const prefix = '$range && 0<=k && k<=length && i==_start+k';
+  fold.equal('first index', first, 'end-length', given: range);
+  fold.equal('loop guard', 'i<_start$limit length', 'k<length', given: prefix);
+  fold.prove(
+    'safe read and progress',
+    '0<=i && i<n && i${advance == "++" ? "+" : "-"}1==_start+(k+1)',
+    given: '$prefix && k<length',
+  );
+  fold.fold(
+    'initialValue',
+    'initialValue',
+    'combine(acc,item(i))',
+    'combine(prior,item(_start+k))',
+    given: '$prefix && k<length && prior==acc',
+  );
+}
+
+void _queueWindow(Book b) {
+  final ctor = b.rule('QueueWindow.new', 'readOnlyView(_buffer)');
+  ctor.read('QueueWindow ( this . _buffer ) : super ( _buffer ) ;');
+  ctor.equal('read-only view', 'unmodifiable(buffer)', 'unmodifiable(buffer)');
+  final field = b.rule(
+    'QueueWindow._buffer',
+    'identical(result, initial(_buffer))',
+    ['QueueWindow.new'],
+  );
+  field.read('final ListQueue < T > _buffer ;');
+  field.equal(
+    'immutable field',
+    'buffer',
+    'original',
+    given: 'original==buffer',
+  );
+  final iterator = b.rule(
+    'QueueWindow.iterator',
+    'sameOrder(result, _buffer)',
+    ['QueueWindow._buffer'],
+  );
+  final [source] = iterator.read(
+    '=>«_buffer|_buffer.toList().reversed».iterator;',
+  );
+  iterator.equal(
+    'queue order',
+    source == '_buffer' ? 'item(i)' : 'item(n-1-i)',
+    'item(j)',
+    given: '0<=i && i<n && j==i',
+  );
 }
 
 void _bufferedWindows(Book b) {
   final p = b.rule(
     'bufferedWindows',
     'result == windows(source, width: size, stride: step, partial: partial).map(transform)',
-    ['checkWindowSize', 'storesRecords', 'push'],
+    ['checkWindowSize', 'storesRecords', 'push', 'QueueWindow.iterator'],
   );
   final [clip, gap, skip, full, tail] = p.read('''{
     checkWindowSize(size,step);
-    final buffer=ListQueue<T>();final window=UnmodifiableListView(buffer);
+    final buffer=ListQueue<T>();final window=QueueWindow(buffer);
     final result=<R>[];final inputRecords=storesRecords<T>();final outputRecords=storesRecords<R>();
     int emit(){
       push(result,transform(window),records:outputRecords);
