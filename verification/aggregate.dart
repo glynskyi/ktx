@@ -223,18 +223,35 @@ void _numbers(Book b) {
       avg
           ? 'result == meanLeft(this, empty: double.nan)'
           : 'result == sumLeft(${selector ? "map(selector)" : "this"}, zero: typedZero)',
+      ['ListWindow.fold'],
     );
+    const window = 'final self=this;if(self is ListWindow<T>)';
+    final operand = selector ? 'selector(b)' : 'b';
     final values = p.read(
       avg
-          ? '''{var sum=0.0;var count=0;for($iterable){sum«+=|-=»element;count«++|--»;}
+          ? '''{$window{
+      final sum=self.fold<double>(0.0,(a,b)=>a«+|-»b);
+      return self.«isEmpty|isNotEmpty»?double.nan:sum/self.length;}
+      var sum=0.0;var count=0;for($iterable){sum«+=|-=»element;count«++|--»;}
       return count«==|!=»0?double.nan:sum/count;}'''
-          : '{num sum=$type==double?«0.0|1.0»:«0|1»;for($iterable){sum«+=|-=»${selector ? "selector(element)" : "element"};}return sum as $type;}',
+          : '''{num sum=$type==double?«0.0|1.0»:«0|1»;
+      $window{return self.fold<num>(sum,(a,b)=>a«+|-»$operand)as $type;}
+      for($iterable){sum«+=|-=»${selector ? "selector(element)" : "element"};}return sum as $type;}''',
     );
-    final plus = values[avg ? 0 : 2] == '+=';
+    final plus = values[avg ? 2 : 3] == '+=';
     final add = plus ? 'plus' : 'minus';
     final item = selector ? 'f(x)' : 'x';
     // Float arithmetic is abstract: preserve every operation and its
     // order, including rounding, infinities and NaNs, without reassociation.
+    // Both paths start with the same zero. ListWindow.fold supplies the
+    // same input sequence, so check the callback at each prefix as well.
+    final windowAdd = values[avg ? 0 : 2] == '+' ? 'plus' : 'minus';
+    p.equal(
+      'window accumulation',
+      '$windowAdd(acc,$item)',
+      'plus(prior,$item)',
+      given: 'prior==acc',
+    );
     p.fold(
       avg
           ? 'fpZero'
@@ -245,10 +262,16 @@ void _numbers(Book b) {
       given: 'prior==acc',
     );
     if (avg) {
-      p.equal('denominator', 'n${values[1] == "++" ? "+" : "-"}1', 'n+1');
+      p.equal(
+        'window division',
+        'n${values[1] == "isEmpty" ? "==" : "!="}0?nan:divide(sum,n)',
+        'n>0?divide(sum,n):nan',
+        given: 'n>=0',
+      );
+      p.equal('denominator', 'n${values[3] == "++" ? "+" : "-"}1', 'n+1');
       p.equal(
         'division',
-        'n${values[2]}0?nan:divide(sum,n)',
+        'n${values[4]}0?nan:divide(sum,n)',
         'n>0?divide(sum,n):nan',
         given: 'n>=0',
       );

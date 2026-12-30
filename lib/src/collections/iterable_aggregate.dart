@@ -48,6 +48,10 @@ extension KtxIterableAggregate<T> on Iterable<T> {
   /// @law result == sumLeft(map(selector), zero: typedZero)
   R sumOf<R extends num>(R Function(T element) selector) {
     num sum = R == double ? 0.0 : 0;
+    final self = this;
+    if (self is ListWindow<T>) {
+      return self.fold<num>(sum, (a, b) => a + selector(b)) as R;
+    }
     for (final element in this) {
       sum += selector(element);
     }
@@ -544,6 +548,10 @@ extension KtxNumIterable<T extends num> on Iterable<T> {
   /// @law result == sumLeft(this, zero: typedZero)
   T get sum {
     num sum = T == double ? 0.0 : 0;
+    final self = this;
+    if (self is ListWindow<T>) {
+      return self.fold<num>(sum, (a, b) => a + b) as T;
+    }
     for (final element in this) {
       sum += element;
     }
@@ -558,6 +566,11 @@ extension KtxNumIterable<T extends num> on Iterable<T> {
   ///
   /// @law result == meanLeft(this, empty: double.nan)
   double get average {
+    final self = this;
+    if (self is ListWindow<T>) {
+      final sum = self.fold<double>(0.0, (a, b) => a + b);
+      return self.isEmpty ? double.nan : sum / self.length;
+    }
     var sum = 0.0;
     var count = 0;
     for (final element in this) {

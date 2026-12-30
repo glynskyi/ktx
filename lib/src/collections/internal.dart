@@ -112,6 +112,37 @@ final class ListWindow<T> extends UnmodifiableListView<T> {
     IndexError.check(index, length, indexable: this);
     return _source[_start + index];
   }
+
+  /// Walk the source range directly so each step needs only one list access.
+  ///
+  /// @law result == foldLeft(this, initialValue, combine)
+  @override
+  @pragma('vm:prefer-inline')
+  R fold<R>(R initialValue, R Function(R value, T element) combine) {
+    final items = _source;
+    final end = _start + length;
+    var value = initialValue;
+    for (var i = _start; i < end; i++) {
+      value = combine(value, items[i]);
+    }
+    return value;
+  }
+}
+
+/// A read-only view that iterates the queue directly, avoiding an indexed
+/// lookup through the view for every element.
+final class QueueWindow<T> extends UnmodifiableListView<T> {
+  /// Wraps the buffer shared by successive windows.
+  ///
+  /// @law readOnlyView(_buffer)
+  QueueWindow(this._buffer) : super(_buffer);
+
+  /// @law identical(result, initial(_buffer))
+  final ListQueue<T> _buffer;
+
+  /// @law sameOrder(result, _buffer)
+  @override
+  Iterator<T> get iterator => _buffer.iterator;
 }
 
 /// Transforms windows of a non-list iterable as they become available.
@@ -128,7 +159,7 @@ List<R> bufferedWindows<T, R>(
 }) {
   checkWindowSize(size, step);
   final buffer = ListQueue<T>();
-  final window = UnmodifiableListView(buffer);
+  final window = QueueWindow(buffer);
   final result = <R>[];
   final inputRecords = storesRecords<T>();
   final outputRecords = storesRecords<R>();

@@ -1,3 +1,13 @@
+## 2.4.1
+
+### Performance
+
+* `windowedTransform` and `chunkedTransform` now read the source range
+  directly for `fold`, `sum`, `sumOf` and `average` on list inputs.
+  Each window still accumulates its values from left to right.
+* For other iterables, iterating a window now reads directly from the
+  shared queue. The input is still read once, buffering at most one window.
+
 ## 2.4.0
 
 ### Added

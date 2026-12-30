@@ -104,18 +104,18 @@ The [current inventory](https://github.com/glynskyi/ktx/blob/master/verification
 links each claim to the Dart source. The 251 public entries include
 methods, functions, properties, a constructor and compatibility adapters.
 The checker compares their names and rendered laws with Dartdoc and
-tracks 36 internal declarations as well. A new member or an unfamiliar
+tracks 40 internal declarations as well. A new member or an unfamiliar
 implementation requires review.
 
 | Check | What it establishes |
 | --- | --- |
-| Pur source checks | 287 `@law` declarations, seven `@ensures` clauses and four loop clauses. A lock file catches removals and changes. |
+| Pur source checks | 291 `@law` declarations, seven `@ensures` clauses and four loop clauses. A lock file catches removals and changes. |
 | Pur and the KTX models | Pur translates 16 collection implementations from Dart syntax and checks 12 clauses on arithmetic fragments. The other rules use reviewed patterns for specific Dart operations. |
-| Z3 and cvc5 | Each checks 696 conditions across the models. 202 public entries have local solver checks. The other 49 reduce to operations such as record projection or calls to checked members. |
+| Z3 and cvc5 | Each checks 706 conditions across the models. 202 public entries have local solver checks. The other 49 reduce to operations such as record projection or calls to checked members. |
 | Dafny | The sorting model terminates and preserves order, occurrences and ties. It includes the path that sorts indices before retrieving records. |
 
 Both solvers must find the premises of each condition satisfiable and
-rule out a counterexample. CI also requires them to detect 70 deliberate
+rule out a counterexample. CI also requires them to detect 73 deliberate
 implementation changes and 14 false contracts with the code unchanged.
 The sorting proof has seven separate negative tests, including
 taking the right-hand item first on a tie.
