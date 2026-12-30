@@ -1,3 +1,18 @@
+## 2.5.0
+
+### Added
+
+* `groupingBy` can now continue a calculation across pages or batches.
+  Use `eachCountTo`, `foldTo`, `reduceTo` or `aggregateTo` to update an
+  existing map and return it. Each call reads its input once and keeps
+  existing values for keys absent from the batch.
+* `foldWithKey` and `foldWithKeyTo` let you choose a starting value for
+  each new key, such as a separate set for each product. The operation
+  runs on every item, including the first item for that key.
+
+Existing signatures and the Dart 3.8 minimum are unchanged. KTX has no
+runtime dependencies.
+
 ## 2.4.1
 
 ### Performance

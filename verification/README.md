@@ -67,6 +67,7 @@ sorting proof as a separate step.
 | `trace(action)`, `indexed(this)` | Ordered callback arguments, with zero-based indices when present. | [Sequences](sequences.dart) |
 | `firstBest` | Keep the first winner on a tie. `by` returns the item, `project` returns its key, and `empty` specifies the empty case. | [Aggregates](aggregate.dart) |
 | `lastByKey`, `orderedGroups` | Keep keys in first-insertion order. A repeated key replaces its value or appends to its group. A value transform changes what gets stored for that key. | [Maps](maps.dart) |
+| `addFrequencies`, `aggregateInto`, `foldInto`, `foldByKeyInto`, `reduceInto` | Continue from the destination's values, including stored nulls. Only absent keys need an initial value. Return the same map. | [Maps](maps.dart) |
 | `windows` | Starts are multiples of the positive stride. Truncate each incomplete window when partial windows are enabled, otherwise omit it. The transform consumes the range at each start, including when a queue holds the overlap. | [Bounds](bounds.dart) |
 | `adjacentPairs(this).mapPairs(transform)` | Pass the previous and current elements to the transform in order. A collection of length zero or one has no pairs. | [Sequences](sequences.dart) |
 | `matchOrInsertion` | On a sorted range return an equal index or encode the insertion point as `-index - 1`. | [Bounds](bounds.dart) |

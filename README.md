@@ -12,13 +12,13 @@ Kotlin's collection and string functions for Dart.
 KTX adds the functions of `kotlin.collections` that Dart has no built-in for,
 such as `chunked`, `windowed`, `partition`, `associateWith`, `groupingBy`,
 `sumOf`, `maxBy`, `zipWithNext` and `isSorted`, and those of `kotlin.text`, such
-as `substringBefore`, `removePrefix` and `trimIndent`. It has 218 functions
+as `substringBefore`, `removePrefix` and `trimIndent`. It has 224 functions
 with Kotlin's names and Kotlin's semantics, tracks the Kotlin 2.5 standard
 library, works with Dart 3.8 and later, and has no dependencies.
 
 KTX checks [contracts with Pur](#how-ktx-checks-its-contracts) in CI. The
 [verification guide](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html)
-shows what that means for all 251 public API entries.
+shows what that means for all 257 public API entries.
 
 ```dart
 import 'package:ktx/ktx.dart';
@@ -52,6 +52,16 @@ void main() {
 }
 ```
 
+To count items across pages, pass the same map to `eachCountTo` as each
+page arrives. The map keeps just one count per key.
+
+```dart
+final counts = <String, int>{};
+['red', 'blue'].groupingBy((color) => color).eachCountTo(counts);
+['red', 'green'].groupingBy((color) => color).eachCountTo(counts);
+// {red: 2, blue: 1, green: 1}
+```
+
 For a moving average, `windowedTransform` computes one result per sliding
 window without building a list of all the windows. Use `chunkedTransform`
 for batches and `zipWithNextTransform` for changes between adjacent values.
@@ -77,8 +87,8 @@ Call `toList()` inside the callback if you need to keep it.
 - **[Operators](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html):**
   every function on one page, with examples and animations.
 - **[Recipes](https://pub.dev/documentation/ktx/latest/topics/Recipes-topic.html):**
-  33 short answers, including how to group by one property and keep another,
-  sort by a property or remove duplicates.
+  35 short answers, including how to total sales across pages, group by
+  one property and keep another, sort by a property or remove duplicates.
 - **[Moving from dartx](https://pub.dev/documentation/ktx/latest/topics/from_dartx-topic.html):**
   what to change.
 - [`example/example.dart`](https://github.com/glynskyi/ktx/blob/master/example/example.dart)
@@ -132,7 +142,7 @@ Import everything with `package:ktx/ktx.dart`, or only a part:
 | [Search](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#search) | `find`, `findLast`, `firstNotNullOf`, `firstNotNullOfOrNull`, `indexOfFirst`, `indexOfLast`, `binarySearch`, `binarySearchBy` |
 | [Sort](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#sort) | `sorted`, `sortedBy`, `sortedWith`, in place `sortBy`, `sortWith`, and `isSorted`, `isSortedBy`, `isSortedWith`, with `Descending` variants |
 | [Comparators](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#comparators) | `compareBy`, `compareByDescending`, `compareByWith`, `thenBy`, `thenByDescending`, `reversed`, `naturalOrder`, `reverseOrder`, `nullsFirst`, `nullsLast`, `compareValues`, `compareValuesBy` |
-| [Group and build maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#group-and-build-maps) | `associate`, `associateBy`, `associateByTransform`, `associateWith`, `toMap`, `groupBy`, `groupByTransform`, `groupingBy` with `eachCount`, `fold`, `reduce` and `aggregate` |
+| [Group and build maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#group-and-build-maps) | `associate`, `associateBy`, `associateByTransform`, `associateWith`, `toMap`, `groupBy`, `groupByTransform`, `groupingBy` with `eachCount`, `fold`, `foldWithKey`, `reduce`, `aggregate` and their `To` variants |
 | [Maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#maps) | `mapKeys`, `mapValues`, `mapToList`, `mapNotNull`, `flatMap`, `filter`, `filterNot`, `filterKeys`, `filterValues`, `getValue`, `getOrElseIfMissing`, `onEach`, `onEachIndexed`, `toList` |
 | [Search and check maps](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#search-and-check-maps) | `any`, `all`, `none`, `count`, `firstNotNullOf`, `maxBy`, `maxOf`, `maxWith`, `maxOfWith`, the same for `min`, with `OrNull` variants |
 | [Lists](https://pub.dev/documentation/ktx/latest/topics/Operators-topic.html#lists) | `takeLast`, `dropLast`, `takeLastWhile`, `dropLastWhile`, `slice`, `lastIndex`, `removeAll`, `retainAll`, `removeFirstOrNull`, `removeLastOrNull` |
@@ -237,6 +247,9 @@ Dart has no overloads, so a few signatures differ:
 - Kotlin's `groupBy` and `associateBy` overloads with a value transform are
   `groupByTransform` and `associateByTransform`. To write into an existing map,
   use `groupByTransformTo` or `associateByTransformTo`.
+- On `Grouping`, the overloads of `fold` and `foldTo` that choose an initial
+  value for each key are `foldWithKey` and `foldWithKeyTo`. Both callbacks
+  receive the key.
 - `count`, `none` and `random` take an optional argument instead of having two
   overloads; `windowed` takes `step` and `partialWindows` as named arguments.
 - `sumOf` is one generic function: the selector decides between `int`,
