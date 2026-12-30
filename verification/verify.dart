@@ -200,7 +200,7 @@ Future<void> verify(List<String> args) async {
     batch.add(p);
   }
   final api = b.all.values.where((p) => !p.member.internal);
-  if (src.members.length != 291 || api.length != 251) {
+  if (src.members.length != 297 || api.length != 257) {
     throw StateError(
       'Reconcile coverage with the API index before proceeding.',
     );

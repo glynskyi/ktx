@@ -235,16 +235,50 @@ void _grouping(Book b) {
     args.map((s) => s == 'this' ? 'source' : s).toList(),
     ['source', 'keySelector'],
   );
+
+  // Each operation that returns a fresh map starts its destination variant
+  // with no keys. The callback and any initial value pass through unchanged.
+  for (final (name, law, params) in [
+    ('eachCount', 'frequencies(_source, keyOf)', <String>[]),
+    (
+      'aggregate',
+      'aggregateBy(_source, keyOf, operation, first: absentKey)',
+      ['operation'],
+    ),
+    (
+      'fold',
+      'foldBy(_source, keyOf, initialValue, operation)',
+      ['initialValue', 'operation'],
+    ),
+    (
+      'foldWithKey',
+      'foldByKey(_source, keyOf, initialValueSelector, operation)',
+      ['initialValueSelector', 'operation'],
+    ),
+    ('reduce', 'reduceBy(_source, keyOf, operation)', ['operation']),
+  ]) {
+    final target = 'Grouping.${name}To';
+    final fresh = rule('Grouping.$name', 'result == $law', [target]);
+    final tail = params.isEmpty ? '' : ',${params.join(",")}';
+    final [base] = fresh.read('=>${name}To(«{}|destination»$tail);');
+    fresh.call(
+      target,
+      [base == '{}' ? 'empty' : 'destination', ...params],
+      ['empty', ...params],
+    );
+  }
+
+  const identity = ' && identical(result, destination)';
   final aggregate = rule(
-    'Grouping.aggregate',
-    'result == aggregateBy(_source, keyOf, operation, first: absentKey)',
+    'Grouping.aggregateTo',
+    'aggregateInto(destination, _source, keyOf, operation, first: absentKey)$identity',
     ['Grouping._source', 'Grouping.keyOf', 'storesRecords', 'put'],
   );
   final [missing] = aggregate.read(
-    '''{final records=storesRecords<K>()||storesRecords<R>();final result=<K,R>{};for(final element in _source){
-    final key=keyOf(element); final accumulator=result[key];
-    final first=accumulator==null && «!result.containsKey(key)|result.containsKey(key)»;
-    final value=operation(key,accumulator,element,first);put(result,key,value,records:records);}return result;}''',
+    '''{final records=storesRecords<K>()||storesRecords<R>();for(final element in _source){
+    final key=keyOf(element); final accumulator=destination[key];
+    final first=accumulator==null && «!destination.containsKey(key)|destination.containsKey(key)»;
+    final value=operation(key,accumulator,element,first);put(destination,key,value,records:records);}return destination;}''',
   );
   final first = 'old==nil && ${missing.startsWith("!") ? "!" : ""}hasOld';
   const pre = 'hasOld || old==nil';
@@ -254,19 +288,22 @@ void _grouping(Book b) {
     'op(key,old,x,($first)?1:0)',
     'key',
     'op(key,old,x,hasOld?0:1)',
+    dest: true,
     given: pre,
   );
 
   for (final fold in [true, false]) {
     final p = rule(
-      'Grouping.${fold ? "fold" : "reduce"}',
-      'result == ${fold ? "foldBy(_source, keyOf, initialValue, operation)" : "reduceBy(_source, keyOf, operation)"}',
-      ['Grouping.aggregate'],
+      'Grouping.${fold ? "foldTo" : "reduceTo"}',
+      fold
+          ? 'foldInto(destination, _source, keyOf, initialValue, operation)$identity'
+          : 'reduceInto(destination, _source, keyOf, operation)$identity',
+      ['Grouping.aggregateTo'],
     );
     final [guard] = p.read(
       fold
-          ? '=>aggregate((_,accumulator,element,first)=>operation(«first|!first»?initialValue:accumulator as R,element),);'
-          : '=>aggregate((key,accumulator,element,first)=>«first|!first»?element:operation(key,accumulator as T,element),);',
+          ? '=>aggregateTo(destination,(_,accumulator,element,first)=>operation(«first|!first»?initialValue:accumulator as R,element),);'
+          : '=>aggregateTo(destination,(key,accumulator,element,first)=>«first|!first»?element:operation(key,accumulator as T,element),);',
     );
     final condition = guard == 'first' ? '!hasOld' : 'hasOld';
     p.put(
@@ -274,23 +311,54 @@ void _grouping(Book b) {
       fold ? 'op($condition?seed:old,x)' : '$condition?x:op(key,old,x)',
       'key',
       fold ? 'hasOld?op(old,x):op(seed,x)' : 'hasOld?op(key,old,x):x',
+      dest: true,
     );
   }
+
+  final keyed = rule(
+    'Grouping.foldWithKeyTo',
+    'foldByKeyInto(destination, _source, keyOf, initialValueSelector, operation)$identity',
+    ['Grouping.aggregateTo'],
+  );
+  final [guard] = keyed.read(
+    '''=>aggregateTo(destination,(key,accumulator,element,first){
+    final value=«first|accumulator==null»?initialValueSelector(key,element):accumulator as R;
+    return operation(key,value,element);});''',
+  );
+  // A null left by an earlier page is a valid starting value.
+  final initialize = guard == 'first' ? '!hasOld' : 'old==nil';
+  keyed.equal('initialize once', initialize, 'hasOld==false', given: pre);
+  keyed.put(
+    'key',
+    'op(key,$initialize?seed(key,x):old,x)',
+    'key',
+    'hasOld?op(key,old,x):op(key,seed(key,x),x)',
+    dest: true,
+    given: pre,
+  );
+
   final count = rule(
-    'Grouping.eachCount',
-    'result == frequencies(_source, keyOf)',
+    'Grouping.eachCountTo',
+    'addFrequencies(destination, _source, keyOf)$identity',
     ['Grouping._source', 'Grouping.keyOf', 'storesRecords', 'put'],
   );
   final [zero, delta] = count.read(
-    '''{final records=storesRecords<K>();final result=<K,int>{};
-     for(final element in _source){final key=keyOf(element);put(result,key,(result[key]??«0|1»)+«1|2»,records:records);}return result;}''',
+    '''{final records=storesRecords<K>();
+     for(final element in _source){final key=keyOf(element);
+     put(destination,key,(destination[key]??«0|1»)+«1|2»,records:records);}return destination;}''',
   );
-  count.put('key', '(hasOld?old:$zero)+$delta', 'key', 'hasOld?old+1:1');
+  count.put(
+    'key',
+    '(hasOld?old:$zero)+$delta',
+    'key',
+    'hasOld?old+1:1',
+    dest: true,
+  );
   count.fold(
-    zero,
-    '0',
+    'hasOld?initial:$zero',
+    'hasOld?initial:0',
     'key==q?old+$delta:old',
-    'hits+(key==q?1:0)',
-    given: 'old==hits && hits>=0',
+    'base+hits+(key==q?1:0)',
+    given: 'old==base+hits && hits>=0',
   );
 }

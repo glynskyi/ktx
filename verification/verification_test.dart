@@ -116,7 +116,7 @@ void main() {
 
   test('every declaration belongs to one closed derivation', () {
     expect(book.all.keys, unorderedEquals(src.members.keys));
-    expect(src.members.values.where((m) => !m.internal), hasLength(251));
+    expect(src.members.values.where((m) => !m.internal), hasLength(257));
     expect(src.members.values.where((m) => m.internal), hasLength(40));
     expect(challenges.map((c) => c.$1).toSet(), hasLength(challenges.length));
     final batch = Batch();
@@ -172,7 +172,7 @@ void main() {
           reason: m.id,
         );
       }
-      expect(functions.where((f) => !f.internal), hasLength(249));
+      expect(functions.where((f) => !f.internal), hasLength(255));
     },
   );
 

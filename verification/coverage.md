@@ -1,23 +1,29 @@
 # KTX contract inventory
 
-Generated from this checkout (pubspec version 2.4.1). Changes on the development branch may be unreleased.
+Generated from this checkout (pubspec version 2.5.0). Changes on the development branch may be unreleased.
 
 See [how verification works](../doc/verification.md) for assumptions and limits.
 
 Numbers count model obligations per solver. R means reduction to primitives or a checked callee. The translation from Dart to the model is trusted in both cases.
 
-For 16 **AST** rows, Pur translates the whole law and body independently. For 53 **Parameterized** rows, the comment selects operands in a project proof. The other 222 rows require the exact conclusion of a dedicated rule or checked callee.
+For 16 **AST** rows, Pur translates the whole law and body independently. For 53 **Parameterized** rows, the comment selects operands in a project proof. The other 228 rows require the exact conclusion of a dedicated rule or checked callee.
 
 ## Public API
 
 | Source | SMT | Inline Pur law |
 | --- | ---: | --- |
-| [`Grouping.aggregate`](../lib/src/collections/grouping.dart#L43) | 6 | `result == aggregateBy(_source, keyOf, operation, first: absentKey)` |
-| [`Grouping.eachCount`](../lib/src/collections/grouping.dart#L103) | 6 | `result == frequencies(_source, keyOf)` |
-| [`Grouping.fold`](../lib/src/collections/grouping.dart#L68) | 5 | `result == foldBy(_source, keyOf, initialValue, operation)` |
-| [`Grouping.keyOf`](../lib/src/collections/grouping.dart#L28) | 1 | `identical(result, initial(keyOf))` |
-| [`Grouping.new`](../lib/src/collections/grouping.dart#L20) | R | `captures(_source, keyOf) && lazySource(_source)` |
-| [`Grouping.reduce`](../lib/src/collections/grouping.dart#L87) | 5 | `result == reduceBy(_source, keyOf, operation)` |
+| [`Grouping.aggregate`](../lib/src/collections/grouping.dart#L45) | R | `result == aggregateBy(_source, keyOf, operation, first: absentKey)` |
+| [`Grouping.aggregateTo`](../lib/src/collections/grouping.dart#L63) | 6 | `aggregateInto(destination, _source, keyOf, operation, first: absentKey) && identical(result, destination)` |
+| [`Grouping.eachCount`](../lib/src/collections/grouping.dart#L207) | R | `result == frequencies(_source, keyOf)` |
+| [`Grouping.eachCountTo`](../lib/src/collections/grouping.dart#L219) | 6 | `addFrequencies(destination, _source, keyOf) && identical(result, destination)` |
+| [`Grouping.fold`](../lib/src/collections/grouping.dart#L90) | R | `result == foldBy(_source, keyOf, initialValue, operation)` |
+| [`Grouping.foldTo`](../lib/src/collections/grouping.dart#L106) | 5 | `foldInto(destination, _source, keyOf, initialValue, operation) && identical(result, destination)` |
+| [`Grouping.foldWithKey`](../lib/src/collections/grouping.dart#L131) | R | `result == foldByKey(_source, keyOf, initialValueSelector, operation)` |
+| [`Grouping.foldWithKeyTo`](../lib/src/collections/grouping.dart#L150) | 6 | `foldByKeyInto(destination, _source, keyOf, initialValueSelector, operation) && identical(result, destination)` |
+| [`Grouping.keyOf`](../lib/src/collections/grouping.dart#L30) | 1 | `identical(result, initial(keyOf))` |
+| [`Grouping.new`](../lib/src/collections/grouping.dart#L22) | R | `captures(_source, keyOf) && lazySource(_source)` |
+| [`Grouping.reduce`](../lib/src/collections/grouping.dart#L171) | R | `result == reduceBy(_source, keyOf, operation)` |
+| [`Grouping.reduceTo`](../lib/src/collections/grouping.dart#L187) | 5 | `reduceInto(destination, _source, keyOf, operation) && identical(result, destination)` |
 | [`KtxComparableIterable.isSorted`](../lib/src/collections/iterable_sort.dart#L176) | 1 | **Parameterized** `result == ordered(this, order: comparator, descending: false)` |
 | [`KtxComparableIterable.isSortedDescending`](../lib/src/collections/iterable_sort.dart#L189) | 1 | **Parameterized** `result == ordered(this, by: natural, descending: true)` |
 | [`KtxComparableIterable.max`](../lib/src/collections/iterable_sort.dart#L200) | 1 | **Parameterized** `result == firstBest(this, largest: true, empty: StateError)` |
@@ -268,7 +274,7 @@ For 16 **AST** rows, Pur translates the whole law and body independently. For 53
 
 | Source | SMT | Inline Pur law |
 | --- | ---: | --- |
-| [`Grouping._source`](../lib/src/collections/grouping.dart#L23) | 1 | `identical(result, initial(_source))` |
+| [`Grouping._source`](../lib/src/collections/grouping.dart#L25) | 1 | `identical(result, initial(_source))` |
 | [`KtxList._endOfPrefix`](../lib/src/collections/list.dart#L186) | 4 | `result == length - matchingSuffix(this, predicate).length` |
 | [`KtxListSearch._binarySearch`](../lib/src/collections/list.dart#L318) | 10 | **Parameterized** `matchOrInsertion(result, this, comparison, fromIndex, toIndex)` |
 | [`KtxString._splitsPair`](../lib/src/strings.dart#L583) | 2 | `result == splitsSurrogatePair(this, index)` |

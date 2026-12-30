@@ -22,6 +22,13 @@ void main() {
   // {Red: [Apple, Cherry], Green: [Pear, Kiwi], Yellow: [Banana]}
   print(perColor); // {Red: 2, Green: 2, Yellow: 1}
 
+  // Continue the same totals when another delivery arrives.
+  final gramsByColor = {'Red': 100};
+  fruits
+      .groupingBy((fruit) => fruit.color)
+      .foldTo(gramsByColor, 0, (total, fruit) => total + fruit.grams);
+  print(gramsByColor); // {Red: 288, Green: 245, Yellow: 120}
+
   // Aggregates.
   print(fruits.sumOf((fruit) => fruit.grams)); // 553
   print(fruits.maxBy((fruit) => fruit.grams).name); // Apple

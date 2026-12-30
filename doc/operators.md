@@ -2,7 +2,7 @@
 
 # Operators
 
-Everything in KTX on one page: 218 functions, each with an example that a test
+Everything in KTX on one page: 224 functions, each with an example that a test
 runs. A comment in an example is what `print` shows. The link below an example
 leads to the signature.
 
@@ -15,7 +15,7 @@ leads to the signature.
 - **[Search](#search):** [find](#find), [findLast](#findlast), [firstNotNullOf](#firstnotnullof), [firstNotNullOfOrNull](#firstnotnullofornull), [indexOfFirst](#indexoffirst), [indexOfLast](#indexoflast), [binarySearch](#binarysearch), [binarySearchBy](#binarysearchby)
 - **[Sort](#sort):** [sorted](#sorted), [sortedDescending](#sorteddescending), [sortedBy](#sortedby), [sortedByDescending](#sortedbydescending), [sortedWith](#sortedwith), [sortBy](#sortby), [sortByDescending](#sortbydescending), [sortWith](#sortwith), [sortDescending](#sortdescending), [isSorted](#issorted), [isSortedDescending](#issorteddescending), [isSortedBy](#issortedby), [isSortedByDescending](#issortedbydescending), [isSortedWith](#issortedwith)
 - **[Comparators](#comparators):** [compareBy](#compareby), [compareByDescending](#comparebydescending), [compareByWith](#comparebywith), [thenBy](#thenby), [thenByDescending](#thenbydescending), [thenComparator](#thencomparator), [thenDescending](#thendescending), [reversed](#reversed), [naturalOrder](#naturalorder), [reverseOrder](#reverseorder), [nullsFirst](#nullsfirst), [nullsLast](#nullslast), [compareValues](#comparevalues), [compareValuesBy](#comparevaluesby)
-- **[Group and build maps](#group-and-build-maps):** [associate](#associate), [associateBy](#associateby), [associateByTo](#associatebyto), [associateByTransform](#associatebytransform), [associateByTransformTo](#associatebytransformto), [associateWith](#associatewith), [toMap](#tomap), [groupBy](#groupby), [groupByTo](#groupbyto), [groupByTransform](#groupbytransform), [groupByTransformTo](#groupbytransformto), [groupingBy](#groupingby), [eachCount](#eachcount-grouping), [fold](#fold-grouping), [reduce](#reduce-grouping), [aggregate](#aggregate-grouping)
+- **[Group and build maps](#group-and-build-maps):** [associate](#associate), [associateBy](#associateby), [associateByTo](#associatebyto), [associateByTransform](#associatebytransform), [associateByTransformTo](#associatebytransformto), [associateWith](#associatewith), [toMap](#tomap), [groupBy](#groupby), [groupByTo](#groupbyto), [groupByTransform](#groupbytransform), [groupByTransformTo](#groupbytransformto), [groupingBy](#groupingby), [eachCount](#eachcount-grouping), [eachCountTo](#eachcountto-grouping), [fold](#fold-grouping), [foldTo](#foldto-grouping), [foldWithKey](#foldwithkey-grouping), [foldWithKeyTo](#foldwithkeyto-grouping), [reduce](#reduce-grouping), [reduceTo](#reduceto-grouping), [aggregate](#aggregate-grouping), [aggregateTo](#aggregateto-grouping)
 - **[Maps](#maps):** [mapKeys](#mapkeys), [mapValues](#mapvalues), [mapToList](#maptolist), [mapToListTo](#maptolistto), [mapNotNull](#mapnotnull-map), [flatMap](#flatmap-map), [filter](#filter-map), [filterNot](#filternot-map), [filterKeys](#filterkeys), [filterValues](#filtervalues), [getValue](#getvalue), [getOrElseIfMissing](#getorelseifmissing), [onEach](#oneach-map), [onEachIndexed](#oneachindexed-map), [toList](#tolist-map)
 - **[Search and check maps](#search-and-check-maps):** [any](#any-map), [all](#all-map), [none](#none-map), [count](#count-map), [firstNotNullOf](#firstnotnullof-map), [firstNotNullOfOrNull](#firstnotnullofornull-map), [maxBy](#maxby-map), [maxByOrNull](#maxbyornull-map), [maxOf](#maxof-map), [maxOfOrNull](#maxofornull-map), [maxWith](#maxwith-map), [maxWithOrNull](#maxwithornull-map), [maxOfWith](#maxofwith-map), [maxOfWithOrNull](#maxofwithornull-map), [minBy](#minby-map), [minByOrNull](#minbyornull-map), [minOf](#minof-map), [minOfOrNull](#minofornull-map), [minWith](#minwith-map), [minWithOrNull](#minwithornull-map), [minOfWith](#minofwith-map), [minOfWithOrNull](#minofwithornull-map)
 - **[Lists](#lists):** [lastIndex](#lastindex), [takeLast](#takelast), [dropLast](#droplast), [takeLastWhile](#takelastwhile), [dropLastWhile](#droplastwhile), [slice](#slice), [removeAll](#removeall), [retainAll](#retainall), [removeFirstOrNull](#removefirstornull), [removeLastOrNull](#removelastornull)
@@ -1722,10 +1722,26 @@ Groups the elements by key and counts the elements of each group.
 
 [`eachCount` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/eachCount.html)
 
+### eachCountTo (Grouping)
+
+Adds the count for each key to `destination` and returns it.
+Missing keys start at zero.
+
+```dart
+final counts = {'red': 2};
+['red', 'blue', 'red'].groupingBy((color) => color).eachCountTo(counts);
+// {red: 4, blue: 1}
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law addFrequencies(destination, _source, keyOf) && identical(result, destination)`
+
+[`eachCountTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/eachCountTo.html)
+
 ### fold (Grouping)
 
 Groups the elements by key and folds each group, starting with
-`initialValue`.
+`initialValue`. All groups start with the same value. Use `foldWithKey`
+to create a separate mutable accumulator for each key.
 
 ```dart
 ['fig', 'apple', 'avocado']
@@ -1736,6 +1752,60 @@ Groups the elements by key and folds each group, starting with
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == foldBy(_source, keyOf, initialValue, operation)`
 
 [`fold` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/fold.html)
+
+### foldTo (Grouping)
+
+Folds each group into `destination` and returns it. A new key starts
+with `initialValue`. An existing key continues from its stored value.
+
+```dart
+final totals = {'tea': 5};
+[('tea', 3), ('cake', 4)].groupingBy((sale) => sale.first)
+    .foldTo(totals, 0, (sum, sale) => sum + sale.second);
+// {tea: 8, cake: 4}
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law foldInto(destination, _source, keyOf, initialValue, operation) && identical(result, destination)`
+
+[`foldTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/foldTo.html)
+
+### foldWithKey (Grouping)
+
+Folds each group from a value chosen by `initialValueSelector`.
+
+The selector receives the key and the group's first element once.
+`operation` receives the key, accumulator and element for every item,
+including that first element.
+
+```dart
+['ant', 'bee', 'apple'].groupingBy((word) => word[0]).foldWithKey(
+  (_, _) => <int>[],
+  (_, lengths, word) => lengths..add(word.length),
+); // {a: [3, 5], b: [3]}
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == foldByKey(_source, keyOf, initialValueSelector, operation)`
+
+[`foldWithKey` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/foldWithKey.html)
+
+### foldWithKeyTo (Grouping)
+
+Folds each group into `destination` and returns it.
+
+Calls `initialValueSelector` only for missing keys. `operation` runs
+for every element, including the first one for each new key.
+
+```dart
+final stock = {'tea': 10};
+final opening = {'tea': 5, 'cake': 8};
+['tea', 'cake', 'tea'].groupingBy((item) => item).foldWithKeyTo(
+  stock, (item, _) => opening[item]!, (_, left, _) => left - 1,
+); // {tea: 8, cake: 7}
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law foldByKeyInto(destination, _source, keyOf, initialValueSelector, operation) && identical(result, destination)`
+
+[`foldWithKeyTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/foldWithKeyTo.html)
 
 ### reduce (Grouping)
 
@@ -1752,6 +1822,24 @@ first element.
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == reduceBy(_source, keyOf, operation)`
 
 [`reduce` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/reduce.html)
+
+### reduceTo (Grouping)
+
+Reduces each group into `destination` and returns it.
+
+A new key takes its first element as the starting value. For keys
+already in the map, `operation` runs even on the first element.
+
+```dart
+final longest = {'a': 'ant'};
+['apple', 'bee'].groupingBy((word) => word[0]).reduceTo(
+  longest, (_, a, b) => a.length >= b.length ? a : b,
+); // {a: apple, b: bee}
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law reduceInto(destination, _source, keyOf, operation) && identical(result, destination)`
+
+[`reduceTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/reduceTo.html)
 
 ### aggregate (Grouping)
 
@@ -1770,6 +1858,25 @@ For the first element of a group, `accumulator` is `null` and `first` is
 [Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law result == aggregateBy(_source, keyOf, operation, first: absentKey)`
 
 [`aggregate` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/aggregate.html)
+
+### aggregateTo (Grouping)
+
+Applies `operation` once per element, updating `destination` in place.
+
+`first` is true only when the key is absent. An existing key with a
+null value passes `null` as the accumulator and `false` as `first`.
+If `operation` throws, earlier updates remain in `destination`.
+
+```dart
+final tags = <String, String?>{'a': null};
+['ant', 'bee'].groupingBy((word) => word[0]).aggregateTo(
+  tags, (_, previous, word, first) => first ? word : previous,
+); // {a: null, b: bee}
+```
+
+[Pur contract](https://pub.dev/documentation/ktx/latest/topics/Verification-topic.html) `@law aggregateInto(destination, _source, keyOf, operation, first: absentKey) && identical(result, destination)`
+
+[`aggregateTo` in the API documentation](https://pub.dev/documentation/ktx/latest/ktx/Grouping/aggregateTo.html)
 
 ## Maps
 

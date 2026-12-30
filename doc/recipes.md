@@ -31,7 +31,9 @@ recipe uses Dart alone.
 - **Group:** [by a property](#group-by-a-property),
   [keep one field](#group-by-one-field-and-keep-another),
   [count occurrences](#count-occurrences),
-  [a total for each group](#sum-each-group)
+  [a total for each group](#sum-each-group),
+  [totals across pages](#total-sales-across-pages),
+  [a set per key](#collect-distinct-values-per-key)
 - **Maps:** [from a list](#turn-a-list-into-a-map), [filter](#filter-a-map),
   [merge](#merge-two-maps)
 - **Strings:** [capitalize](#capitalize-the-first-letter),
@@ -416,6 +418,46 @@ sales.groupingBy((sale) => sale.first).fold(0, (sum, sale) => sum + sale.second)
 // {tea: 8, cake: 4}
 ```
 
+## Total sales across pages
+
+Pass the same map to `foldTo` as each page arrives. An existing key
+continues from its total. Only a new key starts at zero.
+
+```dart
+final totals = <String, int>{};
+const pages = [
+  [('tea', 3), ('cake', 4)],
+  [('tea', 5), ('coffee', 2)],
+];
+
+for (final page in pages) {
+  page.groupingBy((sale) => sale.first)
+      .foldTo(totals, 0, (sum, sale) => sum + sale.second);
+}
+print(totals); // {tea: 8, cake: 4, coffee: 2}
+```
+
+Use `eachCountTo` to count sales instead. Both methods visit each sale once
+and keep just the current total or count for each product.
+
+## Collect distinct values per key
+
+To find the colors available for each product, give each key its own set.
+The first callback creates the set once per key. The second runs for
+every item, including the first one.
+
+```dart
+const items = [('hat', 'red'), ('bag', 'blue'), ('hat', 'red'), ('hat', 'tan')];
+
+items.groupingBy((item) => item.first).foldWithKey(
+  (_, _) => <String>{},
+  (_, colors, item) => colors..add(item.second),
+); // {hat: {red, tan}, bag: {blue}}
+```
+
+Use `foldWithKeyTo` to keep adding to an existing map of sets. Passing
+a single set to `fold` would share that set across all keys.
+
 ## Turn a list into a map
 
 ```dart
@@ -441,8 +483,8 @@ prices.mapValues((name, price) => price * 2); // {tea: 6, soup: 14, cake: 8}
 
 ## Merge two maps
 
-With a spread, the second map wins. To add up the values instead, group the
-entries:
+With a spread, the second map wins. To add up the values, start with a
+copy of the first map and fold in the entries of the second.
 
 ```dart
 const monday = {'tea': 1, 'cake': 2};
@@ -450,9 +492,9 @@ const tuesday = {'tea': 4};
 
 final last = {...monday, ...tuesday}; // {tea: 4, cake: 2}
 
-final total = [...monday.toList(), ...tuesday.toList()]
-    .groupingBy((entry) => entry.first)
-    .fold(0, (sum, entry) => sum + entry.second); // {tea: 5, cake: 2}
+final total = {...monday};
+tuesday.entries.groupingBy((entry) => entry.key)
+    .foldTo(total, 0, (sum, entry) => sum + entry.value); // {tea: 5, cake: 2}
 ```
 
 ## Capitalize the first letter
